@@ -34,7 +34,7 @@ Un toque en el corazón y a tu pareja le llega una notificación con un mensaje 
   - **Plan de la semana**: cada semana, una receta para cocinar juntos y una salida o plan de diversión. Se puede pedir otra idea y marcar «Lo hicimos».
   - **Juntos hacia la felicidad** 🌱: juego en equipo, sin perdedores. Cada semana hay 4 misiones (felicidad, éxito, satisfacción y orgullo). Cuando los dos cumplen una, crece su jardín. Si cumplen las 4, cada uno gana un vale.
   - **Carrera de la suerte** 🏎️: carrera por turnos con dado. Gana la suerte, no la velocidad. Tiene casillas sorpresa (turbo, plátano, estrella, tornado, corazones) y viento a favor para quien va detrás. Cada uno elige su vehículo.
-  - **Memorama de nosotros** 🃏: cartas hechas con sus fotos. Cada día los dos juegan el mismo tablero y gana quien use menos movimientos.
+  - **Memorama de nosotros** 🃏: cartas hechas con sus fotos. Se juega entre los dos, por turnos.
   - **Nuestras cartas** 🎴: cada foto es una carta coleccionable con brillo holográfico, rareza y estadísticas. Se le puede poner título.
   - **Nuestro sueño** ✈️: Tokio, Seúl o Singapur. Tiene cuenta atrás, bote de ahorro y una lista de sitios futuristas para tachar.
 - **Vale nuevo**: «Cita sorpresa que tú planeas entera para nosotros» 🎉. Es el primero en «Regalar un vale».
@@ -44,9 +44,13 @@ Un toque en el corazón y a tu pareja le llega una notificación con un mensaje 
 
 ### Versión «Noche de Yalda» 🍉
 - **Traducción automática arreglada**: lo que escriben ustedes se traduce solo a los idiomas de los dos (antes se gastaba el cupo diario traduciendo a 11 idiomas y muchos textos se quedaban sin traducir). Los mensajes escritos llegan **ya traducidos en la notificación**, se reintenta solo si el traductor falla, se detecta el idioma por las letras (p. ej. persa con la app en español) y ahora también se traducen nombres de fechas, títulos de fotos e historias.
-- **Juegos de mesa** ♟️, por turnos y con aviso: **Ajedrez** (+5), **Damas** españolas (+3) y **Reversi** (+3). Marcan las jugadas posibles, se puede rendir y empieza la revancha quien perdió.
 - **Pestañas ordenadas**: *Juegos* (juegos de mesa y más juegos) y *Preguntas* con todas las preguntas juntas (pregunta del día, mapas del amor, 36 preguntas, esto o aquello y ¿quién es más probable?). Se quitó «7 deseos para Sahar».
 - **Fondo de Shab-e Yalda** 🍉: granadas, sandía, velas, estrellas y luna. Se pone solo del 14 al 22 de diciembre y se puede elegir siempre en Ajustes.
+
+### Mahjong y juegos persas
+- Mahjong para dos (136 fichas), torre de mahjong, takhte nard, pasur y dooz. Todos por turnos; las reglas están en `mesa.js`, en el servidor.
+- Hoy juntos: lista de lo que falta, botón grande para avisar (te espero / ya terminé) y recordatorio por la tarde.
+- Las pestañas son listas plegables con el estado de cada actividad.
 
 ## 1. Publicarla en internet (unos 10 minutos)
 

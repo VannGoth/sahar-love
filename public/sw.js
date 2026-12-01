@@ -1,6 +1,6 @@
 // Sahar Love — service worker: notificaciones push y apertura rápida
-const CACHE = 'sahar-v15';
-const SHELL = ['/', '/index.html', '/i18n.js', '/boards.js', '/manifest.webmanifest', '/icon-192.png', '/icon-180.png'];
+const CACHE = 'sahar-v16';
+const SHELL = ['/', '/index.html', '/i18n.js', '/i18n-mesa.js', '/boards.js', '/mesa-ui.js', '/mesa.css', '/manifest.webmanifest', '/icon-192.png', '/icon-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));

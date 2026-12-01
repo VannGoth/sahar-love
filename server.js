@@ -13,7 +13,9 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const I18N = require('./public/i18n.js');
+require('./public/i18n-mesa.js'); // textos de los juegos nuevos y de los avisos
 const BOARDS = require('./public/boards.js');
+const MESA = require('./mesa.js');
 
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
@@ -465,6 +467,7 @@ function stateFor(user) {
     race: couple ? raceState(user) : null,
     science: couple ? scienceState(couple, user, partner) : null,
     play: couple ? playState(couple, user, partner) : null,
+    ring: couple ? ringState(couple, user, partner) : null,
     ...(couple ? wishState(couple, user, partner) : {}),
   };
 }
@@ -570,7 +573,7 @@ const jsonBig = express.json({ limit: '2mb' });
 app.use((req, res, next) => (req.path === '/api/media' ? jsonBig : jsonSmall)(req, res, next));
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders(res, file) {
-    if (/\.(html|js|webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
+    if (/\.(html|js|css|webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
   },
 }));
 
@@ -1959,9 +1962,9 @@ function c4State(couple, user, partner) {
   };
 }
 
-// ---- Juegos de tablero por turnos: ajedrez, damas y reversi --------------
+// ---- Juegos de tablero por turnos: reversi --------------------------------
 // Las reglas están en public/boards.js (las mismas en el servidor y en la app).
-const BOARD_EMOJI = { chess: '♟️', checkers: '⚪', reversi: '⚫' };
+const BOARD_EMOJI = { reversi: '⚫', mahjong: '🀄', mjs: '🏯', takht: '🎲', pasur: '🃏', dooz: '🔵', memo: '🧠' };
 const BOARD_KINDS = Object.keys(BOARDS.GAMES);
 function pushBoard(partner, kind, key, vars) {
   if (!partner || !canReceive(partner)) return;
@@ -2009,7 +2012,6 @@ app.post('/api/board', auth, (req, res) => {
     }
     save();
     res.json(stateFor(user));
-    // En damas, si sigue saltando con la misma ficha, todavía no le toca a la pareja
     if (g.status === 'done') pushBoard(partner, kind, g.winner === 'draw' ? 'boardDrawPush' : g.winner === user.id ? 'boardWinPush' : 'boardLosePush', { p: user.name });
     else if (g.colors[partner.id] === g.st.turn) pushBoard(partner, kind, 'boardTurnPush', { p: user.name });
   } else if (act === 'resign') {
@@ -2032,6 +2034,140 @@ function boardState(couple, user, partner, kind) {
     game = { id: g.id, st, mine, turn: g.st.turn === mine ? 'me' : 'p', status: g.status, winner: who(g.winner), reason: g.reason, moves: g.moves, last: g.last };
   }
   return { game, wins: { me: w[user.id] || 0, p: partner ? w[partner.id] || 0 : 0 } };
+}
+
+// ---- Juegos por turnos para dos: mahjong, torre, persas y memorama ----------
+// Las reglas están en mesa.js. A la app solo llega lo que ese jugador puede ver.
+const MESA_KINDS = Object.keys(MESA.GAMES);
+function mesaWin(couple, g, seat, kind, n = MESA.GAMES[kind].points) {
+  const uid = g.seats[seat];
+  couple.mesaWins = couple.mesaWins || {};
+  const w = couple.mesaWins[kind] || (couple.mesaWins[kind] = {});
+  w[uid] = (w[uid] || 0) + 1;
+  addPoints(couple, uid, n);
+}
+app.post('/api/mesa', auth, (req, res) => {
+  const d = duo(req, res); if (!d) return;
+  const { user, couple, partner } = d;
+  const kind = String(req.body.game || '');
+  if (!MESA_KINDS.includes(kind)) return fail(res, 400, 'invalid_message');
+  const G = MESA.GAMES[kind];
+  couple.mesa = couple.mesa || {};
+  const g = couple.mesa[kind];
+  const act = req.body.act;
+  if (act === 'new') {
+    if (g && g.status === 'live') return fail(res, 400, 'invalid_message');
+    // Empieza quien perdió la anterior (o quien la pide)
+    const first = g && g.winner && g.winner !== 'draw' ? (g.winner === user.id ? partner.id : user.id) : user.id;
+    couple.mesa[kind] = { id: newId(), st: G.init(undefined, { photos: (couple.media || []).filter((m) => m.kind === 'photo').map((m) => m.id) }), seats: [first, first === user.id ? partner.id : user.id], status: 'live', moves: 0, winner: null, reason: null, at: Date.now() };
+    save();
+    res.json(stateFor(user));
+    pushBoard(partner, kind, 'boardNewPush', { p: user.name });
+  } else if (act === 'move') {
+    if (!g || g.status !== 'live') return fail(res, 400, 'not_your_turn');
+    const seat = g.seats.indexOf(user.id);
+    // «id» y «n» evitan que un doble toque o una pantalla atrasada juegue de más
+    if (seat < 0 || g.st.turn !== seat || req.body.id !== g.id || Number(req.body.n) !== g.moves) return fail(res, 400, 'not_your_turn');
+    const m = G.moves(g.st).find((x) => x.k === req.body.k);
+    if (!m) return fail(res, 400, 'invalid_message');
+    g.st = G.apply(g.st, m);
+    g.moves++; g.at = Date.now();
+    const r = G.result(g.st);
+    if (r) {
+      g.status = 'done'; g.reason = r.reason;
+      g.winner = r.winner === 'draw' ? 'draw' : g.seats[r.winner];
+      if (r.winner !== 'draw') mesaWin(couple, g, r.winner, kind, G.points * (r.mult || 1));
+    }
+    save();
+    res.json(stateFor(user));
+    if (g.status === 'done') pushBoard(partner, kind, g.winner === 'draw' ? 'boardDrawPush' : g.winner === user.id ? 'boardWinPush' : 'boardLosePush', { p: user.name });
+    else if (g.st.turn !== seat) pushBoard(partner, kind, 'boardTurnPush', { p: user.name });
+  } else if (act === 'resign') {
+    if (!g || g.status !== 'live' || !g.seats.includes(user.id)) return fail(res, 400, 'invalid_message');
+    const other = MESA.opp(g.seats.indexOf(user.id));
+    g.status = 'done'; g.winner = g.seats[other]; g.reason = 'resign'; g.at = Date.now();
+    if (g.moves > 3) mesaWin(couple, g, other, kind); // rendirse al empezar no regala puntos
+    save();
+    res.json(stateFor(user));
+    pushBoard(partner, kind, 'boardResignPush', { p: user.name });
+  } else fail(res, 400, 'invalid_message');
+});
+function mesaState(couple, user, partner, kind) {
+  const G = MESA.GAMES[kind], g = (couple.mesa || {})[kind];
+  const who = (id) => (id == null ? null : id === 'draw' ? 'draw' : id === user.id ? 'me' : 'p');
+  const w = (couple.mesaWins || {})[kind] || {};
+  let game = null;
+  const seat = g ? g.seats.indexOf(user.id) : -1;
+  if (g && seat >= 0) {
+    const mine = g.status === 'live' && g.st.turn === seat;
+    game = {
+      id: g.id, n: g.moves, status: g.status, turn: g.status === 'live' ? (mine ? 'me' : 'p') : null, winner: who(g.winner), reason: g.reason,
+      v: G.view(g.st, seat), moves: mine ? G.moves(g.st).map((m) => (G.viewMove ? G.viewMove(m, seat) : m)) : [],
+    };
+  }
+  return { game, wins: { me: w[user.id] || 0, p: partner ? w[partner.id] || 0 : 0 } };
+}
+
+// ---- Botón grande: «ya terminé» / «te estoy esperando» ---------------------
+// Manda un aviso al teléfono y una pantalla grande dentro de la app, con
+// respuesta: «ya voy» o «en un rato».
+const RING_ACTS = {
+  any: ['💗', null], touch: ['💗', 'actTouch'], q: ['💭', 'qTitle'], tot: ['🎲', 'totTitle'], wml: ['🤔', 'wmlTitle'], lmap: ['🗺️', 'lmapTitle'], chal: ['🔬', 'chalTitle'],
+  memo: ['🧠', 'memoTitle'], mjs: ['🏯', 'mjsTitle'], mahjong: ['🀄', 'mahjongTitle'], takht: ['🎲', 'takhtTitle'], pasur: ['🃏', 'pasurTitle'], dooz: ['🔵', 'doozTitle'],
+  reversi: ['⚫', 'reversiTitle'], c4: ['🔴', 'c4Title'], dice: ['🏎️', 'diceTitle'], story: ['📖', 'storyTitle'], ci: ['📈', 'checkinTitle'], miss: ['🌱', 'missTitle'], week: ['🗓️', 'weekTitle'],
+};
+const actName = (lang, act) => (RING_ACTS[act][1] ? I18N.t(lang, RING_ACTS[act][1]) : '');
+app.post('/api/ring', auth, async (req, res) => {
+  const d = duo(req, res); if (!d) return;
+  const { user, couple, partner } = d;
+  const kind = req.body.kind, act = String(req.body.act || 'any');
+  if (!['wait', 'done'].includes(kind) || !Object.prototype.hasOwnProperty.call(RING_ACTS, act)) return fail(res, 400, 'invalid_message');
+  if (limited('ring', user.id, 12, 10 * 60000)) return fail(res, 429, 'too_many');
+  couple.rings = couple.rings || {};
+  couple.rings[partner.id] = { id: newId(), by: user.id, kind, act, at: Date.now(), reply: null };
+  save();
+  const pl = langOf(partner);
+  const body = I18N.t(pl, (kind === 'wait' ? 'ringWait' : 'ringDone') + (act === 'any' ? 'Any' : ''), { p: user.name, g: actName(pl, act) });
+  let delivered = 0;
+  if (canReceive(partner)) delivered = await pushTo(partner, { title: `Sahar ${kind === 'wait' ? '⏳' : '✅'} ${RING_ACTS[act][0]}`, body, tag: 'sahar-ring' }).catch(() => 0);
+  res.json({ ...stateFor(user), delivered });
+});
+app.post('/api/ring/ack', auth, (req, res) => {
+  const d = duo(req, res); if (!d) return;
+  const { user, couple, partner } = d;
+  const r = (couple.rings || {})[user.id], reply = req.body.reply;
+  if (!['go', 'later'].includes(reply)) return fail(res, 400, 'invalid_message');
+  if (!r || r.id !== req.body.id || r.reply) return res.json(stateFor(user));
+  r.reply = reply;
+  save();
+  res.json(stateFor(user));
+  pushPartner(partner, `Sahar ${reply === 'go' ? '🏃' : '🕐'}`, reply === 'go' ? 'ringGoPush' : 'ringLaterPush', { p: user.name });
+});
+const RING_MS = 12 * 3600000;
+function ringState(couple, user, partner) {
+  const all = couple.rings || {}, fresh = (r) => r && Date.now() - r.at < RING_MS;
+  const inc = all[user.id], out = partner && all[partner.id];
+  return {
+    in: fresh(inc) && !inc.reply ? { id: inc.id, kind: inc.kind, act: inc.act, at: inc.at } : null,
+    out: fresh(out) && out.by === user.id ? { id: out.id, kind: out.kind, act: out.act, at: out.at, reply: out.reply } : null,
+  };
+}
+
+// Lo que está parado porque falta «uid» (para el recordatorio de la tarde)
+const NUDGE_IDLE = 4 * 3600000;
+function waitingFor(couple, uid, now = new Date()) {
+  const other = couple.members.find((m) => m !== uid), out = [];
+  const idle = (g) => g && g.status === 'live' && now - g.at > NUDGE_IDLE;
+  for (const k of MESA_KINDS) { const g = (couple.mesa || {})[k]; if (idle(g) && g.seats[g.st.turn] === uid) out.push(k); }
+  for (const k of BOARD_KINDS) { const g = (couple.boards || {})[k]; if (idle(g) && g.colors[uid] === g.st.turn) out.push(k); }
+  if (idle(couple.c4) && couple.c4.turn === uid) out.push('c4');
+  if (idle(couple.dice) && couple.dice.turn === uid) out.push('dice');
+  const day = dayKey(now, couple.tz);
+  const daily = { q: (couple.qa || {})[day]?.answers, wml: (couple.wml || {})[day]?.ans, lmap: (couple.lmap || {})[day]?.ans };
+  for (const [k, a] of Object.entries(daily)) if (a && a[other] != null && a[uid] == null) out.push(k);
+  const ch = (couple.chal || {})[day] || [];
+  if (ch.includes(other) && !ch.includes(uid)) out.push('chal');
+  return out;
 }
 
 // ---- ¿Quién es más probable…? ---------------------------------------------
@@ -2126,7 +2262,8 @@ function storyState(couple, user) {
 
 function playState(couple, user, partner) {
   const boards = Object.fromEntries(BOARD_KINDS.map((k) => [k, boardState(couple, user, partner, k)]));
-  return { c4: c4State(couple, user, partner), wml: wmlState(couple, user, partner), story: storyState(couple, user), boards };
+  const mesa = Object.fromEntries(MESA_KINDS.map((k) => [k, mesaState(couple, user, partner, k)]));
+  return { c4: c4State(couple, user, partner), wml: wmlState(couple, user, partner), story: storyState(couple, user), boards, mesa };
 }
 
 function wishState(couple, user, partner) {
@@ -2416,6 +2553,24 @@ async function runReminders(now = new Date()) {
       if (!u || !canReceive(u)) continue;
       couple.totReminded.ids.push(id);
       sent += await pushTo(u, { title: 'Sahar 🎲', body: I18N.t(langOf(u), 'totRemind', { p: (db.users[other] || {}).name || '' }) });
+    }
+  }
+  // Lo que se quedó a medias: un solo aviso por la tarde con todo lo que espera
+  for (const couple of Object.values(db.couples)) {
+    if (couple.members.length < 2) continue;
+    const h = hourIn(now, couple.tz);
+    if (h < 17 || h > 21) continue;
+    const today = dayKey(now, couple.tz);
+    couple.nudged = couple.nudged && couple.nudged.day === today ? couple.nudged : { day: today, ids: [] };
+    for (const id of couple.members) {
+      const u = db.users[id];
+      if (couple.nudged.ids.includes(id) || !u || !canReceive(u)) continue;
+      const list = waitingFor(couple, id, now);
+      if (!list.length) continue;
+      couple.nudged.ids.push(id);
+      const l = langOf(u), p = (db.users[couple.members.find((m) => m !== id)] || {}).name || '';
+      const g = list.slice(0, 3).map((a) => `${RING_ACTS[a][0]} ${actName(l, a)}`).join(' · ') + (list.length > 3 ? ` +${I18N.fmtNum(l, list.length - 3)}` : '');
+      sent += await pushTo(u, { title: 'Sahar ⏳', body: I18N.t(l, 'nudgePush', { p, g }), tag: 'sahar-nudge' });
     }
   }
   // Revisión semanal: el domingo por la tarde, a quien aún no la hizo
