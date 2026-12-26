@@ -1,67 +1,24 @@
-// Sahar — textos del mahjong, los juegos persas, «Hoy juntos» y el botón grande.
+// Sahar — textos de los juegos de Colombia y persas, la carrera, el Fin de Año, «Hoy juntos» y el botón grande.
 // Una línea por texto, en el orden de KEYS, en los 11 idiomas. «¶» = salto de línea.
 (function (root) {
   const I = typeof module !== 'undefined' && module.exports ? require('./i18n.js') : root.SaharI18n;
-  const KEYS = `mahjongTitle mahjongIntro mahjongHow mjsTitle takhtTitle takhtIntro takhtHow pasurTitle pasurIntro pasurHow
-    doozTitle doozIntro doozHow secMahjong secPersian secClassic howTo mjWall mjDraw mjPass mjPick mjWaits
-    mjHu mjTheirs mjFan.self mjFan.closed mjFan.last mjFan.seven mjFan.pongs mjFan.chows mjFan.dragon mjFan.wind
-    mjFan.kong mjFan.half mjFan.full mjFan.honors rsn.mjSelf rsn.mjRon rsn.mjWall rsn.mars rsn.off rsn.dzQuiet
-    tkRoll tkUndo tkPassMe tkPassP tkPip tkBar tkOff psTake psSur psWon psDeck psL.clubs psL.aces psL.jacks
-    psL.two psL.ten psL.sur psL.total dzPlace dzMove dzRem dzHand mjsLeft hubTitle hubWaiting hubNext hubAll
-    hubAllSub hubBell hubDaily hubWeekly hubGames hubMore actTouch stMe stP stDone ringTitle ringBtnWait
-    ringBtnDone ringAny ringWait ringWaitAny ringDone ringDoneAny ringSent ringSentNoPush ringGo ringLater
-    ringGoPush ringLaterPush ringNoReply nudgePush mjsIntro mjsHow pairsGot mjsTurn memoIntro memoHow mjsHint
-    mjsMixed mjsPts`.split(/\s+/);
+  const KEYS = `pasurTitle pasurIntro pasurHow secPersian secClassic howTo psTake psSur psWon psDeck psL.clubs psL.aces
+    psL.jacks psL.two psL.ten psL.sur psL.total hubTitle hubWaiting hubNext hubAll hubAllSub hubBell hubDaily
+    hubWeekly hubGames hubMore actTouch stMe stP stDone ringTitle ringBtnWait ringBtnDone ringAny ringWait
+    ringWaitAny ringDone ringDoneAny ringSent ringSentNoPush ringGo ringLater ringGoPush ringLaterPush
+    ringNoReply nudgePush pairsGot memoIntro memoHow themeNye nyeSoon nyeNow qbGames qbWrite diceHow
+    diceSq.police diceSq.key diceSq.keyUsed diceSq.red diceSq.fuel diceSq.pit diceSq.bridge diceSq.prank
+    diceSq.jailStay diceSq.jailOut diceInJail secCol vueltaTitle vueltaIntro vueltaHow cgRoll vtBuy vtBuild
+    vtSkip vtPay vtTry vtTurns vtWorth vtFree vtRent vtE.start vtE.rent vtE.tax vtE.jail vtE.out vtE.stay
+    vtE.sold vtE.buy vtE.build vtE.fest vtC.0 vtC.1 vtC.2 vtC.3 vtC.4 vtC.5 vtC.6 vtC.7 rsn.rich rsn.broke
+    rsn.home parquesTitle parquesIntro parquesHow pqTries pqPick pqE.cap pqE.home pqE.out pqE.crown pqE.none`.split(/\s+/);
   const RAW = {
-    es: `Mahjong
-Mahjong de verdad para dos, con las 136 fichas. Junta cuatro tríos o escaleras y una pareja. Ganar: +5 puntos.
-Tienes 13 fichas. En tu turno robas una del muro y descartas otra.¶Escalera: tres números seguidos del mismo palo. Trío (pong): tres iguales. Kong: cuatro iguales.¶Si te sirve la ficha que descartó tu pareja, puedes tomarla en vez de robar.¶Gana quien complete cuatro grupos y una pareja (o siete parejas). Entonces toca «¡Mahjong!».
-Torre de mahjong
-Takhte Nard
-El backgammon persa, el juego de mesa de las casas de Irán. Ganar: +3 puntos; mars: +6.
-Tira los dados y avanza tus fichas hacia tu casa (abajo a la derecha).¶No puedes caer donde haya dos o más fichas del otro. Si hay una sola, la comes y vuelve a empezar desde la barra.¶Con dobles juegas cuatro veces.¶Con todas en casa, empieza a sacarlas. Si sacas todas antes de que el otro saque una, es mars: vale doble.
-Pasur
+    es: `Pasur
 El juego de cartas de las tardes en familia en Irán: suma once. Ganar: +4 puntos.
 Juega una carta y llévate las de la mesa que sumen 11 con ella (As = 1).¶La reina se lleva una reina; el rey, un rey; la jota se lleva todo menos reyes y reinas.¶Sur: si dejas la mesa vacía sin usar jota, +5.¶Al final: 7 o más tréboles 7, cada As 1, cada jota 1, 2 de tréboles 2, 10 de diamantes 3.
-Dooz
-El tres en línea persa, con nueve fichas. Haz una línea de tres y quita una ficha. Ganar: +3 puntos.
-Primero ponen las nueve fichas por turnos. Después se mueven a un punto vecino.¶Cada vez que haces una línea de tres (dooz), quitas una ficha del otro que no esté en línea.¶Con tres fichas puedes saltar a cualquier punto. Pierde quien se queda con dos o sin movimientos.
-🀄 Mahjong
 🌹 Juegos persas
 🔴 Clásicos
 Cómo se juega
-Quedan {n} en el muro
-Robar del muro
-Pasar
-Elige una ficha y tócala otra vez para descartarla
-Te falta:
-¡Mahjong!
-{p} descartó:
-Robada por ti
-Mano cerrada
-Última ficha
-Siete parejas
-Todo tríos
-Todo escaleras
-Dragones
-Tu viento
-Kong
-Un palo y honores
-Un solo palo
-Solo honores
-Mahjong con ficha robada
-Mahjong con el descarte
-Se acabó el muro
-¡Mars! Vale doble
-Todas las fichas fuera
-60 jugadas sin líneas
-Tirar los dados
-Deshacer
-No podías mover: pasó el turno
-{p} no podía mover
-Por recorrer: tú {a} · {p} {b}
-Primero mete la ficha de la barra
-Sacar
 Elige qué cartas te llevas
 ¡Sur! +5
 Cartas: tú {a} · {p} {b}
@@ -73,11 +30,6 @@ Jotas
 10 de diamantes
 Sur
 Total
-Pon una ficha
-Mueve una ficha
-¡Dooz! Quita una ficha de {p}
-Por poner: tú {a} · {p} {b}
-Quedan {n}
 Hoy juntos
 ¡{p} te espera!
 Te falta
@@ -108,64 +60,77 @@ En un rato
 {p} viene en un rato
 Aviso enviado, aún sin respuesta
 {p} te espera: {g}
-Una torre para los dos: por turnos, quita 3 parejas de fichas libres. Gana quien sume más puntos: +3 puntos.
-Una ficha está libre si no tiene otra encima y tiene un lado despejado.¶En tu turno quitas tres parejas iguales; después le toca a tu pareja.¶Piensa qué destapas: se lo dejas al otro. Si no quedan parejas, se mezclan solas.¶Flores y estaciones 3 puntos, vientos y dragones 2, las demás 1.
 Parejas: tú {a} · {p} {b}
-Parejas que te quedan este turno: {n}
 Sus fotos, boca abajo. Por turnos, destapa dos: si son iguales te las quedas y sigues. Ganar: +2 puntos.
 Toca dos cartas. Si coinciden, son tuyas y juegas otra vez.¶Si no, le toca a tu pareja, que también las ve. ¡A recordar!¶Gana quien junte más parejas.
-Pista
-Se mezclaron las fichas: no quedaban parejas
-Puntos: tú {a} · {p} {b}`,
-    en: `Mahjong
-Real mahjong for two, with all 136 tiles. Collect four triplets or runs and a pair. Win: +5 points.
-You hold 13 tiles. On your turn you draw one from the wall and discard one.¶Run (chow): three numbers in a row in one suit. Triplet (pong): three alike. Kong: four alike.¶If your partner's discard helps you, take it instead of drawing.¶Complete four groups and a pair (or seven pairs), then tap “Mahjong!”.
-Mahjong tower
-Takhte Nard
-Persian backgammon, the board game of Iranian homes. Win: +3 points; mars: +6.
-Roll the dice and move your checkers towards your home (bottom right).¶You can't land where the other has two or more checkers. A single one is hit and starts again from the bar.¶Doubles are played four times.¶Once all are home, bear them off. If you finish before the other bears off any, it is mars: double.
-Pasur
+Fin de Año
+🎆 Ya casi es {y}: lo empezamos juntos
+🎆 ¡Feliz {y}, mi amor! Otro año juntos
+Juegos
+Escribir
+80 casillas. Tira el dado en tu turno: quien llegue primero a la meta 🏁 gana.¶🚓 Policía: te lleva a la última cárcel 🔒 que pasaste. Sales con un 5 o un 6, o solo después de fallar dos veces.¶🔑 Llave: te libra de la policía una vez. ⛽ Gasolina: tu próxima tirada vale el doble. 🌉 Puente: +7.¶🚦 Semáforo: pierdes un turno. 🕳️ Hueco: −5. 😜 Broma: el otro retrocede 4.¶⚡ +3, 🍌 −2, ⭐ tiras otra vez, 🌀 cambian de lugar, 💗 vuelas al siguiente corazón. Si vas muy atrás, el viento te da +1.
+🚓 ¡A la cárcel!
+🔑 Una llave: te libra una vez de la cárcel
+🔑 La llave te salvó de la cárcel
+🚦 Semáforo en rojo: pierde un turno
+⛽ Gasolina: la próxima tirada vale doble
+🕳️ Un hueco: −5
+🌉 Puente: +7
+😜 Broma: el otro retrocede 4
+🔒 Sigue en la cárcel
+🔓 ¡Libre!
+🔒 En la cárcel: se sale con 5 o 6
+🇨🇴 Juegos de Colombia
+Vuelta a Colombia
+Compren ciudades, pongan casas y cobren alquiler, de Leticia a Bogotá. Ganar: +5 puntos.
+Cada uno empieza con 1000 🪙 y tiene 20 turnos. Tira los dos dados y avanza; con dobles tiras otra vez.¶Si caes en una ciudad libre, puedes comprarla. Si es del otro, pagas alquiler. Si es tuya, puedes poner una casa 🏠 y después un hotel 🏨.¶Con las dos ciudades del mismo color, el alquiler vale el doble. Al pasar por la salida cobras 200.¶Tres dobles seguidos o la policía 🚓 te mandan a la cárcel: sales con dobles, pagando 50 o tras dos intentos.¶Si no te alcanza para pagar, el banco compra tus cosas a mitad de precio. Gana quien tenga más al final, o quien no quiebre.
+Tirar los dados
+Comprar {g} por {n}
+Construir en {g} por {n}
+Pasar
+Pagar {n} y salir
+Intentar dobles
+Turnos: tú {a} · {p} {b}
+Todo lo que tiene
+Libre
+Alquiler: {n}
+Pasa por la salida: +{n}
+Alquiler de {g}: −{n}
+Impuestos: −{n}
+¡A la cárcel! 🚓
+Sale de la cárcel 🔓
+Sigue en la cárcel 🔒
+Vende al banco: +{n}
+Compra {g}
+Construye en {g}
+¡Carnaval! +{n}
+Vende arepas en la plaza: +100
+Trancón en Bogotá, toca pagar taxi: −60
+Feria de las Flores: el otro le regala 40
+Invita al otro a un ajiaco: le da 50
+Vuelo directo a la salida
+¡Se coló en el bus! A la cárcel
+Buena cosecha de café: +30 por cada propiedad
+Un aventón en chiva: avanza 3
+Quien tiene más
+Quiebra
+Todas en el cielo
+Parqués
+El parqués de las familias colombianas, para dos. Lleva tus cuatro fichas al cielo. Ganar: +5 puntos.
+Tus fichas empiezan en la cárcel. Se sale con pares (dos dados iguales): salen dos; con 1-1 o 6-6 salen las cuatro. Con todas adentro tienes tres intentos.¶Usa cada dado con la ficha que quieras. Con pares tiras otra vez.¶Si caes justo donde está el otro, su ficha vuelve a la cárcel, menos en los seguros ⭐.¶Tres pares seguidos: tu ficha más avanzada sube al cielo.¶Al cielo se llega con el número exacto. Gana quien suba las cuatro.
+Intentos para salir: {n}
+Toca una ficha para moverla
+¡A la cárcel la otra ficha! 😈
+¡Una ficha en el cielo! ✨
+¡Pares! Salen de la cárcel 🔓
+¡Tres pares seguidos! Una ficha corona 👑
+Sin jugadas posibles`,
+    en: `Pasur
 The card game of Iranian family evenings: make eleven. Win: +4 points.
 Play a card and take table cards that add up to 11 with it (Ace = 1).¶A queen takes a queen, a king takes a king, a jack takes everything except kings and queens.¶Sur: clear the table without a jack, +5.¶At the end: 7+ clubs 7, each ace 1, each jack 1, 2 of clubs 2, 10 of diamonds 3.
-Dooz
-The Persian nine-piece mill game. Make a line of three and remove a piece. Win: +3 points.
-First you take turns placing nine pieces. Then move to a neighbouring point.¶Every line of three (dooz) removes one of the other's pieces that isn't in a line.¶With three pieces left you may jump anywhere. Whoever has two left or can't move loses.
-🀄 Mahjong
 🌹 Persian games
 🔴 Classics
 How to play
-{n} left in the wall
-Draw from the wall
-Pass
-Choose a tile and tap it again to discard it
-You need:
-Mahjong!
-{p} discarded:
-Self-drawn
-Closed hand
-Last tile
-Seven pairs
-All triplets
-All runs
-Dragons
-Your wind
-Kong
-One suit and honours
-One suit only
-All honours
-Mahjong by self-draw
-Mahjong on a discard
-The wall ran out
-Mars! Counts double
-All checkers off
-60 moves without lines
-Roll the dice
-Undo
-You couldn't move: turn passed
-{p} couldn't move
-Left to go: you {a} · {p} {b}
-Bring in the checker on the bar first
-Bear off
 Choose which cards to take
 Sur! +5
 Cards: you {a} · {p} {b}
@@ -177,11 +142,6 @@ Jacks
 10 of diamonds
 Sur
 Total
-Place a piece
-Move a piece
-Dooz! Remove one of {p}'s pieces
-To place: you {a} · {p} {b}
-{n} left
 Today together
 {p} is waiting for you!
 Still to do
@@ -212,64 +172,77 @@ In a while
 {p} will come in a while
 Notification sent, no reply yet
 {p} is waiting for you: {g}
-One tower for both: take turns removing 3 pairs of free tiles. Most points wins: +3 points.
-A tile is free if nothing is on top and one side is open.¶On your turn remove three matching pairs, then it is your partner’s turn.¶Mind what you uncover: it is there for the other. With no pairs left, the tiles shuffle themselves.¶Flowers and seasons 3 points, winds and dragons 2, the rest 1.
 Pairs: you {a} · {p} {b}
-Pairs left this turn: {n}
 Your photos, face down. Take turns turning two: if they match you keep them and go on. Win: +2 points.
 Tap two cards. If they match, they are yours and you play again.¶If not, it is your partner’s turn, and they saw them too. Remember!¶Most pairs wins.
-Hint
-Tiles were shuffled: no pairs were left
-Points: you {a} · {p} {b}`,
-    de: `Mahjong
-Echtes Mahjong für zwei mit allen 136 Steinen. Sammle vier Drillinge oder Folgen und ein Paar. Sieg: +5 Punkte.
-Du hast 13 Steine. In deinem Zug ziehst du einen von der Mauer und legst einen ab.¶Folge (Chow): drei aufeinanderfolgende Zahlen einer Farbe. Drilling (Pong): drei gleiche. Kong: vier gleiche.¶Passt dir der abgelegte Stein, nimm ihn, statt zu ziehen.¶Mit vier Gruppen und einem Paar (oder sieben Paaren) tippst du auf „Mahjong!“.
-Mahjong-Turm
-Takhte Nard
-Persisches Backgammon, das Brettspiel iranischer Familien. Sieg: +3 Punkte, Mars: +6.
-Würfle und ziehe deine Steine in dein Haus (unten rechts).¶Wo zwei oder mehr gegnerische Steine liegen, darfst du nicht landen. Ein einzelner wird geschlagen und beginnt neu auf der Bar.¶Ein Pasch wird viermal gespielt.¶Sind alle im Haus, würfelst du sie hinaus. Bist du fertig, bevor der andere einen draußen hat, ist es Mars und zählt doppelt.
-Pasur
+New Year's Eve
+🎆 It's almost {y}: we'll start it together
+🎆 Happy {y}, my love! Another year together
+Games
+Write
+80 squares. Roll on your turn: first to the finish 🏁 wins.¶🚓 Police: takes you to the last jail 🔒 you passed. You get out with a 5 or 6, or after two failed tries.¶🔑 Key: saves you from the police once. ⛽ Fuel: your next roll counts double. 🌉 Bridge: +7.¶🚦 Red light: you miss a turn. 🕳️ Pothole: −5. 😜 Prank: the other goes back 4.¶⚡ +3, 🍌 −2, ⭐ roll again, 🌀 swap places, 💗 fly to the next heart. If you are far behind, the wind gives you +1.
+🚓 Off to jail!
+🔑 A key: saves you from jail once
+🔑 The key saved you from jail
+🚦 Red light: misses a turn
+⛽ Fuel: the next roll counts double
+🕳️ A pothole: −5
+🌉 Bridge: +7
+😜 Prank: the other goes back 4
+🔒 Still in jail
+🔓 Free!
+🔒 In jail: get out with a 5 or 6
+🇨🇴 Games from Colombia
+Around Colombia
+Buy cities, build houses and collect rent, from Leticia to Bogotá. Win: +5 points.
+You each start with 1000 🪙 and have 20 turns. Roll two dice and move; doubles roll again.¶Land on a free city and you can buy it. If it belongs to the other, you pay rent. If it is yours, you can build a house 🏠 and then a hotel 🏨.¶With both cities of a colour, rent doubles. Passing the start earns 200.¶Three doubles in a row or the police 🚓 send you to jail: leave with doubles, by paying 50 or after two tries.¶If you can't pay, the bank buys your things at half price. Whoever has more at the end, or doesn't go broke, wins.
+Roll the dice
+Buy {g} for {n}
+Build in {g} for {n}
+Skip
+Pay {n} and leave
+Try for doubles
+Turns: you {a} · {p} {b}
+Total worth
+Free
+Rent: {n}
+Passes the start: +{n}
+Rent for {g}: −{n}
+Taxes: −{n}
+Off to jail! 🚓
+Out of jail 🔓
+Still in jail 🔒
+Sells to the bank: +{n}
+Buys {g}
+Builds in {g}
+Carnival! +{n}
+Sells arepas in the square: +100
+Traffic jam in Bogotá, taxi to pay: −60
+Flower Festival: the other gives 40
+Treats the other to an ajiaco: gives 50
+Direct flight to the start
+Rode the bus without paying! Off to jail
+Good coffee harvest: +30 per property
+A ride on the chiva: 3 squares ahead
+Who has more
+Bankrupt
+All in heaven
+Parqués
+The board game of Colombian families, for two. Take your four pieces to heaven. Win: +5 points.
+Your pieces start in jail. You leave with doubles: two pieces come out; with 1-1 or 6-6, all four. With all of them inside you get three tries.¶Use each die with any piece you like. Doubles roll again.¶Land exactly on the other's piece and it goes back to jail, except on safe squares ⭐.¶Three doubles in a row: your leading piece goes up to heaven.¶You need the exact number to reach heaven. First to take up all four wins.
+Tries to get out: {n}
+Tap a piece to move it
+The other piece goes to jail! 😈
+A piece is in heaven! ✨
+Doubles! Out of jail 🔓
+Three doubles in a row! A piece is crowned 👑
+No possible moves`,
+    de: `Pasur
 Das Kartenspiel iranischer Familienabende: Bilde elf. Sieg: +4 Punkte.
 Spiel eine Karte und nimm Tischkarten, die mit ihr 11 ergeben (Ass = 1).¶Dame nimmt Dame, König nimmt König, der Bube nimmt alles außer Königen und Damen.¶Sur: den Tisch ohne Buben leeren, +5.¶Am Ende: ab 7 Kreuz 7, jedes Ass 1, jeder Bube 1, Kreuz 2 zählt 2, Karo 10 zählt 3.
-Dooz
-Das persische Mühlespiel mit neun Steinen. Bilde eine Dreierreihe und nimm einen Stein weg. Sieg: +3 Punkte.
-Zuerst setzt ihr abwechselnd neun Steine. Danach zieht ihr auf einen Nachbarpunkt.¶Für jede Dreierreihe (Dooz) nimmst du einen Stein weg, der in keiner Reihe liegt.¶Mit drei Steinen darfst du springen. Wer nur noch zwei hat oder nicht ziehen kann, verliert.
-🀄 Mahjong
 🌹 Persische Spiele
 🔴 Klassiker
 So wird gespielt
-Noch {n} in der Mauer
-Von der Mauer ziehen
-Passen
-Wähle einen Stein und tippe ihn noch einmal an, um ihn abzulegen
-Dir fehlt:
-Mahjong!
-{p} hat abgelegt:
-Selbst gezogen
-Verdeckte Hand
-Letzter Stein
-Sieben Paare
-Nur Drillinge
-Nur Folgen
-Drachen
-Dein Wind
-Kong
-Eine Farbe und Bilder
-Nur eine Farbe
-Nur Bilder
-Mahjong, selbst gezogen
-Mahjong mit abgelegtem Stein
-Die Mauer ist leer
-Mars! Zählt doppelt
-Alle Steine draußen
-60 Züge ohne Reihe
-Würfeln
-Zurücknehmen
-Kein Zug möglich: Du musstest aussetzen
-{p} konnte nicht ziehen
-Noch zu gehen: du {a} · {p} {b}
-Bring zuerst den Stein von der Bar ins Spiel
-Hinaus
 Wähle, welche Karten du nimmst
 Sur! +5
 Karten: du {a} · {p} {b}
@@ -281,11 +254,6 @@ Kreuz 2
 Karo 10
 Sur
 Gesamt
-Setze einen Stein
-Ziehe einen Stein
-Dooz! Nimm einen Stein von {p} weg
-Noch zu setzen: du {a} · {p} {b}
-Noch {n}
 Heute zusammen
 {p} wartet auf dich!
 Das fehlt noch
@@ -316,64 +284,77 @@ Etwas später
 {p} kommt etwas später
 Nachricht gesendet, noch keine Antwort
 {p} wartet auf dich: {g}
-Ein Turm für beide: Nehmt abwechselnd 3 Paare freier Steine weg. Die meisten Punkte gewinnen: +3 Punkte.
-Ein Stein ist frei, wenn nichts darauf liegt und eine Seite offen ist.¶In deinem Zug nimmst du drei gleiche Paare, dann ist der andere dran.¶Achte darauf, was du freilegst. Gibt es keine Paare mehr, wird automatisch gemischt.¶Blumen und Jahreszeiten 3 Punkte, Winde und Drachen 2, der Rest 1.
 Paare: du {a} · {p} {b}
-Noch Paare in diesem Zug: {n}
 Eure Fotos, verdeckt. Deckt abwechselnd zwei auf: Passen sie, behältst du sie und machst weiter. Sieg: +2 Punkte.
 Tippe zwei Karten an. Passen sie, gehören sie dir und du spielst weiter.¶Wenn nicht, ist der andere dran und hat sie auch gesehen. Merken!¶Die meisten Paare gewinnen.
-Tipp
-Neu gemischt: Es gab keine Paare mehr
-Punkte: du {a} · {p} {b}`,
-    fa: `ماهجونگ
-ماهجونگ واقعی دو نفره با هر ۱۳۶ مهره. چهار سه‌تایی یا ردیف و یک جفت جمع کن. برد: ۵+ امتیاز.
-۱۳ مهره داری. در نوبتت یکی از دیوار برمی‌داری و یکی می‌اندازی.¶ردیف (چاو): سه عدد پشت سر هم از یک خال. سه‌تایی (پونگ): سه مهره‌ی یکسان. کونگ: چهار مهره‌ی یکسان.¶اگر مهره‌ای که عشقت انداخت به کارت می‌آید، به جای کشیدن آن را بردار.¶با چهار گروه و یک جفت (یا هفت جفت) روی «ماهجونگ!» بزن.
-برج ماهجونگ
-تخته نرد
-تخته نرد خودمان، بازی خانه‌های ایران. برد: ۳+ امتیاز، مارس: ۶+.
-تاس بریز و مهره‌هایت را به سمت خانه‌ات (پایین راست) ببر.¶جایی که حریف دو مهره یا بیشتر دارد نمی‌توانی بنشینی. مهره‌ی تک را می‌زنی و باید از نو وارد شود.¶جفت را چهار بار بازی می‌کنی.¶وقتی همه در خانه بودند، بیرونشان ببر. اگر حریف هنوز هیچ مهره‌ای بیرون نبرده باشد، مارس است و دو برابر حساب می‌شود.
-پاسور (چهار برگ)
+Silvester
+🎆 Bald ist {y}: Wir beginnen es zusammen
+🎆 Frohes {y}, mein Schatz! Noch ein Jahr zusammen
+Spiele
+Schreiben
+80 Felder. Würfle, wenn du dran bist: Wer zuerst im Ziel 🏁 ist, gewinnt.¶🚓 Polizei: bringt dich ins letzte Gefängnis 🔒, an dem du vorbeikamst. Raus mit einer 5 oder 6 oder nach zwei Fehlversuchen.¶🔑 Schlüssel: schützt dich einmal vor der Polizei. ⛽ Benzin: Dein nächster Wurf zählt doppelt. 🌉 Brücke: +7.¶🚦 Ampel: einmal aussetzen. 🕳️ Schlagloch: −5. 😜 Streich: Der andere muss 4 zurück.¶⚡ +3, 🍌 −2, ⭐ nochmal würfeln, 🌀 Plätze tauschen, 💗 Flug zum nächsten Herz. Wer weit hinten liegt, bekommt Rückenwind: +1.
+🚓 Ab ins Gefängnis!
+🔑 Ein Schlüssel: schützt einmal vor dem Gefängnis
+🔑 Der Schlüssel hat vor dem Gefängnis gerettet
+🚦 Rote Ampel: einmal aussetzen
+⛽ Benzin: Der nächste Wurf zählt doppelt
+🕳️ Ein Schlagloch: −5
+🌉 Brücke: +7
+😜 Streich: Der andere muss 4 zurück
+🔒 Bleibt im Gefängnis
+🔓 Frei!
+🔒 Im Gefängnis: raus mit 5 oder 6
+🇨🇴 Spiele aus Kolumbien
+Kolumbien-Rundreise
+Kauft Städte, baut Häuser und kassiert Miete, von Leticia bis Bogotá. Sieg: +5 Punkte.
+Jeder startet mit 1000 🪙 und hat 20 Züge. Würfle mit zwei Würfeln und zieh; bei einem Pasch würfelst du nochmal.¶Eine freie Stadt kannst du kaufen. Gehört sie dem anderen, zahlst du Miete. Gehört sie dir, kannst du ein Haus 🏠 und danach ein Hotel 🏨 bauen.¶Mit beiden Städten einer Farbe verdoppelt sich die Miete. Wer über Start kommt, erhält 200.¶Drei Pasche in Folge oder die Polizei 🚓 bringen dich ins Gefängnis: raus mit Pasch, für 50 oder nach zwei Versuchen.¶Reicht das Geld nicht, kauft die Bank deinen Besitz zum halben Preis. Es gewinnt, wer am Ende mehr hat oder nicht pleitegeht.
+Würfeln
+{g} für {n} kaufen
+In {g} für {n} bauen
+Weiter
+{n} zahlen und raus
+Pasch versuchen
+Züge: du {a} · {p} {b}
+Gesamtvermögen
+Frei
+Miete: {n}
+Über Start: +{n}
+Miete für {g}: −{n}
+Steuern: −{n}
+Ab ins Gefängnis! 🚓
+Kommt aus dem Gefängnis 🔓
+Bleibt im Gefängnis 🔒
+Verkauf an die Bank: +{n}
+Kauft {g}
+Baut in {g}
+Karneval! +{n}
+Verkauft Arepas auf dem Platz: +100
+Stau in Bogotá, das Taxi kostet: −60
+Blumenfest: Der andere schenkt 40
+Lädt den anderen auf einen Ajiaco ein: gibt 50
+Direktflug zum Start
+Im Bus schwarzgefahren! Ab ins Gefängnis
+Gute Kaffeeernte: +30 pro Besitz
+Mitfahrt in der Chiva: 3 Felder vor
+Mehr Vermögen
+Pleite
+Alle im Himmel
+Parqués
+Das Familienspiel aus Kolumbien, für zwei. Bring deine vier Figuren in den Himmel. Sieg: +5 Punkte.
+Deine Figuren starten im Gefängnis. Raus geht es mit einem Pasch: zwei Figuren, bei 1-1 oder 6-6 alle vier. Sind alle drin, hast du drei Versuche.¶Jeden Würfel kannst du mit einer beliebigen Figur nutzen. Bei einem Pasch würfelst du nochmal.¶Landest du genau auf dem anderen, muss seine Figur zurück ins Gefängnis, außer auf den sicheren Feldern ⭐.¶Drei Pasche in Folge: Deine vorderste Figur kommt in den Himmel.¶In den Himmel geht es nur mit der genauen Zahl. Wer alle vier oben hat, gewinnt.
+Versuche zum Rauskommen: {n}
+Tippe eine Figur an, um zu ziehen
+Die andere Figur muss ins Gefängnis! 😈
+Eine Figur ist im Himmel! ✨
+Pasch! Raus aus dem Gefängnis 🔓
+Drei Pasche in Folge! Eine Figur wird gekrönt 👑
+Kein Zug möglich`,
+    fa: `پاسور (چهار برگ)
 بازی ورق شب‌های خانوادگی: یازده بساز. برد: ۴+ امتیاز.
 یک ورق بازی کن و ورق‌هایی را که با آن یازده می‌شوند بردار (آس = ۱).¶بی‌بی با بی‌بی، شاه با شاه؛ سرباز همه را جز شاه و بی‌بی برمی‌دارد.¶سور: زمین را بدون سرباز خالی کن، ۵+.¶در پایان: ۷ خاج یا بیشتر ۷، هر آس ۱، هر سرباز ۱، دوی خاج ۲، ده خشت ۳.
-دوز
-دوز نه‌مهره‌ای ایرانی. سه تا را در یک خط کن و یک مهره بردار. برد: ۳+ امتیاز.
-اول نوبتی نه مهره می‌چینید. بعد به نقطه‌ی کناری حرکت می‌کنید.¶با هر دوز، یک مهره‌ی حریف را که در خط نیست برمی‌داری.¶با سه مهره می‌توانی هر جا بپری. هر کس دو مهره داشته باشد یا نتواند حرکت کند می‌بازد.
-🀄 ماهجونگ
 🌹 بازی‌های ایرانی
 🔴 کلاسیک
 روش بازی
-{n} مهره در دیوار مانده
-کشیدن از دیوار
-رد
-یک مهره را انتخاب کن و دوباره بزن تا بیندازی
-این را لازم داری:
-ماهجونگ!
-{p} این را انداخت:
-خودت کشیدی
-دست بسته
-آخرین مهره
-هفت جفت
-همه سه‌تایی
-همه ردیف
-اژدها
-باد تو
-کونگ
-یک خال و افتخارات
-فقط یک خال
-فقط افتخارات
-ماهجونگ با مهره‌ی کشیده
-ماهجونگ با مهره‌ی انداخته
-دیوار تمام شد
-مارس! دو برابر
-همه‌ی مهره‌ها بیرون رفتند
-۶۰ حرکت بدون دوز
-تاس بریز
-برگرداندن
-نمی‌توانستی حرکت کنی: نوبت رد شد
-{p} نمی‌توانست حرکت کند
-مانده: تو {a} · {p} {b}
-اول مهره‌ی زده‌شده را وارد کن
-بیرون
 انتخاب کن کدام ورق‌ها را برمی‌داری
 سور! ۵+
 ورق‌ها: تو {a} · {p} {b}
@@ -385,11 +366,6 @@ Punkte: du {a} · {p} {b}`,
 ده خشت
 سور
 جمع
-یک مهره بگذار
-یک مهره را حرکت بده
-دوز! یک مهره‌ی {p} را بردار
-مانده برای چیدن: تو {a} · {p} {b}
-{n} مانده
 امروز با هم
 {p} منتظر توست!
 هنوز مانده
@@ -420,64 +396,77 @@ Punkte: du {a} · {p} {b}`,
 {p} کمی بعد می‌آید
 خبر فرستاده شد، هنوز جوابی نیامده
 {p} منتظر توست: {g}
-یک برج برای هر دو: نوبتی ۳ جفت مهره‌ی آزاد بردارید. هر کس امتیاز بیشتری بگیرد می‌برد: ۳+ امتیاز.
-مهره‌ای آزاد است که چیزی رویش نباشد و یک طرفش باز باشد.¶در نوبتت سه جفت یکسان برمی‌داری، بعد نوبت عشقت است.¶حواست باشد چه چیزی را باز می‌کنی. اگر جفتی نماند، مهره‌ها خودشان بر می‌خورند.¶گل‌ها و فصل‌ها ۳ امتیاز، بادها و اژدهاها ۲، بقیه ۱.
 جفت‌ها: تو {a} · {p} {b}
-جفت‌های مانده در این نوبت: {n}
 عکس‌هایتان، پشت و رو. نوبتی دو تا را برگردانید: اگر یکسان بودند مال توست و ادامه می‌دهی. برد: ۲+ امتیاز.
 دو کارت را لمس کن. اگر یکسان بودند مال توست و دوباره بازی می‌کنی.¶اگر نه، نوبت عشقت است که آن‌ها را هم دیده. به خاطر بسپار!¶هر کس جفت بیشتری داشته باشد می‌برد.
-راهنمایی
-جفتی نمانده بود: مهره‌ها بر خوردند
-امتیاز: تو {a} · {p} {b}`,
-    tr: `Mahjong
-136 taşın tamamıyla iki kişilik gerçek mahjong. Dört üçlü ya da sıra ve bir çift topla. Kazanmak: +5 puan.
-13 taşın var. Sıranda duvardan bir taş çeker, bir taş atarsın.¶Sıra (chow): aynı türden ardışık üç sayı. Üçlü (pong): üç aynı taş. Kong: dört aynı taş.¶Sevgilinin attığı taş işine yararsa çekmek yerine onu al.¶Dört grup ve bir çift (ya da yedi çift) tamamlanınca “Mahjong!”a dokun.
-Mahjong kulesi
-Takhte Nard
-İran tavlası, İran evlerinin oyunu. Kazanmak: +3 puan; mars: +6.
-Zarları at ve pullarını evine (sağ alt) götür.¶Rakibin iki ya da daha çok pulu olan yere giremezsin. Tek pulu kırarsın, o da bardan yeniden başlar.¶Çift gelirse dört kez oynarsın.¶Hepsi evdeyken topla. Rakip hiç toplayamadan bitirirsen mars olur: iki kat.
-Pasur
+شب سال نو
+🎆 چیزی تا {y} نمانده: با هم شروعش می‌کنیم
+🎆 {y} مبارک عشقم! یک سال دیگر کنار هم
+بازی‌ها
+نوشتن
+۸۰ خانه. در نوبتت تاس بینداز: هر که زودتر به خط پایان 🏁 برسد می‌برد.¶🚓 پلیس: تو را به آخرین زندانی 🔒 که از آن گذشتی می‌برد. با ۵ یا ۶ آزاد می‌شوی، یا بعد از دو بار ناموفق.¶🔑 کلید: یک بار از دست پلیس نجاتت می‌دهد. ⛽ بنزین: تاس بعدی‌ات دو برابر است. 🌉 پل: +۷.¶🚦 چراغ قرمز: یک نوبت از دست می‌دهی. 🕳️ چاله: −۵. 😜 شوخی: دیگری ۴ خانه عقب می‌رود.¶⚡ +۳، 🍌 −۲، ⭐ دوباره بینداز، 🌀 جایتان عوض می‌شود، 💗 پرواز به قلب بعدی. اگر خیلی عقب باشی، باد +۱ می‌دهد.
+🚓 برو به زندان!
+🔑 یک کلید: یک بار از زندان نجات می‌دهد
+🔑 کلید از زندان نجات داد
+🚦 چراغ قرمز: یک نوبت از دست رفت
+⛽ بنزین: تاس بعدی دو برابر است
+🕳️ یک چاله: −۵
+🌉 پل: +۷
+😜 شوخی: دیگری ۴ خانه عقب می‌رود
+🔒 هنوز در زندان
+🔓 آزاد!
+🔒 در زندان: با ۵ یا ۶ آزاد می‌شود
+🇨🇴 بازی‌های کلمبیا
+دور کلمبیا
+شهر بخرید، خانه بسازید و اجاره بگیرید، از لتیسیا تا بوگوتا. برد: +۵ امتیاز.
+هر کدام با ۱۰۰۰ 🪙 شروع می‌کنید و ۲۰ نوبت دارید. دو تاس بینداز و جلو برو؛ با جفت دوباره می‌اندازی.¶اگر به شهر آزاد برسی می‌توانی بخری. اگر مال دیگری باشد اجاره می‌دهی. اگر مال خودت باشد می‌توانی خانه 🏠 و بعد هتل 🏨 بسازی.¶با هر دو شهر هم‌رنگ، اجاره دو برابر می‌شود. با گذشتن از شروع ۲۰۰ می‌گیری.¶سه جفت پشت سر هم یا پلیس 🚓 تو را به زندان می‌فرستد: با جفت، با پرداخت ۵۰ یا بعد از دو تلاش بیرون می‌آیی.¶اگر پولت نرسد، بانک دارایی‌ات را نصف قیمت می‌خرد. هر که در پایان بیشتر داشته باشد یا ورشکست نشود می‌برد.
+تاس بینداز
+خرید {g} به {n}
+ساختن در {g} با {n}
+رد شو
+{n} بده و بیرون بیا
+تلاش برای جفت
+نوبت‌ها: تو {a} · {p} {b}
+کل دارایی
+آزاد
+اجاره: {n}
+گذشتن از شروع: +{n}
+اجاره‌ی {g}: −{n}
+مالیات: −{n}
+برو به زندان! 🚓
+بیرون از زندان 🔓
+هنوز در زندان 🔒
+فروش به بانک: +{n}
+خرید {g}
+ساختن در {g}
+کارناوال! +{n}
+فروش آرپا در میدان: +۱۰۰
+ترافیک بوگوتا، پول تاکسی: −۶۰
+جشنواره‌ی گل‌ها: دیگری ۴۰ هدیه می‌دهد
+دیگری را به آخیاکو مهمان می‌کند: ۵۰ می‌دهد
+پرواز مستقیم به شروع
+بی‌بلیت سوار اتوبوس شد! برو به زندان
+برداشت خوب قهوه: +۳۰ برای هر ملک
+سواری با چیوا: ۳ خانه جلو
+دارایی بیشتر
+ورشکستگی
+همه در بهشت
+پارچیس کلمبیایی
+بازی خانواده‌های کلمبیایی، برای دو نفر. چهار مهره‌ات را به بهشت برسان. برد: +۵ امتیاز.
+مهره‌هایت در زندان شروع می‌کنند. با جفت بیرون می‌آیند: دو مهره؛ با ۱-۱ یا ۶-۶ هر چهار تا. اگر همه داخل باشند سه تلاش داری.¶هر تاس را با هر مهره‌ای که خواستی بازی کن. با جفت دوباره می‌اندازی.¶اگر دقیقاً روی مهره‌ی دیگری بیایی، به زندان برمی‌گردد، مگر در خانه‌های امن ⭐.¶سه جفت پشت سر هم: جلوترین مهره‌ات به بهشت می‌رود.¶رسیدن به بهشت عدد دقیق می‌خواهد. هر که چهار مهره را برساند می‌برد.
+تلاش برای بیرون آمدن: {n}
+روی یک مهره بزن تا حرکت کند
+مهره‌ی دیگری رفت زندان! 😈
+یک مهره به بهشت رسید! ✨
+جفت! بیرون از زندان 🔓
+سه جفت پشت سر هم! یک مهره تاج گرفت 👑
+حرکتی ممکن نیست`,
+    tr: `Pasur
 İran’da aile akşamlarının kâğıt oyunu: on bir yap. Kazanmak: +4 puan.
 Bir kart oyna ve onunla 11 eden kartları al (As = 1).¶Kız kızı, papaz papazı alır; vale, kız ve papaz dışında her şeyi alır.¶Sur: masayı valesiz boşaltmak, +5.¶Sonda: 7+ sinek 7, her as 1, her vale 1, sinek ikilisi 2, karo onlusu 3.
-Dooz
-Dokuz taşlı İran oyunu. Üçlü çizgi yap, bir taş al. Kazanmak: +3 puan.
-Önce sırayla dokuz taş koyulur. Sonra komşu noktaya hareket edilir.¶Her üçlü çizgide (dooz) rakibin çizgide olmayan bir taşını alırsın.¶Üç taşla istediğin yere atlarsın. İki taşı kalan ya da oynayamayan kaybeder.
-🀄 Mahjong
 🌹 İran oyunları
 🔴 Klasikler
 Nasıl oynanır
-Duvarda {n} taş var
-Duvardan çek
-Pas
-Bir taş seç ve atmak için tekrar dokun
-Gereken:
-Mahjong!
-{p} şunu attı:
-Kendin çektin
-Kapalı el
-Son taş
-Yedi çift
-Hep üçlü
-Hep sıra
-Ejderhalar
-Senin rüzgârın
-Kong
-Tek tür ve onurlar
-Tek tür
-Hep onur
-Çekilen taşla mahjong
-Atılan taşla mahjong
-Duvar bitti
-Mars! İki kat
-Tüm pullar toplandı
-60 hamle çizgisiz
-Zarları at
-Geri al
-Oynayamadın: sıra geçti
-{p} oynayamadı
-Kalan yol: sen {a} · {p} {b}
-Önce bardaki pulu sok
-Topla
 Hangi kartları alacağını seç
 Sur! +5
 Kartlar: sen {a} · {p} {b}
@@ -489,11 +478,6 @@ Sinek ikilisi
 Karo onlusu
 Sur
 Toplam
-Bir taş koy
-Bir taş oynat
-Dooz! {p} taşlarından birini al
-Koyulacak: sen {a} · {p} {b}
-{n} kaldı
 Bugün birlikte
 {p} seni bekliyor!
 Kalanlar
@@ -524,64 +508,77 @@ Birazdan
 {p} birazdan gelecek
 Bildirim gönderildi, henüz yanıt yok
 {p} seni bekliyor: {g}
-İkiniz için tek kule: sırayla 3 çift boş taş alın. En çok puan kazanır: +3 puan.
-Üstünde taş olmayan ve bir yanı açık olan taş boştur.¶Sıranda üç aynı çift alırsın, sonra sıra sevgilinde.¶Neyi açtığına dikkat et. Çift kalmazsa taşlar kendiliğinden karışır.¶Çiçekler ve mevsimler 3 puan, rüzgârlar ve ejderhalar 2, diğerleri 1.
 Çiftler: sen {a} · {p} {b}
-Bu turda kalan çift: {n}
 Fotoğraflarınız kapalı. Sırayla iki tane açın: aynıysa senindir ve devam edersin. Kazanmak: +2 puan.
 İki karta dokun. Aynıysa senin olur ve yine oynarsın.¶Değilse sıra sevgilinde, o da gördü. Aklında tut!¶En çok çift kazanır.
-İpucu
-Çift kalmamıştı: taşlar karıştırıldı
-Puan: sen {a} · {p} {b}`,
-    ru: `Маджонг
-Настоящий маджонг для двоих, все 136 костей. Собери четыре тройки или ряда и пару. Победа: +5 очков.
-У тебя 13 костей. В свой ход берёшь одну из стены и сбрасываешь одну.¶Ряд (чоу): три числа подряд одной масти. Тройка (понг): три одинаковые. Конг: четыре одинаковые.¶Если сброшенная кость подходит, возьми её вместо кости из стены.¶Собрав четыре группы и пару (или семь пар), нажми «Маджонг!».
-Башня маджонг
-Тахте нард
-Персидские нарды, игра иранских домов. Победа: +3 очка, марс: +6.
-Брось кости и веди шашки в свой дом (справа внизу).¶Нельзя встать туда, где две и больше чужих шашек. Одиночную бьёшь, и она начинает с бара.¶Дубль играется четыре раза.¶Когда все дома, выводи их. Если другой не вывел ни одной, это марс: вдвойне.
-Пасур
+Yılbaşı
+🎆 {y} neredeyse geldi: birlikte başlıyoruz
+🎆 Mutlu {y}, aşkım! Birlikte bir yıl daha
+Oyunlar
+Yaz
+80 kare. Sıran gelince zar at: bitişe 🏁 ilk ulaşan kazanır.¶🚓 Polis: seni geçtiğin son hapishaneye 🔒 götürür. 5 veya 6 ile ya da iki başarısız denemeden sonra çıkarsın.¶🔑 Anahtar: seni bir kez polisten kurtarır. ⛽ Benzin: sonraki zarın iki kat sayılır. 🌉 Köprü: +7.¶🚦 Kırmızı ışık: bir tur kaybedersin. 🕳️ Çukur: −5. 😜 Şaka: diğeri 4 geri gider.¶⚡ +3, 🍌 −2, ⭐ tekrar at, 🌀 yer değiştirin, 💗 sonraki kalbe uç. Çok gerideysen rüzgâr +1 verir.
+🚓 Hapse!
+🔑 Bir anahtar: bir kez hapisten kurtarır
+🔑 Anahtar hapisten kurtardı
+🚦 Kırmızı ışık: bir tur kaybeder
+⛽ Benzin: sonraki zar iki kat sayılır
+🕳️ Bir çukur: −5
+🌉 Köprü: +7
+😜 Şaka: diğeri 4 geri gider
+🔒 Hâlâ hapiste
+🔓 Özgür!
+🔒 Hapiste: 5 veya 6 ile çıkılır
+🇨🇴 Kolombiya oyunları
+Kolombiya Turu
+Şehir alın, ev yapın ve kira toplayın, Leticia'dan Bogotá'ya. Kazanmak: +5 puan.
+Herkes 1000 🪙 ile başlar ve 20 turu vardır. İki zar at ve ilerle; çift gelirse tekrar atarsın.¶Boş bir şehre gelirsen satın alabilirsin. Diğerininse kira ödersin. Seninse ev 🏠, sonra otel 🏨 yapabilirsin.¶Aynı renkteki iki şehir seninse kira iki katına çıkar. Başlangıçtan geçince 200 alırsın.¶Üst üste üç çift ya da polis 🚓 seni hapse gönderir: çiftle, 50 ödeyerek ya da iki denemeden sonra çıkarsın.¶Paran yetmezse banka mallarını yarı fiyatına alır. Sonunda daha çok varlığı olan ya da iflas etmeyen kazanır.
+Zarları at
+{g} şehrini {n} karşılığında al
+{g} şehrinde {n} karşılığında inşa et
+Geç
+{n} öde ve çık
+Çift dene
+Turlar: sen {a} · {p} {b}
+Toplam varlık
+Boş
+Kira: {n}
+Başlangıçtan geçti: +{n}
+{g} kirası: −{n}
+Vergi: −{n}
+Hapse! 🚓
+Hapisten çıktı 🔓
+Hâlâ hapiste 🔒
+Bankaya sattı: +{n}
+Satın aldı: {g}
+İnşa etti: {g}
+Karnaval! +{n}
+Meydanda arepa sattı: +100
+Bogotá'da trafik, taksi parası: −60
+Çiçek Festivali: diğeri 40 hediye eder
+Diğerine ajiaco ısmarlar: 50 verir
+Başlangıca direkt uçuş
+Otobüse kaçak bindi! Hapse
+İyi kahve hasadı: her mülk için +30
+Chiva ile yolculuk: 3 kare ileri
+Daha çok varlık
+İflas
+Hepsi cennette
+Parqués
+Kolombiyalı ailelerin oyunu, iki kişilik. Dört taşını cennete götür. Kazanmak: +5 puan.
+Taşların hapiste başlar. Çift zarla çıkılır: iki taş; 1-1 veya 6-6 ile dördü birden. Hepsi içerideyse üç denemen var.¶Her zarı istediğin taşla kullan. Çift gelirse tekrar atarsın.¶Diğerinin tam üstüne gelirsen taşı hapse döner, güvenli kareler ⭐ hariç.¶Üst üste üç çift: en öndeki taşın cennete çıkar.¶Cennete tam sayıyla ulaşılır. Dördünü de çıkaran kazanır.
+Çıkmak için deneme: {n}
+Oynatmak için bir taşa dokun
+Diğer taş hapse! 😈
+Bir taş cennette! ✨
+Çift! Hapisten çıkıyorlar 🔓
+Üst üste üç çift! Bir taş taç giydi 👑
+Mümkün hamle yok`,
+    ru: `Пасур
 Карточная игра иранских семейных вечеров: собери одиннадцать. Победа: +4 очка.
 Сыграй карту и забери со стола те, что дают с ней 11 (туз = 1).¶Дама берёт даму, король короля, валет берёт всё, кроме королей и дам.¶Сур: очистить стол без валета, +5.¶В конце: от 7 треф 7, туз 1, валет 1, двойка треф 2, десятка бубен 3.
-Дуз
-Персидская игра на девять фишек. Собери линию из трёх и сними фишку. Победа: +3 очка.
-Сначала по очереди ставите девять фишек. Потом ходите на соседнюю точку.¶За каждую линию (дуз) снимаешь чужую фишку не из линии.¶С тремя фишками можно прыгать куда угодно. Проигрывает тот, у кого две или нет ходов.
-🀄 Маджонг
 🌹 Персидские игры
 🔴 Классика
 Как играть
-В стене осталось {n}
-Взять из стены
-Пас
-Выбери кость и нажми ещё раз, чтобы сбросить
-Нужно:
-Маджонг!
-{p} — сброс:
-Своя кость
-Закрытая рука
-Последняя кость
-Семь пар
-Все тройки
-Все ряды
-Драконы
-Твой ветер
-Конг
-Одна масть и козыри
-Одна масть
-Только козыри
-Маджонг на своей кости
-Маджонг на сбросе
-Стена закончилась
-Марс! Вдвойне
-Все шашки выведены
-60 ходов без линий
-Бросить кости
-Отменить
-Ходов нет: ход перешёл
-{p}: ходов не было
-Осталось пройти: ты {a} · {p} {b}
-Сначала введи шашку с бара
-Вывести
 Выбери, какие карты взять
 Сур! +5
 Карты: ты {a} · {p} {b}
@@ -593,11 +590,6 @@ Puan: sen {a} · {p} {b}`,
 Десятка бубен
 Сур
 Итого
-Поставь фишку
-Сделай ход
-Дуз! Сними фишку {p}
-Поставить: ты {a} · {p} {b}
-Осталось {n}
 Сегодня вместе
 {p} ждёт тебя!
 Осталось
@@ -628,64 +620,77 @@ Puan: sen {a} · {p} {b}`,
 {p} придёт чуть позже
 Отправлено, ответа пока нет
 {p} ждёт тебя: {g}
-Одна башня на двоих: по очереди снимайте 3 пары свободных костей. Больше очков — победа: +3 очка.
-Кость свободна, если сверху ничего нет и открыта одна сторона.¶В свой ход снимаешь три одинаковые пары, потом ход другого.¶Смотри, что открываешь. Если пар нет, кости перемешаются сами.¶Цветы и сезоны 3 очка, ветры и драконы 2, остальные 1.
 Пары: ты {a} · {p} {b}
-Осталось пар в этом ходу: {n}
 Ваши фото рубашкой вверх. По очереди открывайте по две: совпали — забираешь и продолжаешь. Победа: +2 очка.
 Нажми две карты. Совпали — они твои, ходи ещё.¶Нет — ход другого, и карты видны обоим. Запоминай!¶Побеждает тот, у кого больше пар.
-Подсказка
-Пар не осталось: кости перемешаны
-Очки: ты {a} · {p} {b}`,
-    uk: `Маджонг
-Справжній маджонг для двох, усі 136 кісток. Збери чотири трійки або ряди й пару. Перемога: +5 балів.
-У тебе 13 кісток. У свій хід береш одну зі стіни й скидаєш одну.¶Ряд (чоу): три числа поспіль однієї масті. Трійка (понг): три однакові. Конг: чотири однакові.¶Якщо скинута кістка підходить, візьми її замість кістки зі стіни.¶Зібравши чотири групи й пару (або сім пар), натисни «Маджонг!».
-Вежа маджонг
-Тахте нард
-Перські нарди, гра іранських домівок. Перемога: +3 бали, марс: +6.
-Кинь кубики й веди шашки у свій дім (справа внизу).¶Не можна стати там, де дві чи більше чужих шашок. Одиночну б’єш, і вона починає з бару.¶Дубль грається чотири рази.¶Коли всі вдома, виводь їх. Якщо інший не вивів жодної, це марс: подвійно.
-Пасур
+Новый год
+🎆 Скоро {y}: начнём его вместе
+🎆 С новым {y} годом, любовь моя! Ещё один год вместе
+Игры
+Написать
+80 клеток. Бросай кубик в свой ход: кто первым дойдёт до финиша 🏁, тот победил.¶🚓 Полиция: отвозит в последнюю пройденную тюрьму 🔒. Выйти можно с 5 или 6 либо после двух неудач.¶🔑 Ключ: один раз спасает от полиции. ⛽ Бензин: следующий бросок считается вдвойне. 🌉 Мост: +7.¶🚦 Светофор: пропуск хода. 🕳️ Яма: −5. 😜 Шутка: соперник отходит на 4 назад.¶⚡ +3, 🍌 −2, ⭐ ещё бросок, 🌀 обмен местами, 💗 полёт к следующему сердцу. Если сильно отстаёшь, ветер даёт +1.
+🚓 В тюрьму!
+🔑 Ключ: один раз спасает от тюрьмы
+🔑 Ключ спас от тюрьмы
+🚦 Красный свет: пропуск хода
+⛽ Бензин: следующий бросок вдвойне
+🕳️ Яма: −5
+🌉 Мост: +7
+😜 Шутка: соперник отходит на 4 назад
+🔒 Всё ещё в тюрьме
+🔓 На свободе!
+🔒 В тюрьме: выход с 5 или 6
+🇨🇴 Игры Колумбии
+Вокруг Колумбии
+Покупайте города, стройте дома и собирайте аренду, от Летисии до Боготы. Победа: +5 очков.
+У каждого 1000 🪙 и 20 ходов. Бросай два кубика и иди вперёд; за дубль — ещё один бросок.¶Свободный город можно купить. За чужой платишь аренду. В своём можно построить дом 🏠, а потом отель 🏨.¶Если оба города одного цвета твои, аренда удваивается. За проход старта — 200.¶Три дубля подряд или полиция 🚓 отправляют в тюрьму: выход за дубль, за 50 или после двух попыток.¶Если денег не хватает, банк покупает твоё имущество за полцены. Побеждает тот, у кого в конце больше или кто не разорился.
+Бросить кубики
+Купить {g} за {n}
+Построить: {g}, цена {n}
+Пропустить
+Заплатить {n} и выйти
+Попробовать дубль
+Ходы: ты {a} · {p} {b}
+Всё имущество
+Свободно
+Аренда: {n}
+Проход старта: +{n}
+Аренда, {g}: −{n}
+Налоги: −{n}
+В тюрьму! 🚓
+Выход из тюрьмы 🔓
+Всё ещё в тюрьме 🔒
+Продажа банку: +{n}
+Покупка: {g}
+Стройка: {g}
+Карнавал! +{n}
+Продажа арепас на площади: +100
+Пробка в Боготе, оплата такси: −60
+Фестиваль цветов: подарок 40 от соперника
+Угощает соперника супом ахиако: отдаёт 50
+Прямой рейс на старт
+Проезд в автобусе без билета! В тюрьму
+Хороший урожай кофе: +30 за каждое владение
+Поездка на чиве: 3 клетки вперёд
+Больше имущества
+Банкротство
+Все на небесах
+Паркес
+Любимая игра колумбийских семей, для двоих. Приведи четыре фишки на небеса. Победа: +5 очков.
+Фишки начинают в тюрьме. Выход — за дубль: две фишки, а при 1-1 или 6-6 все четыре. Если все внутри, есть три попытки.¶Каждый кубик можно сыграть любой фишкой. За дубль — ещё один бросок.¶Если встать точно на фишку соперника, она вернётся в тюрьму, кроме безопасных клеток ⭐.¶Три дубля подряд: самая передняя фишка попадает на небеса.¶На небеса нужно точное число. Побеждает тот, кто приведёт все четыре.
+Попытки выйти: {n}
+Нажми на фишку, чтобы пойти
+Фишка соперника — в тюрьму! 😈
+Фишка на небесах! ✨
+Дубль! Выход из тюрьмы 🔓
+Три дубля подряд! Фишка коронована 👑
+Нет возможных ходов`,
+    uk: `Пасур
 Карткова гра іранських родинних вечорів: збери одинадцять. Перемога: +4 бали.
 Зіграй карту й забери зі столу ті, що дають із нею 11 (туз = 1).¶Дама бере даму, король короля, валет бере все, крім королів і дам.¶Сур: очистити стіл без валета, +5.¶Наприкінці: від 7 треф 7, туз 1, валет 1, двійка треф 2, десятка бубон 3.
-Дуз
-Перська гра на дев’ять фішок. Збери лінію з трьох і зніми фішку. Перемога: +3 бали.
-Спершу по черзі ставите дев’ять фішок. Потім ходите на сусідню точку.¶За кожну лінію (дуз) знімаєш чужу фішку не з лінії.¶Із трьома фішками можна стрибати будь-куди. Програє той, у кого дві або немає ходів.
-🀄 Маджонг
 🌹 Перські ігри
 🔴 Класика
 Як грати
-У стіні лишилося {n}
-Взяти зі стіни
-Пас
-Обери кістку й натисни ще раз, щоб скинути
-Потрібно:
-Маджонг!
-{p} — скид:
-Своя кістка
-Закрита рука
-Остання кістка
-Сім пар
-Усі трійки
-Усі ряди
-Дракони
-Твій вітер
-Конг
-Одна масть і козирі
-Одна масть
-Лише козирі
-Маджонг на своїй кістці
-Маджонг на скиді
-Стіна скінчилася
-Марс! Подвійно
-Усі шашки виведено
-60 ходів без ліній
-Кинути кубики
-Скасувати
-Ходів немає: хід перейшов
-{p}: ходів не було
-Лишилося пройти: ти {a} · {p} {b}
-Спершу введи шашку з бару
-Вивести
 Обери, які карти взяти
 Сур! +5
 Карти: ти {a} · {p} {b}
@@ -697,11 +702,6 @@ Puan: sen {a} · {p} {b}`,
 Десятка бубон
 Сур
 Разом
-Постав фішку
-Зроби хід
-Дуз! Зніми фішку {p}
-Поставити: ти {a} · {p} {b}
-Лишилося {n}
 Сьогодні разом
 {p} чекає на тебе!
 Лишилося
@@ -732,64 +732,77 @@ Puan: sen {a} · {p} {b}`,
 {p} прийде трохи згодом
 Надіслано, відповіді ще немає
 {p} чекає на тебе: {g}
-Одна вежа на двох: по черзі знімайте 3 пари вільних кісток. Більше балів — перемога: +3 бали.
-Кістка вільна, якщо зверху нічого немає й відкритий один бік.¶У свій хід знімаєш три однакові пари, потім хід іншого.¶Дивись, що відкриваєш. Якщо пар немає, кістки перемішаються самі.¶Квіти й пори року 3 бали, вітри й дракони 2, решта 1.
 Пари: ти {a} · {p} {b}
-Лишилося пар у цьому ході: {n}
 Ваші фото сорочкою догори. По черзі відкривайте по дві: збіглися — забираєш і продовжуєш. Перемога: +2 бали.
 Натисни дві карти. Збіглися — вони твої, ходи ще.¶Ні — хід іншого, і карти видно обом. Запам’ятовуй!¶Перемагає той, у кого більше пар.
-Підказка
-Пар не лишилося: кістки перемішано
-Бали: ти {a} · {p} {b}`,
-    pl: `Mahjong
-Prawdziwy mahjong dla dwojga, wszystkie 136 kamieni. Zbierz cztery trójki lub sekwensy i parę. Wygrana: +5 punktów.
-Masz 13 kamieni. W swojej turze dobierasz jeden z muru i odrzucasz jeden.¶Sekwens (chow): trzy kolejne liczby w kolorze. Trójka (pong): trzy takie same. Kong: cztery takie same.¶Jeśli odrzucony kamień ci pasuje, weź go zamiast dobierać.¶Mając cztery grupy i parę (lub siedem par), dotknij „Mahjong!”.
-Wieża mahjong
-Takhte Nard
-Perski tryktrak, gra irańskich domów. Wygrana: +3 punkty, mars: +6.
-Rzuć kośćmi i prowadź pionki do domu (prawy dół).¶Nie wejdziesz tam, gdzie są dwa lub więcej cudzych pionków. Pojedynczy zbijasz i zaczyna od bandy.¶Dublet gra się cztery razy.¶Gdy wszystkie są w domu, zdejmuj je. Jeśli druga osoba nie zdjęła żadnego, to mars: podwójnie.
-Pasur
+Новий рік
+🎆 Скоро {y}: почнемо його разом
+🎆 З новим {y} роком, кохання моє! Ще один рік разом
+Ігри
+Написати
+80 клітинок. Кидай кубик у свій хід: хто перший дійде до фінішу 🏁, той переміг.¶🚓 Поліція: відвозить до останньої пройденої в'язниці 🔒. Вийти можна з 5 або 6 чи після двох невдач.¶🔑 Ключ: один раз рятує від поліції. ⛽ Бензин: наступний кидок рахується подвійно. 🌉 Міст: +7.¶🚦 Світлофор: пропуск ходу. 🕳️ Яма: −5. 😜 Жарт: суперник відходить на 4 назад.¶⚡ +3, 🍌 −2, ⭐ ще кидок, 🌀 обмін місцями, 💗 політ до наступного серця. Якщо дуже відстаєш, вітер дає +1.
+🚓 До в'язниці!
+🔑 Ключ: один раз рятує від в'язниці
+🔑 Ключ врятував від в'язниці
+🚦 Червоне світло: пропуск ходу
+⛽ Бензин: наступний кидок подвійно
+🕳️ Яма: −5
+🌉 Міст: +7
+😜 Жарт: суперник відходить на 4 назад
+🔒 Досі у в'язниці
+🔓 На волі!
+🔒 У в'язниці: вихід з 5 або 6
+🇨🇴 Ігри Колумбії
+Навколо Колумбії
+Купуйте міста, будуйте будинки й збирайте оренду, від Летисії до Боготи. Перемога: +5 балів.
+У кожного 1000 🪙 і 20 ходів. Кидай два кубики та йди вперед; за дубль — ще один кидок.¶Вільне місто можна купити. За чуже платиш оренду. У своєму можна збудувати будинок 🏠, а потім готель 🏨.¶Якщо обидва міста одного кольору твої, оренда подвоюється. За прохід старту — 200.¶Три дублі поспіль або поліція 🚓 відправляють до в'язниці: вихід за дубль, за 50 або після двох спроб.¶Якщо грошей бракує, банк купує твоє майно за пів ціни. Перемагає той, хто наприкінці має більше або не збанкрутував.
+Кинути кубики
+Купити {g} за {n}
+Збудувати: {g}, ціна {n}
+Пропустити
+Заплатити {n} і вийти
+Спробувати дубль
+Ходи: ти {a} · {p} {b}
+Усе майно
+Вільно
+Оренда: {n}
+Прохід старту: +{n}
+Оренда, {g}: −{n}
+Податки: −{n}
+До в'язниці! 🚓
+Вихід із в'язниці 🔓
+Досі у в'язниці 🔒
+Продаж банку: +{n}
+Купівля: {g}
+Будівництво: {g}
+Карнавал! +{n}
+Продаж арепас на площі: +100
+Затор у Боготі, оплата таксі: −60
+Фестиваль квітів: подарунок 40 від суперника
+Пригощає суперника супом ахіако: віддає 50
+Прямий рейс на старт
+Проїзд в автобусі без квитка! До в'язниці
+Добрий урожай кави: +30 за кожне володіння
+Поїздка на чиві: 3 клітинки вперед
+Більше майна
+Банкрутство
+Усі на небесах
+Паркес
+Улюблена гра колумбійських родин, для двох. Приведи чотири фішки на небеса. Перемога: +5 балів.
+Фішки починають у в'язниці. Вихід — за дубль: дві фішки, а при 1-1 або 6-6 усі чотири. Якщо всі всередині, є три спроби.¶Кожен кубик можна зіграти будь-якою фішкою. За дубль — ще один кидок.¶Якщо стати точно на фішку суперника, вона повернеться до в'язниці, крім безпечних клітинок ⭐.¶Три дублі поспіль: найперша фішка потрапляє на небеса.¶На небеса потрібне точне число. Перемагає той, хто приведе всі чотири.
+Спроби вийти: {n}
+Торкнися фішки, щоб піти
+Фішка суперника — до в'язниці! 😈
+Фішка на небесах! ✨
+Дубль! Вихід із в'язниці 🔓
+Три дублі поспіль! Фішка коронована 👑
+Немає можливих ходів`,
+    pl: `Pasur
 Karciana gra irańskich wieczorów rodzinnych: zbierz jedenaście. Wygrana: +4 punkty.
 Zagraj kartę i weź ze stołu te, które dają z nią 11 (as = 1).¶Dama bierze damę, król króla, walet bierze wszystko oprócz króli i dam.¶Sur: opróżnij stół bez waleta, +5.¶Na koniec: od 7 trefli 7, as 1, walet 1, dwójka trefl 2, dziesiątka karo 3.
-Dooz
-Perski młynek z dziewięcioma pionkami. Zrób linię z trzech i zdejmij pionek. Wygrana: +3 punkty.
-Najpierw na zmianę stawiacie dziewięć pionków. Potem ruch na sąsiedni punkt.¶Za każdą linię (dooz) zdejmujesz cudzy pionek spoza linii.¶Z trzema pionkami możesz skakać wszędzie. Przegrywa ten, kto ma dwa lub nie ma ruchu.
-🀄 Mahjong
 🌹 Gry perskie
 🔴 Klasyki
 Jak grać
-W murze zostało {n}
-Dobierz z muru
-Pas
-Wybierz kamień i dotknij ponownie, by odrzucić
-Brakuje ci:
-Mahjong!
-{p} – odrzut:
-Dobrany samodzielnie
-Zakryta ręka
-Ostatni kamień
-Siedem par
-Same trójki
-Same sekwensy
-Smoki
-Twój wiatr
-Kong
-Jeden kolor i honory
-Jeden kolor
-Same honory
-Mahjong z dobranego kamienia
-Mahjong z odrzutu
-Mur się skończył
-Mars! Podwójnie
-Wszystkie pionki zdjęte
-60 ruchów bez linii
-Rzuć kośćmi
-Cofnij
-Brak ruchu: kolejka przeszła
-{p}: brak ruchu
-Do przejścia: ty {a} · {p} {b}
-Najpierw wprowadź pionek z bandy
-Zdejmij
 Wybierz, które karty bierzesz
 Sur! +5
 Karty: ty {a} · {p} {b}
@@ -801,11 +814,6 @@ Dwójka trefl
 Dziesiątka karo
 Sur
 Razem
-Postaw pionek
-Rusz pionek
-Dooz! Zdejmij pionek: {p}
-Do postawienia: ty {a} · {p} {b}
-Zostało {n}
 Dziś razem
 {p} czeka na ciebie!
 Zostało
@@ -836,64 +844,77 @@ Za chwilę
 {p} przyjdzie za chwilę
 Wysłano, jeszcze bez odpowiedzi
 {p} czeka na ciebie: {g}
-Jedna wieża dla dwojga: na zmianę zdejmujcie 3 pary wolnych kamieni. Więcej punktów wygrywa: +3 punkty.
-Kamień jest wolny, gdy nic na nim nie leży i ma otwarty bok.¶W swojej turze zdejmujesz trzy pary, potem kolej drugiej osoby.¶Uważaj, co odsłaniasz. Gdy brak par, kamienie tasują się same.¶Kwiaty i pory roku 3 punkty, wiatry i smoki 2, reszta 1.
 Pary: ty {a} · {p} {b}
-Par do zdjęcia w tej turze: {n}
 Wasze zdjęcia zakryte. Na zmianę odkrywajcie po dwa: pasują, to bierzesz i grasz dalej. Wygrana: +2 punkty.
 Dotknij dwóch kart. Pasują, to są twoje i grasz dalej.¶Jeśli nie, kolej drugiej osoby, która też je widziała. Pamiętaj!¶Więcej par wygrywa.
-Podpowiedź
-Nie było już par: kamienie przetasowano
-Punkty: ty {a} · {p} {b}`,
-    ar: `ماهجونغ
-ماهجونغ حقيقي لشخصين بكل الأحجار الـ136. اجمع أربع ثلاثيات أو تسلسلات وزوجًا. الفوز: +5 نقاط.
-لديك 13 حجرًا. في دورك تسحب حجرًا من الجدار وترمي حجرًا.¶التسلسل (تشاو): ثلاثة أرقام متتالية من النوع نفسه. الثلاثية (بونغ): ثلاثة متشابهة. كونغ: أربعة متشابهة.¶إن نفعك الحجر الذي رماه حبيبك فخذه بدل السحب.¶عند اكتمال أربع مجموعات وزوج (أو سبعة أزواج) اضغط «ماهجونغ!».
-برج الماهجونغ
-تخته نرد
-الطاولة الفارسية، لعبة البيوت الإيرانية. الفوز: +3 نقاط، ومارس: +6.
-ارمِ النرد وحرّك أحجارك نحو بيتك (أسفل اليمين).¶لا يمكنك النزول حيث للآخر حجران أو أكثر. الحجر الوحيد تضربه فيبدأ من جديد.¶الزوج يُلعب أربع مرات.¶حين تصل كلها إلى البيت أخرجها. إن لم يُخرج الآخر أي حجر فهو مارس ويُحسب مضاعفًا.
-باسور
+Sylwester
+🎆 Już prawie {y}: zaczniemy go razem
+🎆 Szczęśliwego {y}, kochanie! Kolejny rok razem
+Gry
+Napisz
+80 pól. Rzuć kostką w swojej turze: wygrywa, kto pierwszy dotrze do mety 🏁.¶🚓 Policja: zabiera do ostatniego miniętego więzienia 🔒. Wychodzisz z 5 lub 6 albo po dwóch nieudanych próbach.¶🔑 Klucz: raz ratuje przed policją. ⛽ Benzyna: następny rzut liczy się podwójnie. 🌉 Most: +7.¶🚦 Światła: tracisz turę. 🕳️ Dziura: −5. 😜 Żart: druga osoba cofa się o 4.¶⚡ +3, 🍌 −2, ⭐ rzucasz jeszcze raz, 🌀 zamiana miejsc, 💗 lot do następnego serca. Gdy jesteś daleko z tyłu, wiatr daje +1.
+🚓 Do więzienia!
+🔑 Klucz: raz ratuje przed więzieniem
+🔑 Klucz uratował przed więzieniem
+🚦 Czerwone światło: utrata tury
+⛽ Benzyna: następny rzut liczy się podwójnie
+🕳️ Dziura: −5
+🌉 Most: +7
+😜 Żart: druga osoba cofa się o 4
+🔒 Nadal w więzieniu
+🔓 Na wolności!
+🔒 W więzieniu: wyjście z 5 lub 6
+🇨🇴 Gry z Kolumbii
+Dookoła Kolumbii
+Kupujcie miasta, stawiajcie domy i pobierajcie czynsz, od Leticii po Bogotę. Wygrana: +5 punktów.
+Każde zaczyna z 1000 🪙 i ma 20 tur. Rzuć dwiema kostkami i idź; przy dublecie rzucasz jeszcze raz.¶Wolne miasto możesz kupić. Za cudze płacisz czynsz. W swoim możesz postawić dom 🏠, a potem hotel 🏨.¶Mając oba miasta jednego koloru, pobierasz podwójny czynsz. Za przejście przez start dostajesz 200.¶Trzy dublety z rzędu lub policja 🚓 wysyłają do więzienia: wychodzisz z dubletem, za 50 albo po dwóch próbach.¶Gdy brakuje pieniędzy, bank kupuje twój majątek za pół ceny. Wygrywa, kto na końcu ma więcej lub nie zbankrutuje.
+Rzuć kostkami
+Kup {g} za {n}
+Buduj: {g}, koszt {n}
+Pomiń
+Zapłać {n} i wyjdź
+Spróbuj dubletu
+Tury: ty {a} · {p} {b}
+Cały majątek
+Wolne
+Czynsz: {n}
+Przejście przez start: +{n}
+Czynsz, {g}: −{n}
+Podatki: −{n}
+Do więzienia! 🚓
+Wyjście z więzienia 🔓
+Nadal w więzieniu 🔒
+Sprzedaż bankowi: +{n}
+Zakup: {g}
+Budowa: {g}
+Karnawał! +{n}
+Sprzedaż arep na placu: +100
+Korek w Bogocie, opłata za taksówkę: −60
+Festiwal Kwiatów: prezent 40 od drugiej osoby
+Zaprasza drugą osobę na ajiaco: daje 50
+Lot prosto na start
+Jazda autobusem na gapę! Do więzienia
+Dobre zbiory kawy: +30 za każdą własność
+Przejażdżka chivą: 3 pola do przodu
+Większy majątek
+Bankructwo
+Wszystkie w niebie
+Parqués
+Gra kolumbijskich rodzin, dla dwojga. Doprowadź cztery pionki do nieba. Wygrana: +5 punktów.
+Pionki zaczynają w więzieniu. Wychodzi się z dubletem: dwa pionki, a przy 1-1 lub 6-6 wszystkie cztery. Gdy wszystkie są w środku, masz trzy próby.¶Każdą kostkę możesz zagrać dowolnym pionkiem. Przy dublecie rzucasz jeszcze raz.¶Gdy staniesz dokładnie na pionku drugiej osoby, wraca do więzienia, oprócz bezpiecznych pól ⭐.¶Trzy dublety z rzędu: twój pierwszy pionek idzie do nieba.¶Do nieba potrzebna jest dokładna liczba. Wygrywa, kto doprowadzi wszystkie cztery.
+Próby wyjścia: {n}
+Dotknij pionka, aby go przesunąć
+Drugi pionek do więzienia! 😈
+Pionek w niebie! ✨
+Dublet! Wyjście z więzienia 🔓
+Trzy dublety z rzędu! Pionek w koronie 👑
+Brak możliwych ruchów`,
+    ar: `باسور
 لعبة ورق الأمسيات العائلية في إيران: اجمع أحد عشر. الفوز: +4 نقاط.
 العب ورقة وخذ من الطاولة ما يكمل معها 11 (الآس = 1).¶البنت تأخذ بنتًا، والشايب شايبًا، والولد يأخذ كل شيء عدا الشايب والبنت.¶سور: إفراغ الطاولة بلا ولد، +5.¶في النهاية: 7 سباتي فأكثر 7، كل آس 1، كل ولد 1، اثنان السباتي 2، عشرة الديناري 3.
-دوز
-لعبة فارسية بتسع قطع. اصنع خطًا من ثلاث وأزل قطعة. الفوز: +3 نقاط.
-أولًا تضعان تسع قطع بالتناوب. ثم تتحركان إلى نقطة مجاورة.¶مع كل خط (دوز) تزيل قطعة للآخر ليست في خط.¶بثلاث قطع يمكنك القفز إلى أي مكان. يخسر من تبقى له قطعتان أو لا يستطيع الحركة.
-🀄 ماهجونغ
 🌹 ألعاب فارسية
 🔴 كلاسيكيات
 طريقة اللعب
-بقي {n} في الجدار
-اسحب من الجدار
-تمرير
-اختر حجرًا والمسه مرة أخرى لرميه
-ينقصك:
-ماهجونغ!
-رمى {p}:
-سحبته بنفسك
-يد مغلقة
-آخر حجر
-سبعة أزواج
-كلها ثلاثيات
-كلها تسلسلات
-تنانين
-ريحك
-كونغ
-نوع واحد وشرفيات
-نوع واحد فقط
-شرفيات فقط
-ماهجونغ بحجر مسحوب
-ماهجونغ بحجر مرمي
-انتهى الجدار
-مارس! مضاعف
-خرجت كل الأحجار
-60 حركة بلا خطوط
-ارمِ النرد
-تراجع
-لا حركة لديك: انتقل الدور
-لم يكن لدى {p} حركة
-المتبقي: أنت {a} · {p} {b}
-أدخل الحجر المضروب أولًا
-إخراج
 اختر الأوراق التي تأخذها
 سور! +5
 الأوراق: أنت {a} · {p} {b}
@@ -905,11 +926,6 @@ Punkty: ty {a} · {p} {b}`,
 عشرة الديناري
 سور
 المجموع
-ضع قطعة
-حرّك قطعة
-دوز! أزل قطعة من {p}
-للوضع: أنت {a} · {p} {b}
-بقي {n}
 اليوم معًا
 {p} بانتظارك!
 المتبقي
@@ -940,64 +956,77 @@ Punkty: ty {a} · {p} {b}`,
 {p} سيأتي بعد قليل
 أُرسل الإشعار، لا رد بعد
 {p} بانتظارك: {g}
-برج واحد لكما: بالتناوب أزيلا 3 أزواج من الأحجار الحرة. الأكثر نقاطًا يفوز: +3 نقاط.
-الحجر حر إذا لم يكن فوقه شيء وكان أحد جانبيه مفتوحًا.¶في دورك تزيل ثلاثة أزواج متشابهة، ثم يأتي دور حبيبك.¶انتبه لما تكشفه. إن لم تبقَ أزواج تُخلط الأحجار تلقائيًا.¶الزهور والفصول 3 نقاط، الرياح والتنانين 2، والباقي 1.
 الأزواج: أنت {a} · {p} {b}
-الأزواج المتبقية في هذا الدور: {n}
 صوركما مقلوبة. بالتناوب اكشفا اثنتين: إن تطابقتا فهما لك وتتابع. الفوز: +2 نقطة.
 المس بطاقتين. إن تطابقتا فهما لك وتلعب مجددًا.¶وإلا فالدور لحبيبك وقد رآهما أيضًا. تذكّر!¶الأكثر أزواجًا يفوز.
-تلميح
-لم تبقَ أزواج: خُلطت الأحجار
-النقاط: أنت {a} · {p} {b}`,
-    it: `Mahjong
-Mahjong vero per due, con tutte le 136 tessere. Raccogli quattro tris o scale e una coppia. Vittoria: +5 punti.
-Hai 13 tessere. Al tuo turno ne peschi una dal muro e ne scarti una.¶Scala (chow): tre numeri di fila dello stesso seme. Tris (pong): tre uguali. Kong: quattro uguali.¶Se lo scarto dell’altra persona ti serve, prendilo invece di pescare.¶Con quattro gruppi e una coppia (o sette coppie) tocca «Mahjong!».
-Torre di mahjong
-Takhte Nard
-Il backgammon persiano, il gioco delle case iraniane. Vittoria: +3 punti; mars: +6.
-Tira i dadi e porta le pedine verso casa (in basso a destra).¶Non puoi andare dove l’altro ha due o più pedine. Se è una sola la mangi e riparte dalla barra.¶I doppi si giocano quattro volte.¶Con tutte in casa, portale fuori. Se l’altro non ne ha portata fuori nessuna è mars: vale doppio.
-Pasur
+ليلة رأس السنة
+🎆 اقتربت سنة {y}: سنبدؤها معًا
+🎆 سنة {y} سعيدة يا حبيبي! عام آخر معًا
+الألعاب
+اكتب
+٨٠ خانة. ارمِ النرد في دورك: من يصل أولًا إلى النهاية 🏁 يفوز.¶🚓 الشرطة: تأخذك إلى آخر سجن 🔒 مررت به. تخرج برقم ٥ أو ٦، أو بعد محاولتين فاشلتين.¶🔑 المفتاح: ينقذك من الشرطة مرة واحدة. ⛽ الوقود: رميتك التالية مضاعفة. 🌉 الجسر: +٧.¶🚦 إشارة حمراء: يضيع عليك دور. 🕳️ حفرة: −٥. 😜 مزحة: يرجع الآخر ٤ خانات.¶⚡ +٣، 🍌 −٢، ⭐ ارمِ مرة أخرى، 🌀 تبادل الأماكن، 💗 طيران إلى القلب التالي. إذا تأخرت كثيرًا تعطيك الريح +١.
+🚓 إلى السجن!
+🔑 مفتاح: ينقذ من السجن مرة واحدة
+🔑 المفتاح أنقذ من السجن
+🚦 إشارة حمراء: يضيع دور
+⛽ وقود: الرمية التالية مضاعفة
+🕳️ حفرة: −٥
+🌉 جسر: +٧
+😜 مزحة: يرجع الآخر ٤ خانات
+🔒 ما زال في السجن
+🔓 حر!
+🔒 في السجن: الخروج برقم ٥ أو ٦
+🇨🇴 ألعاب من كولومبيا
+جولة في كولومبيا
+اشتروا المدن وابنوا البيوت واجمعوا الإيجار، من ليتيسيا إلى بوغوتا. الفوز: +٥ نقاط.
+يبدأ كل واحد بـ١٠٠٠ 🪙 وله ٢٠ دورًا. ارمِ نردين وتقدم؛ عند التطابق ترمي مرة أخرى.¶المدينة الحرة يمكنك شراؤها. إن كانت للآخر تدفع الإيجار. وإن كانت لك يمكنك بناء بيت 🏠 ثم فندق 🏨.¶إذا ملكت مدينتي اللون نفسه يتضاعف الإيجار. عند المرور بالبداية تأخذ ٢٠٠.¶ثلاثة تطابقات متتالية أو الشرطة 🚓 ترسلك إلى السجن: تخرج بالتطابق أو بدفع ٥٠ أو بعد محاولتين.¶إذا لم يكفِ مالك يشتري البنك أملاكك بنصف السعر. يفوز من يملك أكثر في النهاية أو من لا يفلس.
+ارمِ النردين
+اشترِ {g} مقابل {n}
+ابنِ في {g} مقابل {n}
+تخطَّ
+ادفع {n} واخرج
+حاول التطابق
+الأدوار: أنت {a} · {p} {b}
+كل الأملاك
+حرة
+الإيجار: {n}
+المرور بالبداية: +{n}
+إيجار {g}: −{n}
+ضرائب: −{n}
+إلى السجن! 🚓
+خروج من السجن 🔓
+ما زال في السجن 🔒
+بيع للبنك: +{n}
+شراء {g}
+بناء في {g}
+كرنفال! +{n}
+بيع الأريبا في الساحة: +١٠٠
+زحام في بوغوتا، أجرة التاكسي: −٦٠
+مهرجان الزهور: الآخر يهدي ٤٠
+دعوة الآخر إلى الأخياكو: يعطيه ٥٠
+رحلة مباشرة إلى البداية
+ركوب الحافلة بلا تذكرة! إلى السجن
+محصول قهوة جيد: +٣٠ لكل ملك
+رحلة في التشيفا: ٣ خانات إلى الأمام
+الأملاك الأكثر
+إفلاس
+كلها في السماء
+باركيس
+لعبة العائلات الكولومبية، لشخصين. أوصل قطعك الأربع إلى السماء. الفوز: +٥ نقاط.
+تبدأ قطعك في السجن. الخروج بالتطابق: قطعتان، ومع ١-١ أو ٦-٦ الأربع كلها. إن كانت كلها في الداخل فلك ثلاث محاولات.¶استعمل كل نرد مع أي قطعة تريد. عند التطابق ترمي مرة أخرى.¶إذا وقفت تمامًا على قطعة الآخر تعود إلى السجن، إلا في الخانات الآمنة ⭐.¶ثلاثة تطابقات متتالية: تصعد أكثر قطعك تقدمًا إلى السماء.¶الوصول إلى السماء يحتاج الرقم المضبوط. يفوز من يوصل الأربع.
+محاولات الخروج: {n}
+المس قطعة لتحريكها
+قطعة الآخر إلى السجن! 😈
+قطعة في السماء! ✨
+تطابق! خروج من السجن 🔓
+ثلاثة تطابقات متتالية! قطعة تُتوَّج 👑
+لا حركة ممكنة`,
+    it: `Pasur
 Il gioco di carte delle serate in famiglia in Iran: fai undici. Vittoria: +4 punti.
 Gioca una carta e prendi quelle che con lei fanno 11 (asso = 1).¶La donna prende una donna, il re un re, il fante prende tutto tranne re e donne.¶Sur: svuota il tavolo senza fante, +5.¶Alla fine: 7 o più fiori 7, ogni asso 1, ogni fante 1, 2 di fiori 2, 10 di quadri 3.
-Dooz
-Il filetto persiano con nove pedine. Fai una linea di tre e togli una pedina. Vittoria: +3 punti.
-Prima si mettono nove pedine a turno. Poi ci si muove su un punto vicino.¶A ogni linea (dooz) togli una pedina dell’altro che non sia in linea.¶Con tre pedine puoi saltare ovunque. Perde chi resta con due o senza mosse.
-🀄 Mahjong
 🌹 Giochi persiani
 🔴 Classici
 Come si gioca
-Ne restano {n} nel muro
-Pesca dal muro
-Passa
-Scegli una tessera e toccala di nuovo per scartarla
-Ti manca:
-Mahjong!
-{p} ha scartato:
-Pescata da te
-Mano chiusa
-Ultima tessera
-Sette coppie
-Tutti tris
-Tutte scale
-Draghi
-Il tuo vento
-Kong
-Un seme e onori
-Un solo seme
-Solo onori
-Mahjong con tessera pescata
-Mahjong con lo scarto
-Il muro è finito
-Mars! Vale doppio
-Tutte le pedine fuori
-60 mosse senza linee
-Tira i dadi
-Annulla
-Non potevi muovere: turno passato
-{p} non poteva muovere
-Da percorrere: tu {a} · {p} {b}
-Prima fai entrare la pedina dalla barra
-Fuori
 Scegli quali carte prendere
 Sur! +5
 Carte: tu {a} · {p} {b}
@@ -1009,11 +1038,6 @@ Fanti
 10 di quadri
 Sur
 Totale
-Metti una pedina
-Muovi una pedina
-Dooz! Togli una pedina di {p}
-Da mettere: tu {a} · {p} {b}
-Ne restano {n}
 Oggi insieme
 {p} ti aspetta!
 Ti manca
@@ -1044,64 +1068,77 @@ Tra poco
 {p} arriva tra poco
 Avviso inviato, ancora nessuna risposta
 {p} ti aspetta: {g}
-Una torre per entrambi: a turno togliete 3 coppie di tessere libere. Vince chi fa più punti: +3 punti.
-Una tessera è libera se non ha nulla sopra e ha un lato aperto.¶Al tuo turno togli tre coppie uguali, poi tocca all’altra persona.¶Attenzione a cosa scopri. Senza coppie, le tessere si mescolano da sole.¶Fiori e stagioni 3 punti, venti e draghi 2, le altre 1.
 Coppie: tu {a} · {p} {b}
-Coppie rimaste in questo turno: {n}
 Le vostre foto, coperte. A turno scopritene due: se sono uguali le tieni e continui. Vittoria: +2 punti.
 Tocca due carte. Se sono uguali sono tue e giochi ancora.¶Se no, tocca all’altra persona, che le ha viste. Ricorda!¶Vince chi ha più coppie.
-Aiuto
-Non c’erano più coppie: tessere mescolate
-Punti: tu {a} · {p} {b}`,
-    ro: `Mahjong
-Mahjong adevărat pentru doi, cu toate cele 136 de piese. Adună patru triplete sau șiruri și o pereche. Victorie: +5 puncte.
-Ai 13 piese. La rândul tău tragi una din zid și arunci una.¶Șir (chow): trei numere la rând din aceeași culoare. Triplet (pong): trei la fel. Kong: patru la fel.¶Dacă piesa aruncată de celălalt te ajută, ia-o în loc să tragi.¶Cu patru grupuri și o pereche (sau șapte perechi), atinge „Mahjong!”.
-Turnul mahjong
-Takhte Nard
-Tablele persane, jocul caselor din Iran. Victorie: +3 puncte; mars: +6.
-Dă cu zarul și du piesele spre casa ta (dreapta jos).¶Nu poți intra unde celălalt are două sau mai multe piese. Una singură o scoți și reia de pe bară.¶Dubla se joacă de patru ori.¶Cu toate în casă, scoate-le. Dacă celălalt nu a scos niciuna, e mars: dublu.
-Pasur
+Capodanno
+🎆 È quasi {y}: lo iniziamo insieme
+🎆 Buon {y}, amore mio! Un altro anno insieme
+Giochi
+Scrivi
+80 caselle. Tira il dado al tuo turno: vince chi arriva prima al traguardo 🏁.¶🚓 Polizia: ti porta all'ultima prigione 🔒 che hai superato. Esci con un 5 o un 6, oppure dopo due tentativi falliti.¶🔑 Chiave: ti salva una volta dalla polizia. ⛽ Benzina: il prossimo tiro vale doppio. 🌉 Ponte: +7.¶🚦 Semaforo: perdi un turno. 🕳️ Buca: −5. 😜 Scherzo: l'altro torna indietro di 4.¶⚡ +3, 🍌 −2, ⭐ tiri ancora, 🌀 vi scambiate di posto, 💗 voli al prossimo cuore. Se sei molto indietro, il vento ti dà +1.
+🚓 In prigione!
+🔑 Una chiave: salva una volta dalla prigione
+🔑 La chiave ha salvato dalla prigione
+🚦 Semaforo rosso: perde un turno
+⛽ Benzina: il prossimo tiro vale doppio
+🕳️ Una buca: −5
+🌉 Ponte: +7
+😜 Scherzo: l'altro torna indietro di 4
+🔒 Ancora in prigione
+🔓 Libertà!
+🔒 In prigione: si esce con 5 o 6
+🇨🇴 Giochi della Colombia
+Giro della Colombia
+Comprate città, costruite case e riscuotete l'affitto, da Leticia a Bogotá. Vittoria: +5 punti.
+Ognuno parte con 1000 🪙 e ha 20 turni. Tira due dadi e avanza; con un doppio tiri ancora.¶Se arrivi in una città libera puoi comprarla. Se è dell'altro, paghi l'affitto. Se è tua, puoi costruire una casa 🏠 e poi un hotel 🏨.¶Con entrambe le città dello stesso colore l'affitto raddoppia. Passando dal via ricevi 200.¶Tre doppi di fila o la polizia 🚓 ti mandano in prigione: esci con un doppio, pagando 50 o dopo due tentativi.¶Se i soldi non bastano, la banca compra i tuoi beni a metà prezzo. Vince chi alla fine ha di più, o chi non fallisce.
+Tira i dadi
+Compra {g} per {n}
+Costruisci a {g} per {n}
+Passa
+Paga {n} ed esci
+Tenta un doppio
+Turni: tu {a} · {p} {b}
+Patrimonio totale
+Libera
+Affitto: {n}
+Passa dal via: +{n}
+Affitto di {g}: −{n}
+Tasse: −{n}
+In prigione! 🚓
+Esce di prigione 🔓
+Ancora in prigione 🔒
+Vende alla banca: +{n}
+Compra {g}
+Costruisce a {g}
+Carnevale! +{n}
+Vende arepas in piazza: +100
+Ingorgo a Bogotá, taxi da pagare: −60
+Festa dei Fiori: l'altro regala 40
+Offre all'altro un ajiaco: dà 50
+Volo diretto al via
+Sul bus senza biglietto! In prigione
+Buon raccolto di caffè: +30 per ogni proprietà
+Un passaggio in chiva: avanti di 3
+Chi ha di più
+Bancarotta
+Tutte in cielo
+Parqués
+Il gioco delle famiglie colombiane, per due. Porta in cielo le tue quattro pedine. Vittoria: +5 punti.
+Le pedine partono in prigione. Si esce con un doppio: due pedine; con 1-1 o 6-6 tutte e quattro. Se sono tutte dentro hai tre tentativi.¶Usa ogni dado con la pedina che vuoi. Con un doppio tiri ancora.¶Se arrivi esattamente sull'altro, la sua pedina torna in prigione, tranne che nelle caselle sicure ⭐.¶Tre doppi di fila: la tua pedina più avanti sale in cielo.¶In cielo si arriva con il numero esatto. Vince chi porta su tutte e quattro.
+Tentativi per uscire: {n}
+Tocca una pedina per muoverla
+L'altra pedina in prigione! 😈
+Una pedina in cielo! ✨
+Doppio! Escono di prigione 🔓
+Tre doppi di fila! Una pedina incoronata 👑
+Nessuna mossa possibile`,
+    ro: `Pasur
 Jocul de cărți al serilor în familie din Iran: fă unsprezece. Victorie: +4 puncte.
 Joacă o carte și ia de pe masă cele care fac 11 cu ea (as = 1).¶Dama ia o damă, popa un popă, valetul ia tot în afară de popi și dame.¶Sur: golește masa fără valet, +5.¶La final: 7 sau mai multe trefle 7, fiecare as 1, fiecare valet 1, 2 de treflă 2, 10 de romb 3.
-Dooz
-Țintarul persan cu nouă piese. Fă o linie de trei și scoate o piesă. Victorie: +3 puncte.
-Întâi puneți pe rând nouă piese. Apoi mutați pe un punct vecin.¶La fiecare linie (dooz) scoți o piesă a celuilalt care nu e în linie.¶Cu trei piese poți sări oriunde. Pierde cine rămâne cu două sau fără mutări.
-🀄 Mahjong
 🌹 Jocuri persane
 🔴 Clasice
 Cum se joacă
-Mai sunt {n} în zid
-Trage din zid
-Pas
-Alege o piesă și atinge-o din nou ca s-o arunci
-Îți lipsește:
-Mahjong!
-{p} a aruncat:
-Trasă de tine
-Mână închisă
-Ultima piesă
-Șapte perechi
-Numai triplete
-Numai șiruri
-Dragoni
-Vântul tău
-Kong
-O culoare și onoruri
-O singură culoare
-Numai onoruri
-Mahjong cu piesă trasă
-Mahjong cu piesa aruncată
-Zidul s-a terminat
-Mars! Dublu
-Toate piesele scoase
-60 de mutări fără linii
-Dă cu zarul
-Anulează
-Nu puteai muta: rândul a trecut
-{p} nu putea muta
-De parcurs: tu {a} · {p} {b}
-Întâi introdu piesa de pe bară
-Scoate
 Alege ce cărți iei
 Sur! +5
 Cărți: tu {a} · {p} {b}
@@ -1113,11 +1150,6 @@ Valeți
 10 de romb
 Sur
 Total
-Pune o piesă
-Mută o piesă
-Dooz! Scoate o piesă a lui {p}
-De pus: tu {a} · {p} {b}
-Mai sunt {n}
 Azi împreună
 {p} te așteaptă!
 Mai ai
@@ -1148,15 +1180,71 @@ Peste puțin
 {p} vine peste puțin
 Anunț trimis, încă fără răspuns
 {p} te așteaptă: {g}
-Un turn pentru amândoi: pe rând, scoateți 3 perechi de piese libere. Cine are mai multe puncte câștigă: +3 puncte.
-O piesă e liberă dacă nu are nimic deasupra și o latură e deschisă.¶La rândul tău scoți trei perechi la fel, apoi e rândul celuilalt.¶Atenție ce descoperi. Dacă nu mai sunt perechi, piesele se amestecă singure.¶Flori și anotimpuri 3 puncte, vânturi și dragoni 2, restul 1.
 Perechi: tu {a} · {p} {b}
-Perechi rămase în acest rând: {n}
 Pozele voastre, cu fața în jos. Pe rând, întoarceți două: dacă se potrivesc sunt ale tale și continui. Victorie: +2 puncte.
 Atinge două cărți. Dacă se potrivesc, sunt ale tale și mai joci.¶Dacă nu, e rândul celuilalt, care le-a văzut și el. Ține minte!¶Cine are mai multe perechi câștigă.
-Indiciu
-Nu mai erau perechi: piesele au fost amestecate
-Puncte: tu {a} · {p} {b}`,
+Revelion
+🎆 Aproape {y}: îl începem împreună
+🎆 La mulți ani, {y}, iubire! Încă un an împreună
+Jocuri
+Scrie
+80 de căsuțe. Aruncă zarul la rândul tău: câștigă cine ajunge primul la final 🏁.¶🚓 Poliția: te duce la ultima închisoare 🔒 pe lângă care ai trecut. Ieși cu 5 sau 6, ori după două încercări ratate.¶🔑 Cheia: te scapă o dată de poliție. ⛽ Benzină: următoarea aruncare contează dublu. 🌉 Pod: +7.¶🚦 Semafor: pierzi un rând. 🕳️ Groapă: −5. 😜 Glumă: celălalt dă înapoi 4.¶⚡ +3, 🍌 −2, ⭐ mai arunci o dată, 🌀 schimbați locurile, 💗 zbori la următoarea inimă. Dacă ești mult în urmă, vântul îți dă +1.
+🚓 La închisoare!
+🔑 O cheie: scapă o dată de închisoare
+🔑 Cheia a scăpat de închisoare
+🚦 Semafor roșu: pierde un rând
+⛽ Benzină: următoarea aruncare contează dublu
+🕳️ O groapă: −5
+🌉 Pod: +7
+😜 Glumă: celălalt dă înapoi 4
+🔒 Încă la închisoare
+🔓 Liber!
+🔒 La închisoare: se iese cu 5 sau 6
+🇨🇴 Jocuri din Columbia
+Turul Columbiei
+Cumpărați orașe, construiți case și încasați chirie, de la Leticia la Bogotá. Victorie: +5 puncte.
+Fiecare începe cu 1000 🪙 și are 20 de ture. Aruncă două zaruri și înaintează; la dublă mai arunci o dată.¶Un oraș liber poate fi cumpărat. Dacă e al celuilalt, plătești chirie. Dacă e al tău, poți construi o casă 🏠 și apoi un hotel 🏨.¶Cu ambele orașe de aceeași culoare chiria se dublează. Când treci de start primești 200.¶Trei duble la rând sau poliția 🚓 te trimit la închisoare: ieși cu o dublă, plătind 50 sau după două încercări.¶Dacă nu ai destui bani, banca îți cumpără bunurile la jumătate de preț. Câștigă cine are mai mult la final sau cine nu dă faliment.
+Aruncă zarurile
+Cumpără {g} cu {n}
+Construiește în {g} cu {n}
+Treci
+Plătește {n} și ieși
+Încearcă o dublă
+Ture: tu {a} · {p} {b}
+Averea totală
+Liber
+Chirie: {n}
+Trece de start: +{n}
+Chirie pentru {g}: −{n}
+Impozite: −{n}
+La închisoare! 🚓
+Iese din închisoare 🔓
+Încă la închisoare 🔒
+Vinde băncii: +{n}
+Cumpără {g}
+Construiește în {g}
+Carnaval! +{n}
+Vinde arepas în piață: +100
+Ambuteiaj în Bogotá, taxi de plătit: −60
+Festivalul Florilor: celălalt dăruiește 40
+Îl invită pe celălalt la ajiaco: dă 50
+Zbor direct la start
+Cu autobuzul fără bilet! La închisoare
+Recoltă bună de cafea: +30 pentru fiecare proprietate
+O plimbare cu chiva: 3 căsuțe înainte
+Cine are mai mult
+Faliment
+Toate în cer
+Parqués
+Jocul familiilor columbiene, pentru doi. Du-ți cei patru pioni în cer. Victorie: +5 puncte.
+Pionii încep la închisoare. Se iese cu dublă: doi pioni; cu 1-1 sau 6-6, toți patru. Dacă sunt toți înăuntru ai trei încercări.¶Folosește fiecare zar cu ce pion vrei. La dublă mai arunci o dată.¶Dacă ajungi exact pe pionul celuilalt, acesta se întoarce la închisoare, în afară de căsuțele sigure ⭐.¶Trei duble la rând: pionul tău cel mai avansat urcă în cer.¶În cer se ajunge cu numărul exact. Câștigă cine îi urcă pe toți patru.
+Încercări de ieșire: {n}
+Atinge un pion ca să-l muți
+Celălalt pion la închisoare! 😈
+Un pion în cer! ✨
+Dublă! Ies din închisoare 🔓
+Trei duble la rând! Un pion încoronat 👑
+Nicio mutare posibilă`,
   };
   for (const [l, raw] of Object.entries(RAW)) {
     const lines = raw.split(/\r?\n/);

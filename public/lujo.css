@@ -1,0 +1,105 @@
+/* Sahar — acabado premium. Se carga al final y solo cambia el aspecto: usa los
+   colores del tema elegido (--gold-*, --red*, --glow…), así vale para todos.
+   Idea: una pieza de relojería. Superficies profundas, filos de oro muy finos,
+   mucho aire, y un único objeto que brilla: el corazón en su bisel. */
+:root {
+  --lx-ink:var(--gold-1);
+  --lx-hair:rgba(var(--glowg),.2);
+  --lx-surface:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.03) 42%,rgba(255,255,255,.015));
+  --lx-shadow:0 1px 0 rgba(255,255,255,.09) inset, 0 18px 40px -18px rgba(0,0,0,.65);
+  --lx-ease:cubic-bezier(.2,.8,.2,1);
+}
+body { letter-spacing:-.003em; font-feature-settings:"kern","liga"; }
+main { padding-inline:18px; }
+
+/* ---------- Cabecera ---------- */
+header { min-height:60px; }
+.logo { font-size:46px; filter:none; }
+.brand small { font-size:10.5px; letter-spacing:.5em; font-weight:500; opacity:.85; }
+.lang { min-height:40px; padding:8px 14px; background:none; border-color:var(--lx-hair); font-weight:500; }
+.who { font-size:30px; letter-spacing:.005em; margin-top:16px; }
+.together { font-size:15px; color:var(--muted); }
+.season { padding:9px 20px; border-radius:18px; border-color:var(--lx-hair); background:rgba(var(--glowg),.08); font-size:14.5px; font-weight:500; line-height:1.4; margin-top:14px; }
+.nye-cd { font-family:var(--font-display); font-size:23px; font-weight:600; color:var(--gold-2); }
+
+/* ---------- Barra fija ---------- */
+.quick { margin:6px 0 4px; padding:5px; border-radius:22px; border-color:var(--lx-hair); box-shadow:0 14px 34px -14px rgba(0,0,0,.7); }
+.quick button { min-height:48px; border-radius:17px; background:none; font-weight:600; font-size:16px; }
+.quick button.call { padding:0 10px; } .quick button.call .tx b { font-size:14.5px; } .quick button.call + button { flex:none; padding:0 13px; font-size:14.5px; }
+.quick button + button { box-shadow:-1px 0 0 var(--lx-hair); }
+.quick button.call { background:linear-gradient(180deg,var(--gold-1),var(--gold-2) 55%,var(--gold-3)); box-shadow:0 8px 20px -8px rgba(var(--glowg),.7); animation:none; }
+
+/* ---------- El corazón: bisel de reloj con 60 marcas ---------- */
+.stage { padding-top:26px; }
+.orb-wrap { width:270px; height:270px; }
+.aura { inset:-26px; background:radial-gradient(circle,rgba(var(--glow),.42),rgba(var(--glow),0) 66%); }
+.ring { inset:0; filter:none; animation-duration:24s;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px)); mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px)); }
+.ring.two { inset:9px; opacity:.8; animation-duration:60s;
+  background:repeating-conic-gradient(from -.6deg,var(--gold-1) 0 1.2deg,transparent 1.2deg 30deg),repeating-conic-gradient(from -.3deg,rgba(var(--glowg),.55) 0 .6deg,transparent .6deg 6deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px)); mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px)); }
+.orb { width:206px; height:206px;
+  background:radial-gradient(circle at 34% 24%,var(--orb-hi) 0%,var(--red) 34%,var(--red-2) 64%,var(--orb-lo) 100%);
+  box-shadow:0 34px 60px -18px rgba(var(--glow),.75), 0 0 0 5px rgba(0,0,0,.28), 0 0 0 6px rgba(var(--glowg),.35), inset 0 -22px 36px rgba(0,0,0,.4), inset 0 8px 18px rgba(255,255,255,.3); }
+.orb::before { top:10px; left:44px; width:92px; height:44px; background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0)); filter:blur(3px); }
+.ripple { inset:32px; }
+.hint { font-family:var(--font-display); font-size:23px; color:var(--gold-1); }
+.hint small { font-family:var(--font-ui); font-size:14px; color:var(--muted); }
+html[dir="rtl"] .hint { font-size:19px; }
+
+/* ---------- Superficies ---------- */
+.card { background:var(--lx-surface),var(--card); border-color:var(--lx-hair); border-radius:26px; padding:20px; box-shadow:var(--lx-shadow); }
+.card.fold { border-radius:24px; padding:12px 16px 12px 12px; margin-top:10px; transition:border-color .3s; }
+.card.fold.open { padding:14px 16px 18px; }
+.card.mesa.fold.open { padding-inline:12px; }
+.card.fold.open { border-color:rgba(var(--glowg),.36); }
+.hcard h3, .race-card h3, .card.fold > h3 { font-size:17px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--lx-ink); }
+.card.fold > h3 { gap:13px; min-height:46px; }
+.card.fold > h3 .ic { flex:none; width:46px; height:46px; border-radius:16px; display:grid; place-items:center; font-size:23px; line-height:1;
+  background:linear-gradient(160deg,rgba(var(--glowg),.24),rgba(var(--glowg),.05)); box-shadow:inset 0 0 0 1px rgba(var(--glowg),.22), inset 0 1px 0 rgba(255,255,255,.18); }
+.card.fold > h3 > span[data-i18n] { min-width:0; line-height:1.25; }
+.card.fold > h3 .fst { white-space:nowrap; font-size:13px; padding:5px 11px; }
+.card.fold > h3::after { width:8px; height:8px; border-width:1.5px; opacity:.75; margin-inline-end:4px; }
+.hcard .intro, .race-card .intro { font-size:15.5px; line-height:1.5; color:var(--muted); }
+.sec-h { text-transform:none; font-size:29px; font-weight:600; letter-spacing:-.005em; margin:36px 2px 14px; line-height:1.1; }
+html[dir="rtl"] .sec-h { font-size:23px; }
+.sec-h::after { background:linear-gradient(90deg,var(--lx-hair),transparent); }
+html[dir="rtl"] .sec-h::after { background:linear-gradient(270deg,var(--lx-hair),transparent); }
+h1 { font-size:40px; letter-spacing:-.01em; }
+h2:not(.sec-h) { text-transform:none; letter-spacing:0; font-size:16px; }
+
+/* ---------- Botones y campos ---------- */
+.btn { min-height:56px; border-radius:19px; font-weight:600; letter-spacing:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 48%),linear-gradient(120deg,var(--red),var(--red-2) 60%,var(--red-3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 14px 26px -14px rgba(var(--glow),.85); transition:transform .18s var(--lx-ease), filter .2s; }
+.btn::after { display:none; }
+.btn.gold { color:#2c1a05; background:linear-gradient(180deg,var(--gold-1),var(--gold-2) 52%,var(--gold-3)); box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 14px 26px -14px rgba(var(--glowg),.75); }
+.btn.ghost { background:rgba(255,255,255,.035); border-color:var(--lx-hair); box-shadow:none; }
+.field { min-height:56px; border-radius:19px; border-color:var(--lx-hair); background:rgba(0,0,0,.24); box-shadow:inset 0 2px 6px rgba(0,0,0,.25); }
+.pill, .chip-btn { border-color:var(--lx-hair); background:rgba(255,255,255,.045); font-weight:500; }
+.chip-btn { min-height:44px; }
+.pill.on { border-color:var(--gold-3); background:rgba(var(--glowg),.17); transform:none; }
+button:focus-visible, .field:focus-visible, [tabindex]:focus-visible { outline:2px solid var(--gold-2); outline-offset:3px; }
+
+/* ---------- «Hoy juntos» y racha ---------- */
+.hub-big { border-radius:24px; box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 22px 36px -20px rgba(var(--glow),.9); }
+.hub-bell { border-width:1px; border-color:var(--lx-hair); background:rgba(var(--glowg),.07); border-radius:20px; }
+.hub-top b { font-size:28px; }
+.hub-row { min-height:52px; border-radius:16px; }
+.streak-num { font-size:58px; letter-spacing:-.02em; }
+.stat, .mission { border-color:var(--lx-hair); border-radius:20px; }
+
+/* ---------- Barra de pestañas ---------- */
+.tabbar { border-radius:28px; border-color:var(--lx-hair); background:var(--bar,rgba(20,6,14,.86)); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 24px 44px -14px rgba(0,0,0,.8); backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4); }
+.tab, .tab.on { background:none; }
+.tab svg { transition:transform .3s var(--lx-ease); }
+.tab.on { color:var(--gold-2); }
+.tab.on svg { transform:translateY(-1px) scale(1.08); }
+.tab.on::after { content:""; position:absolute; bottom:4px; left:50%; width:18px; height:2.5px; margin-left:-9px; border-radius:2px; background:linear-gradient(90deg,var(--gold-3),var(--gold-1),var(--gold-3)); }
+
+/* ---------- Avisos ---------- */
+.live-bar, .toast { border-color:rgba(var(--glowg),.4); box-shadow:0 24px 44px -14px rgba(0,0,0,.8); }
+.mj-claim { border-color:var(--lx-hair); border-radius:18px; }
+.mj-claim.hu { font-size:17px; min-height:56px; background:linear-gradient(180deg,var(--gold-1),var(--gold-2) 55%,var(--gold-3)); color:#2c1a05; }
+.mj-claim.act { min-height:56px; font-size:17px; padding-inline:30px; background:linear-gradient(120deg,var(--red),var(--red-2)); }
+@media (prefers-reduced-motion: reduce) { .btn, .tab svg { transition:none; } }

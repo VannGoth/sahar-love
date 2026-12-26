@@ -3,60 +3,6 @@
 // lo que usa $, t, state… se lee cuando ya existe.
 /* eslint-disable no-undef */
 
-/* =================== Fichas de mahjong (dibujadas en SVG) =================== */
-const MJ = (() => {
-  const R = '#c1272d', G = '#15803d', B = '#1e3a8a', K = '#1f2937';
-  const CJK = '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","SimSun","PMingLiU",serif';
-  const txt = (s, x, y, size, color) => `<text x="${x}" y="${y}" font-size="${size}" font-family='${CJK}' font-weight="700" text-anchor="middle" fill="${color}">${s}</text>`;
-  const idx = (s, color) => `<text x="1" y="12" font-size="13" font-family="Georgia,serif" font-weight="700" fill="${color}">${s}</text>`;
-  const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * 0.76}" fill="#fffdf4"/><circle cx="${x}" cy="${y}" r="${r * 0.6}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * 0.28}" fill="#fffdf4"/>`
-    + [0, 1, 2, 3, 4, 5].map((k) => { const a = k * Math.PI / 3; return `<circle cx="${(x + Math.cos(a) * r * 0.43).toFixed(1)}" cy="${(y + Math.sin(a) * r * 0.43).toFixed(1)}" r="${(r * 0.09).toFixed(1)}" fill="#fffdf4"/>`; }).join('');
-  const stick = (x, y, c, h = 30) => `<g transform="translate(${x} ${y})"><rect x="-4" y="${-h / 2}" width="8" height="${h}" rx="4" fill="${c}"/><path d="M-5 ${-h / 2 + 1}h10M-5 0h10M-5 ${h / 2 - 1}h10" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M-1 ${-h / 2 + 4}V${-4}M-1 4V${h / 2 - 4}" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-linecap="round"/></g>`;
-  const DOTS = {
-    1: [[30, 40, 23, R]], 2: [[30, 20, 14, G], [30, 60, 14, B]], 3: [[14, 16, 11, B], [30, 40, 11, R], [46, 64, 11, G]],
-    4: [[16, 20, 12, B], [44, 20, 12, G], [16, 60, 12, G], [44, 60, 12, B]], 5: [[14, 16, 11, B], [46, 16, 11, G], [30, 40, 11, R], [14, 64, 11, G], [46, 64, 11, B]],
-    6: [[17, 14, 11, G], [43, 14, 11, G], [17, 42, 11, R], [43, 42, 11, R], [17, 67, 11, R], [43, 67, 11, R]],
-    7: [[12, 10, 9, G], [30, 18, 9, G], [48, 26, 9, G], [18, 48, 10, R], [42, 48, 10, R], [18, 70, 10, R], [42, 70, 10, R]],
-    8: [10, 30, 50, 70].flatMap((y) => [[19, y, 9.5, B], [41, y, 9.5, B]]), 9: [[14, G], [40, R], [66, B]].flatMap(([y, c]) => [[11, y, 9.5, c], [30, y, 9.5, c], [49, y, 9.5, c]]),
-  };
-  const BAM = {
-    2: [[30, 21, G], [30, 59, B]], 3: [[30, 21, B], [17, 59, G], [43, 59, G]], 4: [[17, 21, B], [43, 21, G], [17, 59, G], [43, 59, B]],
-    5: [[13, 21, G], [47, 21, B], [30, 40, R], [13, 59, B], [47, 59, G]], 6: [[12, 21, G], [30, 21, G], [48, 21, G], [12, 59, B], [30, 59, B], [48, 59, B]],
-  };
-  const bird = `<path d="M30 14c9 0 13 7 12 14 7 8 8 22 1 31-4 5-12 6-17 2-8-6-9-20-3-30-2-9 0-17 7-17z" fill="${G}"/><path d="M41 34c7 10 6 22-1 28-5-8-5-20 1-28z" fill="${B}"/><path d="M27 60l-6 16m12-15l-1 17m8-18l5 14" stroke="${R}" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="20" r="8" fill="${R}"/><circle cx="28" cy="18" r="2.6" fill="#fff"/><circle cx="28" cy="18" r="1.3" fill="${K}"/><path d="M22 20l-9 3 9 3z" fill="#d97706"/><path d="M31 12l1-8m3 9l5-6" stroke="${G}" stroke-width="2.6" stroke-linecap="round"/><path d="M26 34q6 4 12 0M25 42q7 4 14 0M25 50q7 4 14 0" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none"/>`;
-  const NUM = '一二三四五六七八九';
-  const petal = (c) => `<g transform="translate(30 56)">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-10" rx="7" ry="10" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#fbbf24"/></g>`;
-  function face(x) {
-    if (x < 9) return txt(NUM[x], 30, 35, 33, B) + txt('萬', 30, 73, 35, R) + idx(x + 1, K);
-    if (x < 18) return DOTS[x - 8].map((d) => dot(...d)).join('');
-    if (x < 27) {
-      const n = x - 17;
-      if (n === 1) return bird;
-      if (BAM[n]) return BAM[n].map(([a, b, c]) => stick(a, b, c, 32)).join('');
-      if (n === 7) return stick(30, 13, R, 22) + [12, 30, 48].map((a) => stick(a, 41, G, 22) + stick(a, 68, a === 30 ? B : G, 22)).join('');
-      if (n === 8) return [9, 23, 37, 51].map((a) => stick(a, 21, G, 32) + stick(a, 59, B, 32)).join('');
-      return [12, 30, 48].map((a) => stick(a, 13, R, 22) + stick(a, 40, B, 22) + stick(a, 67, G, 22)).join('');
-    }
-    if (x < 31) return txt('東南西北'[x - 27], 30, 60, 54, K) + idx('ESWN'[x - 27], K);
-    if (x === 31) return txt('中', 30, 60, 56, R);
-    if (x === 32) return txt('發', 30, 60, 54, G);
-    if (x === 33) return `<rect x="8" y="8" width="44" height="64" rx="3" fill="none" stroke="${B}" stroke-width="4"/><rect x="14" y="14" width="32" height="52" rx="2" fill="none" stroke="${B}" stroke-width="2"/>`;
-    const k = x - 34; // flores y estaciones (solo en la torre)
-    return txt('春夏秋冬梅蘭菊竹'[k], 30, 30, 28, k < 4 ? R : B) + petal(['#f472b6', '#22c55e', '#f97316', '#60a5fa', '#fb7185', '#a78bfa', '#facc15', '#4ade80'][k]);
-  }
-  const cache = {};
-  const svg = (x) => cache[x] || (cache[x] = `<svg viewBox="0 0 60 80" aria-hidden="true">${face(x)}</svg>`);
-  const NAMES = (x) => (x < 27 ? `${x % 9 + 1} ${['萬', '●', '竹'][Math.floor(x / 9)]}` : '東南西北中發白春夏秋冬梅蘭菊竹'[x - 27]);
-  function tile(x, cls, tag) {
-    const e = document.createElement(tag || 'span');
-    e.className = 'mj' + (x == null ? ' back' : '') + (cls ? ' ' + cls : '');
-    if (tag === 'button') e.type = 'button';
-    if (x != null) { e.innerHTML = svg(x); e.setAttribute('aria-label', NAMES(x)); }
-    return e;
-  }
-  return { tile };
-})();
-
 /* =================== Cartas =================== */
 const SUITS = ['♣', '♦', '♥', '♠'];
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -87,7 +33,7 @@ function cardEl(c, cls, tag) {
 }
 
 /* =================== Partidas =================== */
-const MESA_KINDS = ['mahjong', 'mjs', 'takht', 'pasur', 'dooz', 'memo'];
+const MESA_KINDS = ['vuelta', 'parques', 'pasur', 'memo'];
 const mz = Object.fromEntries(MESA_KINDS.map((k) => [k, { sig: '', sel: null, busy: false, resign: false, seen: null }]));
 function mesaRedraw(kind) { mz[kind].sig = ''; if (state && state.play && state.play.mesa) renderMesa(kind, state.play.mesa[kind]); }
 async function mesaPost(kind, body) {
@@ -118,7 +64,7 @@ function renderMesa(kind, data) {
   body.append(st, sub);
   if (g) {
     const area = el('div', 'mz');
-    ({ mahjong: drawMahjong, mjs: drawTower, memo: drawMemo, takht: drawTakht, pasur: drawPasur, dooz: drawDooz })[kind](area, g, b, { my, live, fresh, sub, st });
+    ({ vuelta: drawVuelta, parques: drawParques, pasur: drawPasur, memo: drawMemo })[kind](area, g, b, { my, live, fresh, sub, st });
     body.append(area);
   }
   if (fresh && (!live || (g.v.last && g.v.last.by === 'p'))) dropSound();
@@ -150,124 +96,145 @@ function howTo(kind, open) {
   return d;
 }
 
-/* ----- Mahjong ----- */
-function drawMahjong(area, g, b, { my, live, sub }) {
-  const v = g.v, table = el('div', 'mj-table');
-  const meldRow = (list) => {
-    const r = el('div', 'mj-melds');
-    list.forEach((m) => { const s = el('div', 'mj-meld'); m.tiles.forEach((x, i) => s.append(MJ.tile(m.closed && (i === 0 || i === 3) ? null : x, 'flat'))); r.append(s); });
-    return r;
-  };
-  const opp = el('div', 'mj-opp' + (v.oppHand ? ' show' : ''));
-  if (v.oppHand) v.oppHand.forEach((x) => opp.append(MJ.tile(x, 'flat')));
-  else for (let i = 0; i < v.oppN; i++) opp.append(MJ.tile(null, 'flat'));
-  table.append(opp, meldRow(v.oppMelds));
-  const mid = el('div', 'mj-mid'), d1 = el('div', 'mj-disc'), d2 = el('div', 'mj-disc');
-  v.oppDisc.forEach((x, i) => d1.append(MJ.tile(x, 'flat' + (v.open != null && g.turn === 'me' && i === v.oppDisc.length - 1 ? ' hot' : ''))));
-  v.disc.forEach((x, i) => d2.append(MJ.tile(x, 'flat' + (v.open != null && g.turn === 'p' && i === v.disc.length - 1 ? ' hot' : ''))));
-  const wr = el('div', 'mj-wallrow'); wr.append(MJ.tile(null, 'flat'), el('span', null, t('mjWall', { n: num(v.wall) })), MJ.tile(v.wind, 'flat'));
-  mid.append(d1, wr, d2);
-  table.append(mid);
-  const claiming = my && v.phase === 'claim', discarding = my && v.phase === 'discard';
-  if (claiming && v.open != null) { const o = el('div', 'mj-open'); o.append(el('span', null, t('mjTheirs', { p: pName() })), MJ.tile(v.open)); table.append(o); }
-  table.append(meldRow(v.melds));
-  const hand = el('div', 'mj-hand');
-  const tiles = v.hand.slice();
-  let drawnAt = -1;
-  if (v.drawn != null) { tiles.splice(tiles.indexOf(v.drawn), 1); tiles.push(v.drawn); drawnAt = tiles.length - 1; }
-  tiles.forEach((x, i) => {
-    const e = MJ.tile(x, (i === drawnAt ? 'new' : '') + (b.sel === i ? ' sel' : ''), 'button');
-    e.onclick = () => {
-      if (!discarding) { if (live) haptic([10, 30, 10]); return; }
-      if (b.sel === i) return mesaMove('mahjong', g, 'd' + x);
-      b.sel = i; haptic(5); mesaRedraw('mahjong');
-    };
-    hand.append(e);
-  });
-  table.append(hand);
-  if (v.waits.length) { const w = el('div', 'mj-waits', t('mjWaits')); v.waits.forEach((x) => w.append(MJ.tile(x, 'flat'))); table.append(w); }
-  area.append(table);
-  if (my) {
-    const row = el('div', 'mj-claims');
-    g.moves.filter((m) => m.t !== 'discard').forEach((m) => {
-      const c = el('button', 'mj-claim ' + (m.t === 'draw' ? 'act' : m.t)); c.type = 'button';
-      if (m.t === 'hu') c.textContent = `🀄 ${t('mjHu')}`;
-      else if (m.t === 'draw') c.textContent = t('mjDraw');
-      else if (m.t === 'pass') c.textContent = t('mjPass');
-      else { c.append(el('span', null, { pong: 'Pong', kong: 'Kong', chow: 'Chow' }[m.t])); const r = el('span', 'row'); m.tiles.forEach((x) => r.append(MJ.tile(x, 'flat'))); c.append(r); }
-      c.onclick = () => mesaMove('mahjong', g, m.k);
-      row.append(c);
-    });
-    if (row.childNodes.length) area.append(row);
-    if (discarding) sub.textContent = t('mjPick');
-  }
-  if (v.end && v.end.fans) {
-    const f = el('div', 'mj-fans');
-    v.end.fans.forEach((x) => f.append(el('span', null, `${t('mjFan.' + x.k)} +${num(x.n)}`)));
-    f.append(el('span', null, `= ${num(v.end.total)}`));
-    area.append(f);
-  }
-}
-
-/* ----- Takhte Nard ----- */
+/* ----- Dados con puntos ----- */
 function dieEl(n, cls) {
   const d = el('div', 'die ' + (cls || '')), on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n];
   for (let i = 0; i < 9; i++) d.append(el('i', on.includes(i) ? 'on' : ''));
   return d;
 }
-function drawTakht(area, g, b, { my, live, fresh, sub }) {
-  const v = g.v, mine = 'c' + v.color, other = 'c' + (1 - v.color);
-  const legal = my && v.phase === 'move' ? g.moves.filter((m) => m.die) : [];
-  if (my && v.bar[0] && legal.length) b.sel = 'bar';
-  const targets = b.sel != null ? legal.filter((m) => m.from === b.sel) : [];
-  const goTo = (to) => { const m = targets.filter((x) => x.to === to).sort((x, y) => x.die - y.die)[0]; if (m) mesaMove('takht', g, m.k); };
-  const point = (i, top) => {
-    const n = v.pts[i], p = el('button', 'tk-pt' + (i % 2 ? ' alt' : '')); p.type = 'button';
-    const can = targets.some((m) => m.to === i), src = legal.some((m) => m.from === i);
-    if (can) p.classList.add('can');
-    if (src && b.sel == null) p.classList.add('src');
-    if (b.sel === i) p.classList.add('sel');
-    const cnt = Math.abs(n), show = Math.min(cnt, 5);
-    for (let k = 0; k < show; k++) {
-      const c = el('span', 'tk-c ' + (n > 0 ? mine : other), k === show - 1 && cnt > 5 ? String(cnt) : '');
-      if (fresh && v.last && v.last.t === 'move' && v.last.to === i && k === show - 1) c.classList.add('mv');
-      p.append(c);
-    }
-    p.setAttribute('aria-label', `${top ? '▼' : '▲'} ${i + 1}: ${n}`);
-    p.onclick = () => {
-      if (can) return goTo(i);
-      if (src) { b.sel = b.sel === i ? null : i; haptic(5); } else { if (n > 0 && live) haptic([10, 30, 10]); b.sel = null; }
-      mesaRedraw('takht');
-    };
-    return p;
-  };
-  const row = (idx, top) => { const r = el('div', 'tk-row ' + (top ? 'top' : 'bot')); idx.forEach((i) => r.append(point(i, top))); return r; };
-  const half = (top, bot, mid) => { const h = el('div', 'tk-half'), gap = el('div', 'tk-gap'); mid.forEach((x) => gap.append(x)); h.append(row(top, true), gap, row(bot, false)); return h; };
-  const dice = [];
-  if (v.roll) {
-    const left = v.dice.slice(), all = v.phase === 'move' && v.roll[0] === v.roll[1] ? Array(4).fill(v.roll[0]) : v.roll;
-    all.forEach((n) => { const k = left.indexOf(n); const used = k < 0; if (!used) left.splice(k, 1); dice.push(dieEl(n, (used ? 'used' : '') + (fresh && v.last && v.last.t === 'roll' ? ' roll' : ''))); });
+const mzBtn = (cls, txt, fn) => { const x = el('button', 'mj-claim ' + cls, txt); x.type = 'button'; x.onclick = fn; return x; };
+
+/* ----- Vuelta a Colombia ----- */
+const VT = SaharBoards.VUELTA;
+const VT_COL = ['#a16207', '#38bdf8', '#e879f9', '#fb923c', '#ef4444', '#facc15', '#22c55e'];
+// Las 24 casillas rodean una cuadrícula de 7×7; la salida está abajo a la derecha
+const vtCell = (i) => (i <= 6 ? [7, 7 - i] : i <= 12 ? [13 - i, 1] : i <= 18 ? [1, i - 11] : [i - 17, 7]);
+const vtHouses = (l) => (l === 2 ? '🏨' : l === 1 ? '🏠' : '');
+function vtEvent(x) {
+  if (x.e === 'card') return t('vtC.' + x.c);
+  return t('vtE.' + x.e, { n: num(x.n || 0), g: x.i != null ? VT.sq[x.i].name : '' });
+}
+function drawVuelta(area, g, b, { my, live, fresh, sub }) {
+  const v = g.v, grid = el('div', 'vt'), racer = [state.dice ? state.dice.racer : '🏎️', state.dice ? state.dice.partnerRacer : '🚗'];
+  if (racer[0] === racer[1]) racer[1] = racer[0] === '🚗' ? '🛵' : '🚗';
+  const lastE = v.log[v.log.length - 1], by = v.last && v.last.by === 'p' ? 1 : 0;
+  VT.sq.forEach((q, i) => {
+    const o = v.own[i], [r, c] = vtCell(i);
+    const e = el('button', 'vt-sq vt-' + q.t + (o ? ' own' + o.s : '') + (b.sel === i ? ' sel' : '')); e.type = 'button';
+    e.style.gridArea = `${r}/${c}`;
+    if (q.t === 'city') e.style.setProperty('--g', VT_COL[q.g]);
+    e.append(el('span', 'em', q.em));
+    if (q.p) e.append(el('span', 'cd', q.code || num(q.p)));
+    if (o && o.l) e.append(el('span', 'ho', vtHouses(o.l)));
+    const tk = el('span', 'tks');
+    [0, 1].forEach((s) => { if (v.pos[s] === i) tk.append(el('i', 't' + s + (fresh && by === s ? ' mv' : ''), racer[s])); });
+    if (tk.childNodes.length) e.append(tk);
+    e.setAttribute('aria-label', (q.name || q.t) + (q.p ? ` ${q.p}` : ''));
+    e.onclick = () => { if (!q.p) return; b.sel = b.sel === i ? null : i; haptic(5); mesaRedraw('vuelta'); };
+    grid.append(e);
+  });
+  // Centro: dinero de los dos, dados y la casilla elegida
+  const mid = el('div', 'vt-mid'), money = el('div', 'vt-cash');
+  [0, 1].forEach((s) => { const x = el('div', 'c' + s); x.append(el('b', null, `${racer[s]} ${num(v.cash[s])} 🪙`), el('small', null, `${v.jail[s] ? '🔒 ' : ''}${t('vtWorth')}: ${num(v.worth[s])}`)); money.append(x); });
+  mid.append(money);
+  if (lastE) { const d = el('div', 'vt-dice'); lastE.d.forEach((n) => d.append(dieEl(n, fresh ? 'roll' : ''))); mid.append(d); }
+  const show = b.sel != null ? b.sel : v.phase !== 'roll' ? v.pos[g.turn === 'me' ? 0 : 1] : null;
+  if (show != null && VT.sq[show].p) {
+    const q = VT.sq[show], o = v.own[show], i = el('div', 'vt-info');
+    if (q.t === 'city') i.style.setProperty('--g', VT_COL[q.g]);
+    i.append(el('b', null, `${q.em} ${q.name} · ${num(q.p)} 🪙`), el('small', null, `${o ? (o.s ? pName() : t('you')) + ' ' + vtHouses(o.l) : t('vtFree')} · ${t('vtRent', { n: num(SaharBoards.vtRent(v.own, show)) })}`));
+    mid.append(i);
   }
-  const bar = el('button', 'tk-bar' + (b.sel === 'bar' ? ' sel' : '')); bar.type = 'button'; bar.setAttribute('aria-label', 'bar');
-  for (let k = 0; k < v.bar[1]; k++) bar.append(el('span', 'tk-c ' + other));
-  for (let k = 0; k < v.bar[0]; k++) bar.append(el('span', 'tk-c ' + mine));
-  const off = el('button', 'tk-off' + (targets.some((m) => m.to === 'off') ? ' can' : '')); off.type = 'button'; off.setAttribute('aria-label', t('tkOff'));
-  const pile = (n, c) => { const d = el('div'); for (let k = 0; k < n; k++) d.append(el('i', c)); return d; };
-  off.append(pile(v.off[1], other), pile(v.off[0], mine));
-  off.onclick = () => goTo('off');
-  const tk = el('div', 'tk'), inn = el('div', 'tk-in');
-  inn.append(half([12, 13, 14, 15, 16, 17], [11, 10, 9, 8, 7, 6], dice.slice(0, dice.length > 2 ? 2 : 0)), bar, half([18, 19, 20, 21, 22, 23], [5, 4, 3, 2, 1, 0], dice.length > 2 ? dice.slice(2) : dice), off);
-  tk.append(inn); area.append(tk);
-  const bits = [];
-  if (v.note) bits.push(v.note.pass === 'me' ? t('tkPassMe') : t('tkPassP', { p: pName() }));
-  if (my && v.bar[0]) bits.push(t('tkBar'));
-  if (live) bits.push(t('tkPip', { a: num(v.pip[0]), b: num(v.pip[1]), p: pName() }));
+  grid.append(mid); area.append(grid);
+  if (live) sub.textContent = t('vtTurns', { a: num(v.left[0]), b: num(v.left[1]), p: pName() });
+  // Botones de la jugada
+  if (my) {
+    const acts = el('div', 'mj-claims'), at = VT.sq[v.pos[0]], jail = v.jail[0] > 0;
+    if (v.phase === 'roll') {
+      acts.append(mzBtn('act', `🎲 ${jail ? t('vtTry') : t('cgRoll')}`, () => mesaMove('vuelta', g, 'roll')));
+      if (g.moves.some((m) => m.k === 'pay')) acts.append(mzBtn('hu', `🔓 ${t('vtPay', { n: num(VT.bail) })}`, () => mesaMove('vuelta', g, 'pay')));
+    } else {
+      const build = v.phase === 'build';
+      acts.append(mzBtn('hu', build ? `🏠 ${t('vtBuild', { g: at.name, n: num(SaharBoards.vtCost(v.pos[0])) })}` : `🛒 ${t('vtBuy', { g: at.name, n: num(at.p) })}`, () => mesaMove('vuelta', g, v.phase)),
+        mzBtn('', t('vtSkip'), () => mesaMove('vuelta', g, 'skip')));
+    }
+    area.append(acts);
+  }
+  // Las últimas tiradas, la más nueva arriba
+  const log = el('div', 'vt-log');
+  v.log.slice().reverse().slice(0, 4).forEach((x) => log.append(el('p', x.by === 'me' ? 'me' : 'p', `${x.by === 'me' ? t('you') : pName()}: 🎲 ${num(x.d[0] + x.d[1])}${x.ev.length ? ' · ' + x.ev.map(vtEvent).join(' · ') : ''}`)));
+  area.append(log);
+  if (fresh && lastE && lastE.ev.some((x) => x.e === 'jail')) setTimeout(() => { const [x, y] = centerOf(grid); FX.burst(x, y, 24, { emoji: '🚓' }); }, 300);
+}
+
+/* ----- Parqués ----- */
+// El camino de 52 casillas en una cuadrícula de 15×15 [fila, columna], visto
+// desde quien juega: su salida es la 0 (abajo) y la del otro, la 26 (arriba).
+const PQ_PATH = (() => {
+  const p = [], run = (r, c, dr, dc, n) => { for (let i = 0; i < n; i++) p.push([r + dr * i, c + dc * i]); };
+  run(13, 6, -1, 0, 5); run(8, 5, 0, -1, 6); p.push([7, 0]); run(6, 0, 0, 1, 6); run(5, 6, -1, 0, 6); p.push([0, 7]);
+  run(0, 8, 1, 0, 6); run(6, 9, 0, 1, 6); p.push([7, 14]); run(8, 14, 0, -1, 6); run(9, 8, 1, 0, 6); p.push([14, 7], [14, 6]);
+  return p;
+})();
+const PQ_SAFE = [0, 8, 13, 21, 26, 34, 39, 47];
+const PQ_JAIL = [[[10.6, 1.6], [10.6, 3.4], [12.4, 1.6], [12.4, 3.4]], [[1.6, 10.6], [1.6, 12.4], [3.4, 10.6], [3.4, 12.4]]];
+function pqXY(s, p, i) { // centro de la ficha, en unidades de casilla
+  if (p < 0) { const [r, c] = PQ_JAIL[s][i]; return [c + .5, r + .5]; }
+  if (p === 56) return [[6.75, 7.5, 8.25, 7.5][i], (s ? [6.35, 6.35, 6.35, 7] : [8.65, 8.65, 8.65, 8])[i]];
+  const [r, c] = p > 50 ? (s ? [p - 50, 7] : [64 - p, 7]) : PQ_PATH[(p + s * 26) % 52];
+  return [c + .5, r + .5];
+}
+function drawParques(area, g, b, { my, fresh, sub }) {
+  const v = g.v, COL = ['#ff4f8b', '#f5c84b'], legal = my && v.phase === 'move' ? g.moves : [];
+  const sq = (r, c, cls, st) => `<rect x="${c + .04}" y="${r + .04}" width=".92" height=".92" rx=".18" class="${cls}"${st ? ` style="${st}"` : ''}/>`;
+  let h = '<rect width="15" height="15" rx=".6" class="pq-bg"/>';
+  // Esquinas: las dos cárceles y dos adornos de Colombia
+  for (const [x, y, f] of [[0, 9, COL[0]], [9, 0, COL[1]], [0, 0, '#1d4ed8'], [9, 9, '#15803d']]) h += `<rect x="${x + .2}" y="${y + .2}" width="5.6" height="5.6" rx=".9" fill="${f}" opacity=".9"/><rect x="${x + 1}" y="${y + 1}" width="4" height="4" rx="2" class="pq-yard"/>`;
+  h += '<text x="3" y="3.05" class="pq-em">🌺</text><text x="12" y="12.05" class="pq-em">🦜</text>';
+  PQ_PATH.forEach(([r, c], i) => {
+    h += sq(r, c, 'pq-c', i === 0 ? `fill:${COL[0]}` : i === 26 ? `fill:${COL[1]}` : '');
+    if (PQ_SAFE.includes(i)) h += `<text x="${c + .5}" y="${r + .54}" class="pq-st">★</text>`;
+  });
+  for (let k = 1; k <= 5; k++) { h += sq(14 - k, 7, 'pq-c', `fill:${COL[0]};opacity:.75`) + sq(k, 7, 'pq-c', `fill:${COL[1]};opacity:.75`); }
+  for (const c of [1, 2, 3, 4, 5]) h += sq(7, c, 'pq-c', 'fill:#1d4ed8;opacity:.55') + sq(7, 14 - c, 'pq-c', 'fill:#15803d;opacity:.55');
+  h += `<path d="M6 6h3L7.5 7.5z" fill="${COL[1]}"/><path d="M6 9h3L7.5 7.5z" fill="${COL[0]}"/><path d="M6 6v3L7.5 7.5z" fill="#1d4ed8"/><path d="M9 6v3L7.5 7.5z" fill="#15803d"/>`;
+  // Fichas: varias iguales en una casilla se dibujan una vez, con su número
+  const spots = new Map();
+  [1, 0].forEach((s) => v.pc[s].forEach((p, i) => { const k = p < 0 || p === 56 ? `${s}:${p}:${i}` : `${s}:${p}`; const x = spots.get(k); if (x) x.n++; else spots.set(k, { s, p, i, n: 1, xy: pqXY(s, p, i) }); }));
+  const all = [...spots.values()];
+  all.forEach((a) => {
+    let [x, y] = a.xy;
+    if (all.some((o) => o !== a && o.s !== a.s && o.xy[0] === x && o.xy[1] === y)) { x += a.s ? .22 : -.22; y += a.s ? -.22 : .22; }
+    const can = a.s === 0 && legal.some((m) => m.from === a.p), mv = fresh && v.last && v.last.t === 'move' && (v.last.by === 'me') === (a.s === 0) && v.last.to === a.p;
+    h += `<g class="pq-p${can ? ' can' : ''}${b.sel === a.p && a.s === 0 ? ' sel' : ''}${mv ? ' mv' : ''}" ${can ? `data-p="${a.p}"` : ''}><circle cx="${x}" cy="${y}" r="${a.p === 56 ? .3 : .4}" fill="${COL[a.s]}"/><circle cx="${x}" cy="${y}" r="${a.p === 56 ? .12 : .18}" fill="#fff" opacity=".55"/>${a.n > 1 ? `<text x="${x}" y="${y + .03}" class="pq-n">${a.n}</text>` : ''}${can ? `<circle cx="${x}" cy="${y}" r=".95" fill="transparent"/>` : ''}</g>`;
+  });
+  const uniq = (from) => [...new Map(legal.filter((m) => m.from === from).map((m) => [m.d, m])).values()];
+  const targets = b.sel != null ? uniq(b.sel) : [];
+  targets.forEach((m) => { const [x, y] = pqXY(0, m.to, m.i); h += `<circle cx="${x}" cy="${y}" r=".5" class="pq-to" data-k="${m.k}"/>`; });
+  const wrap = el('div', 'pq'); wrap.innerHTML = `<svg viewBox="0 0 15 15" role="img">${h}</svg>`;
+  wrap.firstChild.setAttribute('aria-label', t('parquesTitle'));
+  wrap.querySelectorAll('[data-p]').forEach((e) => { e.onclick = () => {
+    const p = Number(e.dataset.p), ms = uniq(p);
+    if (ms.length === 1) return mesaMove('parques', g, ms[0].k);
+    b.sel = b.sel === p ? null : p; haptic(5); mesaRedraw('parques');
+  }; });
+  wrap.querySelectorAll('[data-k]').forEach((e) => { e.onclick = () => mesaMove('parques', g, e.dataset.k); });
+  area.append(wrap);
+  // Dados: se apaga el que ya se usó
+  if (v.roll) {
+    const row = el('div', 'pq-dice'), left = v.dice.slice(), rolled = v.last && v.last.t === 'roll';
+    v.roll.forEach((n) => { const k = left.indexOf(n), used = v.phase === 'move' && k < 0; if (k >= 0) left.splice(k, 1); row.append(dieEl(n, (used ? 'used' : '') + (fresh && rolled ? ' roll' : ''))); });
+    area.append(row);
+  }
+  const bits = v.last ? v.last.ev.map((x) => t('pqE.' + x)) : [];
+  if (my && v.phase === 'roll' && v.pc[0].every((p) => p < 0 || p === 56)) bits.push(t('pqTries', { n: num(v.tries) }));
+  if (my && v.phase === 'move') bits.push(t('pqPick'));
   if (bits.length) sub.textContent = bits.join(' · ');
   const acts = el('div', 'mj-claims');
-  if (my && v.phase === 'roll') { const r = el('button', 'mj-claim act', `🎲 ${t('tkRoll')}`); r.type = 'button'; r.onclick = () => mesaMove('takht', g, 'roll'); acts.append(r); }
-  if (targets.some((m) => m.to === 'off')) { const r = el('button', 'mj-claim hu', t('tkOff')); r.type = 'button'; r.onclick = () => goTo('off'); acts.append(r); }
-  if (my && g.moves.some((m) => m.k === 'undo')) { const r = el('button', 'mj-claim', `↩ ${t('tkUndo')}`); r.type = 'button'; r.onclick = () => mesaMove('takht', g, 'undo'); acts.append(r); }
+  if (my && v.phase === 'roll') acts.append(mzBtn('act', `🎲 ${t('cgRoll')}`, () => mesaMove('parques', g, 'roll')));
+  targets.forEach((m) => { const x = mzBtn('', '', () => mesaMove('parques', g, m.k)); x.append(dieEl(m.d)); x.setAttribute('aria-label', num(m.d)); acts.append(x); });
   if (acts.childNodes.length) area.append(acts);
+  if (fresh && v.last && v.last.ev.some((x) => x === 'home' || x === 'crown')) setTimeout(() => { const [x, y] = centerOf(wrap); FX.burst(x, y, 30, { emoji: '👑' }); }, 250);
 }
 
 /* ----- Pasur ----- */
@@ -315,91 +282,6 @@ function drawPasur(area, g, b, { my, fresh, sub }) {
   }
 }
 
-/* ----- Dooz ----- */
-function drawDooz(area, g, b, { my, live, sub }) {
-  const v = g.v, P = [];
-  for (let q = 0; q < 3; q++) { const a = 26 + q * 42, z = 300 - a, m = 150; P.push([a, a], [m, a], [z, a], [z, m], [z, z], [m, z], [a, z], [a, m]); }
-  const ms = my ? g.moves : [];
-  const placing = ms.length && ms[0].t === 'p', removing = ms.length && ms[0].t === 'x';
-  const tg = placing ? ms : b.sel != null ? ms.filter((m) => m.from === b.sel) : [];
-  let h = '<defs><radialGradient id="dzm" cx=".35" cy=".3"><stop offset="0" stop-color="#ffc2d4"/><stop offset=".5" stop-color="#ff4f8b"/><stop offset="1" stop-color="#9d0b3c"/></radialGradient><radialGradient id="dzp" cx=".35" cy=".3"><stop offset="0" stop-color="#fff6d8"/><stop offset=".5" stop-color="#f0b429"/><stop offset="1" stop-color="#8a5b06"/></radialGradient></defs>';
-  for (let q = 0; q < 3; q++) { const a = 26 + q * 42; h += `<rect x="${a}" y="${a}" width="${300 - 2 * a}" height="${300 - 2 * a}" fill="none" stroke="#3b1d0a" stroke-width="4"/>`; }
-  h += [[1, 17], [3, 19], [5, 21], [7, 23]].map(([x, y]) => `<path d="M${P[x]}L${P[y]}" stroke="#3b1d0a" stroke-width="4"/>`).join('');
-  P.forEach(([x, y], i) => {
-    h += `<circle cx="${x}" cy="${y}" r="6" fill="#3b1d0a"/>`;
-    if (v.b[i]) h += `<circle cx="${x}" cy="${y + 2}" r="15" fill="rgba(0,0,0,.4)"/><circle cx="${x}" cy="${y}" r="15" fill="url(#${v.b[i] === 'me' ? 'dzm' : 'dzp'})" stroke="rgba(0,0,0,.35)"/>`;
-    if (v.last && v.last.to === i && v.b[i]) h += `<circle class="lst" cx="${x}" cy="${y}" r="9"/>`;
-    if (b.sel === i) h += `<circle class="s" cx="${x}" cy="${y}" r="18"/>`;
-    if (tg.some((m) => m.to === i)) h += `<circle class="can" cx="${x}" cy="${y}" r="10"/>`;
-    if (removing && ms.some((m) => m.to === i)) h += `<circle class="x" cx="${x}" cy="${y}" r="18"/>`;
-    h += `<circle class="hit" data-i="${i}" cx="${x}" cy="${y}" r="20"/>`;
-  });
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  s.setAttribute('viewBox', '0 0 300 300'); s.setAttribute('class', 'dz'); s.innerHTML = h;
-  s.onclick = (e) => {
-    const i = e.target.dataset && e.target.dataset.i != null ? Number(e.target.dataset.i) : null;
-    if (i == null || !my) return;
-    const m = removing ? ms.find((x) => x.to === i) : tg.find((x) => x.to === i);
-    if (m) return mesaMove('dooz', g, m.k);
-    if (!placing && !removing && ms.some((x) => x.from === i)) { b.sel = b.sel === i ? null : i; haptic(5); } else b.sel = null;
-    mesaRedraw('dooz');
-  };
-  area.append(s);
-  if (live) {
-    const bits = [];
-    if (my) bits.push(removing ? t('dzRem', { p: pName() }) : placing ? t('dzPlace') : t('dzMove'));
-    if (v.hand[0] || v.hand[1]) bits.push(t('dzHand', { a: num(v.hand[0]), b: num(v.hand[1]), p: pName() }));
-    sub.textContent = bits.join(' · ');
-  }
-}
-
-/* ----- Torre de mahjong a dos ----- */
-const TW_POS = [];
-for (const [z, x0, y0, w, h] of [[0, 0, 0, 8, 6], [1, 1, 1, 6, 4], [2, 2, 2, 4, 2], [3, 3, 2.5, 2, 1]]) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) TW_POS.push({ x: x0 + x, y: y0 + y, z });
-function twFree(i, alive) {
-  const a = TW_POS[i]; let l = false, r = false;
-  for (let j = 0; j < TW_POS.length; j++) {
-    if (j === i || !alive[j]) continue;
-    const b = TW_POS[j], dx = b.x - a.x, dy = Math.abs(b.y - a.y);
-    if (b.z === a.z + 1 && Math.abs(dx) < 1 && dy < 1) return false;
-    if (b.z === a.z && dy < 1) { if (dx === -1) l = true; if (dx === 1) r = true; }
-  }
-  return !(l && r);
-}
-function drawTower(area, g, b, { my, live, fresh, sub }) {
-  const v = g.v, box = el('div', 'tw'), nodes = [];
-  // Medidas en % del ancho, para que sirva en cualquier pantalla
-  const W = 11.9, H = W * 4 / 3 * 0.97;
-  TW_POS.forEach((p, i) => {
-    const ghost = fresh && v.last && (v.last.a === i || v.last.b === i) && !v.alive[i] && !v.mixed;
-    if (!v.alive[i] && !ghost) return;
-    const e = MJ.tile(v.faces[i], ghost ? 'gone' : twFree(i, v.alive) ? '' : 'blocked', 'button');
-    nodes[i] = e;
-    e.style.cssText = `width:${W - 0.3}%;left:${2.6 + p.x * W - p.z * 1.2}%;top:calc(var(--w) * ${(2.6 + p.y * H - p.z * 1.7) / 100});z-index:${p.z * 100 + Math.round(p.y * 8) + p.x}`;
-    if (b.sel === i) e.classList.add('sel');
-    e.onclick = () => {
-      if (!my) { if (live) haptic([10, 30, 10]); return; }
-      const m = g.moves.find((x) => (x.a === b.sel && x.b === i) || (x.b === b.sel && x.a === i));
-      if (m) return mesaMove('mjs', g, m.k);
-      if (!twFree(i, v.alive)) { haptic([10, 30, 10]); return; }
-      b.sel = b.sel === i ? null : i; haptic(5); mesaRedraw('mjs');
-    };
-    box.append(e);
-  });
-  area.append(box);
-  const bits = [];
-  if (live && v.mixed) bits.push(t('mjsMixed'));
-  if (my) bits.push(t('mjsTurn', { n: num(v.left) }));
-  bits.push(t('mjsPts', { a: num(v.got[0]), b: num(v.got[1]), p: pName() }));
-  if (live) bits.push(t('mjsLeft', { n: num(v.alive.filter(Boolean).length) }));
-  sub.textContent = bits.join(' · ');
-  if (my && g.moves.length) {
-    const r = el('div', 'mj-claims'), h = el('button', 'mj-claim', `💡 ${t('mjsHint')}`); h.type = 'button';
-    h.onclick = () => { const m = g.moves[0]; [m.a, m.b].forEach((i) => nodes[i].classList.add('mjhint')); haptic(12); };
-    r.append(h); area.append(r);
-  }
-}
-
 /* ----- Memorama a dos ----- */
 function drawMemo(area, g, b, { my, live, fresh, sub }) {
   const v = g.v, grid = el('div', 'memo-grid');
@@ -437,7 +319,7 @@ function activities() {
   if (s.weekly) { const d = s.weekly.cookDone && s.weekly.outDone; add('weekly', 'week', '🗓️', 'weekTitle', 'us', 'weekCard', d, d); }
   const game = (id, em, key, card, live, mine) => { if (live) out.push({ group: 'games', id, em, name: t(key), tab: 'together', card, me: !mine, p: !!mine, wait: mine ? 'me' : 'p' }); };
   const gm = p.mesa || {};
-  for (const [k, em] of [['mahjong', '🀄'], ['mjs', '🏯'], ['takht', '🎲'], ['pasur', '🃏'], ['dooz', '🔵'], ['memo', '🧠']]) { const g = gm[k] && gm[k].game; game(k, em, k + 'Title', k + 'Card', g && g.status === 'live', g && g.turn === 'me'); }
+  for (const [k, em] of [['vuelta', '🇨🇴'], ['parques', '🎲'], ['pasur', '🃏'], ['memo', '🧠']]) { const g = gm[k] && gm[k].game; game(k, em, k + 'Title', k + 'Card', g && g.status === 'live', g && g.turn === 'me'); }
   const rv = p.boards && p.boards.reversi && p.boards.reversi.game; game('reversi', '⚫', 'reversiTitle', 'reversiCard', rv && rv.status === 'live', rv && rv.turn === 'me');
   const c4 = p.c4 && p.c4.game; game('c4', '🔴', 'c4Title', 'c4Card', c4 && c4.status === 'live', c4 && c4.turn === 'me');
   game('dice', '🏎️', 'diceTitle', 'diceCard', s.dice && s.dice.status === 'live', s.dice && s.dice.myTurn);
@@ -458,15 +340,34 @@ function goCard(tab2, cardId) {
 function openFold(c, on) { if (c.classList.contains('fold')) { c.classList.toggle('open', on); const h = c.querySelector(':scope > h3'); if (h) h.setAttribute('aria-expanded', String(c.classList.contains('open'))); } }
 function makeFold(c) {
   const h = c.querySelector(':scope > h3'); if (!h) return;
+  // El emoji del título pasa a su medallón
+  const n = h.firstChild;
+  if (n && n.nodeType === 3 && n.textContent.trim()) { const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = n.textContent.trim(); n.replaceWith(ic); }
   c.classList.add('fold'); h.tabIndex = 0; h.setAttribute('role', 'button'); h.setAttribute('aria-expanded', 'false');
   const tog = () => { openFold(c, !c.classList.contains('open')); haptic(5); };
   h.onclick = tog; h.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
 }
 const stText = (a) => (a.wait === 'me' ? ['me', t('stMe')] : a.wait === 'p' ? ['p', t('stP', { p: pName() })] : a.me && a.p ? ['done', '✓ ' + t('stDone')] : null);
+/* =================== Barra fija de arriba: juegos y escribir =================== */
+function renderQuick(list) {
+  const mine = list.filter((a) => a.group === 'games' && a.wait === 'me'), g = $('qbGames'), w = $('qbWrite');
+  g.classList.toggle('call', !!mine.length);
+  g.textContent = '';
+  if (mine.length) {
+    const tx = el('span', 'tx'); tx.append(el('small', null, t('diceYourTurn')), el('b', null, mine[0].name));
+    g.append(el('span', 'em', mine[0].em), tx);
+    if (mine.length > 1) g.append(el('i', 'qb-n', '+' + num(mine.length - 1)));
+  } else g.textContent = `🎮 ${t('qbGames')}`;
+  g.onclick = () => { haptic(8); if (mine.length) return goCard(mine[0].tab, mine[0].card); document.querySelector('.tab[data-tab=together]').click(); scrollTo({ top: 0, behavior: 'smooth' }); };
+  w.textContent = `✍️ ${t('qbWrite')}`;
+  // El foco va en el mismo toque: si no, el iPhone no abre el teclado
+  w.onclick = () => { haptic(8); if (tab !== 'home') document.querySelector('.tab[data-tab=home]').click(); const i = $('directInput'); i.focus({ preventScroll: true }); setTimeout(() => i.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200); };
+}
 let hubSig = '', hubOpen = false, autoOpened = {};
 function renderHub() {
   if (!state || !state.partnerName || !$('hubBody')) return;
   const list = activities();
+  renderQuick(list);
   // Estado en cada tarjeta plegable
   list.forEach((a) => {
     const c = a.card && $(a.card); if (!c || !c.classList.contains('fold')) return;
@@ -576,6 +477,6 @@ function ringCheck() {
 }
 // Actividades que no están en la lista en este momento (partida ya terminada, etc.)
 function RING_WHERE(id) {
-  const m = { mahjong: 'mahjong', mjs: 'mjs', memo: 'memo', takht: 'takht', pasur: 'pasur', dooz: 'dooz', reversi: 'reversi', c4: 'c4', dice: 'dice', story: 'story' }[id];
+  const m = { vuelta: 'vuelta', parques: 'parques', pasur: 'pasur', memo: 'memo', reversi: 'reversi', c4: 'c4', dice: 'dice', story: 'story' }[id];
   return m ? { name: t(m + 'Title'), tab: 'together', card: m + 'Card' } : null;
 }

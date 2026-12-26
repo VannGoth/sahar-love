@@ -47,8 +47,14 @@ Un toque en el corazón y a tu pareja le llega una notificación con un mensaje 
 - **Pestañas ordenadas**: *Juegos* (juegos de mesa y más juegos) y *Preguntas* con todas las preguntas juntas (pregunta del día, mapas del amor, 36 preguntas, esto o aquello y ¿quién es más probable?). Se quitó «7 deseos para Sahar».
 - **Fondo de Shab-e Yalda** 🍉: granadas, sandía, velas, estrellas y luna. Se pone solo del 14 al 22 de diciembre y se puede elegir siempre en Ajustes.
 
-### Mahjong y juegos persas
-- Mahjong para dos (136 fichas), torre de mahjong, takhte nard, pasur y dooz. Todos por turnos; las reglas están en `mesa.js`, en el servidor.
+### Versión «Fin de Año» 🎆
+- **Fondo de Fin de Año** con cuenta atrás hasta la medianoche: se pone solo del 26 de diciembre al 6 de enero.
+- **Carrera de la suerte** más larga (80 casillas) y más grande: cárcel, policía, llave, semáforo, gasolina, puente, hueco y broma.
+- **Juegos de Colombia** para dos: *Vuelta a Colombia* (comprar ciudades y cobrar alquiler) y *Parqués*. Se quitaron mahjong, su torre, takhte nard y dooz; sigue el pasur. Las reglas están en `mesa.js`, en el servidor.
+- **Barra fija arriba**: Juegos (avisa cuando te toca) y Escribir.
+- **Acabado premium** en toda la app: `public/lujo.css`.
+
+### Hoy juntos
 - Hoy juntos: lista de lo que falta, botón grande para avisar (te espero / ya terminé) y recordatorio por la tarde.
 - Las pestañas son listas plegables con el estado de cada actividad.
 

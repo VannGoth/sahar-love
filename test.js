@@ -549,7 +549,29 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       assert.strictEqual(dg.status, 'done');
       assert.ok(dg.me === S.DICE.len - 1 || dg.partner === S.DICE.len - 1);
       assert.strictEqual(dg.winsMe + dg.winsPartner, 1);
-      console.log('✓ carrera de la suerte');
+      // Cárcel, llave, semáforo, gasolina, broma y tornado
+      const mk = (sq, extra) => { const board = Array(80).fill(''); board[10] = 'jail'; Object.assign(board, sq); return { board, pos: { a: 12, b: 5 }, turn: 'a', ...extra }; };
+      let g1 = mk({ 15: 'police' }), l1 = S.diceTurn(g1, 'a', 'b', 3);
+      assert.ok(g1.pos.a === 10 && g1.jail.a === 2 && l1.effect === 'police' && l1.land === 15 && g1.turn === 'b', 'a la cárcel');
+      g1.turn = 'a'; assert.strictEqual(S.diceTurn(g1, 'a', 'b', 4).jail, 'stay');
+      assert.ok(g1.pos.a === 10 && g1.jail.a === 1);
+      assert.strictEqual(S.diceTurn(g1, 'a', 'b', 5).jail, 'out');
+      assert.ok(g1.pos.a === 15 - 5 && g1.jail.a === 2, 'sale con 5 y vuelve a caer en la policía');
+      S.diceTurn(g1, 'a', 'b', 1); S.diceTurn(g1, 'a', 'b', 1); S.diceTurn(g1, 'a', 'b', 1);
+      assert.ok(g1.jail.a === 0 && g1.pos.a === 11, 'tras dos intentos queda libre');
+      g1 = mk({ 15: 'police' }, { key: { a: 1 } }); l1 = S.diceTurn(g1, 'a', 'b', 3);
+      assert.ok(l1.effect === 'keyUsed' && g1.pos.a === 15 && !g1.key.a && !g1.jail.a, 'la llave salva una vez');
+      g1 = mk({ 15: 'red' }); S.diceTurn(g1, 'a', 'b', 3); l1 = S.diceTurn(g1, 'b', 'a', 1);
+      assert.ok(g1.turn === 'b' && l1.skip === 'a' && !g1.skip.a, 'el semáforo salta un turno');
+      g1 = mk({ 15: 'fuel' }); S.diceTurn(g1, 'a', 'b', 3); S.diceTurn(g1, 'a', 'b', 4);
+      assert.strictEqual(g1.pos.a, 23, 'gasolina: doble');
+      g1 = mk({ 15: 'prank' }); S.diceTurn(g1, 'a', 'b', 3); assert.strictEqual(g1.pos.b, 1);
+      g1 = mk({ 15: 'swap' }, { jail: { b: 2 }, pos: { a: 12, b: 10 } }); S.diceTurn(g1, 'a', 'b', 3);
+      assert.ok(g1.pos.a === 10 && g1.pos.b === 15 && !g1.jail.b && !g1.jail.a, 'el tornado libera');
+      const short = { board: Array(36).fill(''), pos: { a: 33, b: 0 }, turn: 'a' }; S.diceTurn(short, 'a', 'b', 6);
+      assert.strictEqual(short.pos.a, 35, 'las carreras antiguas terminan en su meta');
+      for (let n = 0; n < 200; n++) { const bd = S.diceBoard(); assert.ok(bd.length === 80 && bd.filter((x) => x === 'police').length === 4 && bd.every((x, i) => x !== 'police' || bd.lastIndexOf('jail', i) >= 0)); }
+      console.log('✓ carrera de la suerte: larga y con cárcel');
 
       // Memorama
       let mm = (await c2('GET', '/api/state?userId=p1')).json.memo;
@@ -759,58 +781,50 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       assert.strictEqual((await hdr('POST', '/api/board', 'p1', { game: 'go', act: 'new' })).status, 400);
       console.log('✓ juegos de mesa: reversi');
 
-      // ---- Mahjong y juegos persas ----
+      // ---- Juegos de Colombia y pasur ----
       const MS = require('./mesa.js');
       const mesa = async (u, body) => hdr('POST', '/api/mesa', u, body);
-      const X = MS._;
-      // Mahjong: manos ganadoras
-      assert.ok(X.isWin([0, 1, 2, 3, 4, 5, 9, 9, 9, 31, 31, 31, 27, 27], []), 'cuatro grupos y pareja');
-      assert.ok(X.isWin([0, 0, 3, 3, 10, 10, 12, 12, 20, 20, 27, 27, 33, 33], []), 'siete parejas');
-      assert.ok(!X.isWin([7, 8, 9, 3, 4, 5, 9, 9, 9, 31, 31, 31, 27, 27], []), 'la escalera no cruza de palo');
-      assert.ok(!X.isWin([27, 28, 29, 3, 4, 5, 9, 9, 9, 31, 31, 31, 0, 0], []), 'los vientos no hacen escalera');
-      assert.deepStrictEqual(X.waits([0, 1, 2, 3, 4, 5, 9, 9, 9, 31, 31, 27, 27], []), [27, 31]);
-      assert.ok(X.fans([0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 8], [], 0, {}).list.some((f) => f.k === 'full'), 'un solo palo');
-      let mg = (await mesa('p1', { game: 'mahjong', act: 'new' })).json.play.mesa.mahjong.game;
-      assert.ok(mg.turn === 'me' && mg.v.hand.length === 14 && mg.v.oppHand === null && !JSON.stringify(mg).includes('"hands"'), 'no se ve la mano del otro');
-      const other = (await hdr('GET', '/api/state', 'p2')).json.play.mesa.mahjong.game;
-      assert.ok(other.turn === 'p' && other.moves.length === 0 && other.v.hand.length === 13 && other.v.drawn === null);
-      assert.strictEqual((await mesa('p1', { game: 'mahjong', act: 'new' })).status, 400, 'ya hay partida');
-      assert.strictEqual((await mesa('p2', { game: 'mahjong', act: 'move', id: mg.id, n: 0, k: 'draw' })).status, 400, 'no es su turno');
-      const dk = mg.moves.find((m) => m.t === 'discard').k;
-      assert.strictEqual((await mesa('p1', { game: 'mahjong', act: 'move', id: mg.id, n: 0, k: 'd99' })).status, 400, 'ficha que no tiene');
-      assert.strictEqual((await mesa('p1', { game: 'mahjong', act: 'move', id: mg.id, n: 0, k: dk })).status, 200);
-      assert.strictEqual((await mesa('p1', { game: 'mahjong', act: 'move', id: mg.id, n: 0, k: dk })).status, 400, 'doble toque');
-      mg = (await mesa('p2', { game: 'mahjong', act: 'move', id: mg.id, n: 1, k: 'draw' })).json.play.mesa.mahjong.game;
-      assert.ok(mg.v.hand.length === 14 && mg.v.phase === 'discard');
-      // Ganar con el descarte del otro da 5 puntos
-      const raw = dbb.couples[code2].mesa.mahjong;
-      raw.st.phase = 'claim'; raw.st.turn = 1; raw.st.hands[1] = [0, 1, 2, 3, 4, 5, 9, 9, 9, 31, 31, 31, 27]; raw.st.melds[1] = []; raw.st.open = 27; raw.st.disc[0] = [27]; raw.st.drawn = null;
-      const before5 = (await hdr('GET', '/api/state', 'p2')).json.score.me;
-      const hu = (await mesa('p2', { game: 'mahjong', act: 'move', id: raw.id, n: raw.moves, k: 'hu' })).json;
-      assert.ok(hu.play.mesa.mahjong.game.winner === 'me' && hu.play.mesa.mahjong.game.v.end.total >= 3 && hu.play.mesa.mahjong.wins.me === 1);
-      assert.strictEqual(hu.score.me, before5 + 5);
-      // Takhte nard: dados obligatorios, comer, sacar y mars
-      const TK = MS.GAMES.takht;
-      const tb = { ...TK.init(), pts: Array(24).fill(0), bar: [0, 0], off: [13, 0], turn: 0, phase: 'move', roll: [6, 1], dice: [6, 1], undo: null };
-      tb.pts[5] = 1; tb.pts[0] = 1; tb.pts[20] = -15;
-      let t1 = TK.apply(tb, TK.moves(tb).find((m) => m.die === 6));
-      assert.ok(t1.off[0] === 14 && TK.moves(t1).some((m) => m.k === 'undo'));
-      assert.strictEqual(TK.apply(t1, { k: 'undo' }).off[0], 13, 'deshacer');
-      t1 = TK.apply(t1, TK.moves(t1).find((m) => m.die === 1));
-      assert.deepStrictEqual(TK.result(t1), { winner: 0, reason: 'mars', mult: 2 });
-      const tc = { ...tb, off: [0, 0], pts: Array(24).fill(0), dice: [3, 1], roll: [3, 1] };
-      tc.pts[10] = 1; tc.pts[7] = -1; tc.pts[2] = 14; tc.pts[23] = -14;
-      const t2 = TK.apply(tc, TK.moves(tc).find((m) => m.from === 10 && m.to === 7));
-      assert.ok(t2.bar[1] === 1 && t2.pts[7] === 1, 'come la ficha sola');
-      t2.turn = 1; t2.phase = 'move'; t2.dice = [2, 4]; t2.undo = null;
-      assert.ok(TK.moves(t2).every((m) => m.from === 'bar'), 'primero se entra desde la barra');
-      const tv0 = TK.view(TK.init(), 0), tv1 = TK.view(TK.init(), 1);
-      assert.deepStrictEqual(tv0.pts, tv1.pts, 'los dos ven su lado igual');
-      let tg = (await mesa('p1', { game: 'takht', act: 'new' })).json.play.mesa.takht.game;
-      const tu = tg.turn === 'me' ? 'p1' : 'p2';
-      tg = (await hdr('GET', '/api/state', tu)).json.play.mesa.takht.game;
-      const r1 = await mesa(tu, { game: 'takht', act: 'move', id: tg.id, n: tg.n, k: tg.moves[0].k });
-      assert.ok(r1.status === 200 && r1.json.play.mesa.takht.game.n === 1);
+      const rolls = (...a) => () => a.shift() - 1; // dados fijados
+      for (const k of ['mahjong', 'mjs', 'takht', 'dooz']) assert.strictEqual((await mesa('p1', { game: k, act: 'new' })).status, 400, k + ' ya no está');
+      // Vuelta a Colombia
+      const VC = MS.GAMES.vuelta;
+      let vs = VC.apply(VC.init(), { k: 'roll' }, rolls(1, 2));
+      assert.ok(vs.phase === 'buy' && vs.turn === 0 && vs.pos[0] === 3);
+      vs = VC.apply(vs, { k: 'buy' });
+      assert.ok(vs.cash[0] === 940 && vs.own[3].s === 0 && vs.turn === 1);
+      vs = VC.apply(vs, { k: 'roll' }, rolls(1, 2));
+      assert.ok(vs.cash[1] === 988 && vs.cash[0] === 952 && vs.turn === 0, 'alquiler 20 %');
+      vs.own[1] = { s: 0, l: 0 }; assert.strictEqual(BD.vtRent(vs.own, 3), 24, 'con la pareja, doble');
+      vs.pos[0] = 16; vs = VC.apply(vs, { k: 'roll' }, rolls(1, 1));
+      assert.ok(vs.pos[0] === 6 && vs.jail[0] === 2 && vs.turn === 1, 'la policía lleva a la cárcel aunque saque dobles');
+      vs.turn = 0; const vp = VC.apply(vs, { k: 'pay' }, rolls(1, 5));
+      assert.ok(vp.jail[0] === 0 && vp.pos[0] === 12 && vp.cash[0] === vs.cash[0] - 50 + 50);
+      const vb = { ...VC.init(), pos: [20, 0], cash: [30, 1000], own: { 1: { s: 0, l: 1 }, 23: { s: 1, l: 2 } } };
+      const vr = VC.apply(vb, { k: 'roll' }, rolls(1, 2));
+      assert.ok(VC.result(vr).winner === 1 && VC.result(vr).reason === 'broke' && vr.cash[0] === 0 && vr.cash[1] === 1075, 'quiebra: paga lo que tiene');
+      let vg = (await mesa('p1', { game: 'vuelta', act: 'new' })).json.play.mesa.vuelta.game;
+      assert.ok(vg.turn === 'me' && vg.v.cash[0] === 1000);
+      assert.strictEqual((await mesa('p2', { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 400, 'no es su turno');
+      assert.strictEqual((await mesa('p1', { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'buy' })).status, 400, 'jugada que no toca');
+      assert.strictEqual((await mesa('p1', { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 200);
+      assert.strictEqual((await mesa('p1', { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 400, 'doble toque');
+      // Parqués: salir con pares, comer, seguros y tres pares
+      const PQ = MS.GAMES.parques;
+      let pq = PQ.apply(PQ.init(), { k: 'roll' }, rolls(2, 3));
+      assert.ok(pq.turn === 0 && pq.tries === 2, 'tres intentos');
+      pq = PQ.apply(pq, { k: 'roll' }, rolls(3, 3));
+      assert.ok(pq.pc[0].filter((p) => p === 0).length === 2 && pq.turn === 0, 'con pares salen dos y repite');
+      assert.strictEqual(PQ.apply(PQ.init(), { k: 'roll' }, rolls(6, 6)).pc[0].filter((p) => p === 0).length, 4);
+      pq.pc[1][0] = 26 + 4; // casilla 4 de la vuelta, vista desde el otro lado
+      pq = PQ.apply(pq, { k: 'roll' }, rolls(4, 1));
+      pq = PQ.apply(pq, PQ.moves(pq).find((m) => m.d === 4));
+      assert.ok(pq.pc[1][0] === -1 && pq.last.ev.includes('cap') && pq.turn === 0, 'come y sigue con el otro dado');
+      const ps8 = PQ.apply({ ...PQ.init(), pc: [[4, -1, -1, -1], [34, -1, -1, -1]], phase: 'move', dice: [4] }, { k: 'm0-4', i: 0, d: 4, to: 8 });
+      assert.strictEqual(ps8.pc[1][0], 34, 'en un seguro no se come');
+      const p3 = PQ.apply({ ...PQ.init(), pc: [[40, 10, -1, -1], [-1, -1, -1, -1]], pairs: 2 }, { k: 'roll' }, rolls(2, 2));
+      assert.ok(p3.pc[0][0] === 56 && p3.turn === 1, 'tres pares coronan');
+      assert.ok(PQ.moves({ ...PQ.init(), pc: [[54, 56, 56, 56], [-1, -1, -1, -1]], phase: 'move', dice: [5, 2] }).every((m) => m.d === 2), 'número exacto');
+      assert.strictEqual((await mesa('p2', { game: 'parques', act: 'new' })).json.play.mesa.parques.game.turn, 'me');
       // Pasur: sumar 11, jota y sur
       const PS = MS.GAMES.pasur;
       const ps0 = { ...PS.init(), table: [2, 13 + 7, 12], turn: 0 }; // 3♣ 8♦ K♣
@@ -820,28 +834,16 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       const ps1 = PS.apply({ ...ps0, table: [2], hands: [[7, 30, 31, 32], [33, 34, 35, 36]] }, { k: '7:2', card: 7, cap: [2] });
       assert.ok(ps1.sur[0] === 1 && ps1.won[0].length === 2, 'sur');
       assert.strictEqual((await mesa('p2', { game: 'pasur', act: 'new' })).json.play.mesa.pasur.game.v.hand.length, 4);
-      // Dooz: línea y quitar ficha
-      const DZ = MS.GAMES.dooz;
-      let dz = DZ.init();
-      for (const k of ['p0', 'p9', 'p1', 'p11', 'p2']) dz = DZ.apply(dz, DZ.moves(dz).find((m) => m.k === k));
-      assert.ok(dz.rem && dz.turn === 0 && DZ.moves(dz).every((m) => m.t === 'x'));
-      dz = DZ.apply(dz, { k: 'x9', t: 'x', to: 9 });
-      assert.ok(dz.turn === 1 && dz.b[9] === null);
-      assert.ok(X.DZ_MILLS.length === 16 && X.DZ_ADJ.every((a) => a.length >= 2 && a.length <= 4));
       // Todas las partidas terminan jugando al azar
       for (const [k, G] of Object.entries(MS.GAMES)) for (let n = 0; n < 5; n++) {
         let sx = G.init(), c = 0;
-        while (!G.result(sx)) { const ms = G.moves(sx).filter((m) => m.k !== 'undo'); assert.ok(ms.length && ++c < 5000, k + ' atascado'); sx = G.apply(sx, ms[Math.floor(Math.random() * ms.length)]); G.view(sx, 0); G.view(sx, 1); }
+        while (!G.result(sx)) { const ms = G.moves(sx).slice(); assert.ok(ms.length && ++c < 5000, k + ' atascado'); sx = G.apply(sx, ms[Math.floor(Math.random() * ms.length)]); G.view(sx, 0); G.view(sx, 1); }
       }
       // Rendirse pronto no da puntos
       assert.strictEqual((await mesa('p1', { game: 'pasur', act: 'resign' })).json.play.mesa.pasur.wins.p, 0);
-      console.log('✓ mahjong, takhte nard, pasur y dooz');
+      console.log('✓ Vuelta a Colombia, parqués y pasur');
 
-      // ---- Torre y memorama: por turnos, entre los dos ----
-      let tw = MS.GAMES.mjs.init();
-      assert.ok(tw.alive.length === 82 && MS.GAMES.mjs.moves(tw).length > 0);
-      for (let n = 0; n < 3; n++) { assert.strictEqual(tw.turn, 0); tw = MS.GAMES.mjs.apply(tw, MS.GAMES.mjs.moves(tw)[0]); }
-      assert.ok(tw.turn === 1 && tw.got[0] >= 3 && tw.alive.filter(Boolean).length === 76, 'tres parejas y cambia el turno');
+      // ---- Memorama: por turnos, entre los dos ----
       let me2 = MS.GAMES.memo.init(undefined, { photos: ['a'] });
       me2.cards = Array.from({ length: 16 }, (_, i) => i >> 1);
       assert.ok(MS.GAMES.memo.view(me2, 1).cards.every((c) => c === null), 'no se ve lo que está boca abajo');
@@ -849,15 +851,15 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       assert.ok(me2.turn === 0 && me2.got[0] === 1, 'si acierta, sigue');
       me2 = MS.GAMES.memo.apply(MS.GAMES.memo.apply(me2, { k: 'f2', i: 2 }), { k: 'f5', i: 5 });
       assert.ok(me2.turn === 1 && MS.GAMES.memo.view(me2, 1).cards[5].f === 2, 'si falla, el otro las ve y le toca');
-      for (const k of ['mjs', 'memo']) assert.strictEqual((await mesa('p1', { game: k, act: 'new' })).json.play.mesa[k].game.turn, 'me');
-      for (const k of ['mjs', 'memo']) assert.strictEqual((await hdr('GET', '/api/state', 'p2')).json.play.mesa[k].game.turn, 'p');
+      for (const k of ['memo']) assert.strictEqual((await mesa('p1', { game: k, act: 'new' })).json.play.mesa[k].game.turn, 'me');
+      for (const k of ['memo']) assert.strictEqual((await hdr('GET', '/api/state', 'p2')).json.play.mesa[k].game.turn, 'p');
       // ---- Botón grande ----
       assert.strictEqual((await hdr('POST', '/api/ring', 'p1', { kind: 'x' })).status, 400);
       assert.strictEqual((await hdr('POST', '/api/ring', 'p1', { kind: 'wait', act: 'toString' })).status, 400);
-      const rg = (await hdr('POST', '/api/ring', 'p1', { kind: 'wait', act: 'mahjong' })).json;
-      assert.ok(rg.ring.out.act === 'mahjong' && rg.ring.out.reply === null && rg.ring.in === null);
+      const rg = (await hdr('POST', '/api/ring', 'p1', { kind: 'wait', act: 'parques' })).json;
+      assert.ok(rg.ring.out.act === 'parques' && rg.ring.out.reply === null && rg.ring.in === null);
       const inc = (await hdr('GET', '/api/state', 'p2')).json.ring.in;
-      assert.ok(inc.kind === 'wait' && inc.act === 'mahjong');
+      assert.ok(inc.kind === 'wait' && inc.act === 'parques');
       assert.strictEqual((await hdr('POST', '/api/ring/ack', 'p2', { id: inc.id, reply: 'go' })).json.ring.in, null);
       assert.strictEqual((await hdr('GET', '/api/state', 'p1')).json.ring.out.reply, 'go');
       let last = 200;
@@ -870,7 +872,7 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
         assert.ok(v && v !== k, l + ' ' + k);
         assert.deepStrictEqual((I18.t(l, k, { p: '§', g: '§', n: '§', a: '§', b: '§', t: '§' }).match(/§/g) || []).length, (I18.t('es', k, { p: '§', g: '§', n: '§', a: '§', b: '§', t: '§' }).match(/§/g) || []).length, 'variables ' + l + ' ' + k + ' ' + es);
       }
-      console.log('✓ torre y memorama de a dos, botón grande y textos');
+      console.log('✓ memorama de a dos, botón grande y textos');
     }
 
     // Desvincular: el último en salir borra la pareja

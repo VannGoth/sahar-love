@@ -1349,25 +1349,70 @@ app.post('/api/mission', auth, (req, res) => {
 // ---------------------------------------------------------------------------
 // «Carrera de la suerte»: carrera por turnos con dado (gana la suerte, no la
 // velocidad). Casillas especiales y viento a favor para quien va detrás.
+// La policía te lleva a la última cárcel que pasaste: se sale con 5 o 6, o solo
+// después de dos intentos. La llave te libra una vez.
 // ---------------------------------------------------------------------------
-const DICE = { len: 36, wind: 6, prize: 2, specials: { turbo: 3, slip: 3, star: 2, swap: 2, heart: 4 } };
+const DICE = {
+  len: 80, wind: 8, prize: 2, tries: 2, jails: [10, 30, 50, 64], police: [[14, 28], [34, 48], [54, 62], [68, 77]],
+  specials: { turbo: 5, slip: 4, star: 4, swap: 2, heart: 4, key: 3, red: 3, fuel: 3, pit: 2, bridge: 2, prank: 2 },
+};
 function diceBoard() {
   const cells = Array(DICE.len).fill('');
-  const free = Array.from({ length: DICE.len - 5 }, (_, i) => i + 2); // 2..32
+  for (const i of DICE.jails) cells[i] = 'jail';
+  for (const [a, b] of DICE.police) cells[crypto.randomInt(a, b + 1)] = 'police';
+  const free = [...cells.keys()].filter((i) => i >= 2 && i < DICE.len - 2 && !cells[i]);
   for (let i = free.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [free[i], free[j]] = [free[j], free[i]]; }
   for (const [type, n] of Object.entries(DICE.specials)) for (let i = 0; i < n; i++) cells[free.pop()] = type;
   return cells;
 }
+// Una tirada. Cambia «g» y devuelve lo que pasó (para la animación y el aviso)
+function diceTurn(g, me, other, roll) {
+  const end = g.board.length - 1; // las carreras empezadas antes conservan su tablero
+  for (const k of ['jail', 'key', 'skip', 'fuel']) g[k] = g[k] || {};
+  const from = g.pos[me] || 0, ofrom = g.pos[other] || 0;
+  const log = { by: me, roll, wind: 0, from, ofrom, land: from, to: from, effect: '' };
+  let again = false;
+  if (g.jail[me] && roll < 5) { g.jail[me]--; log.jail = 'stay'; }
+  else {
+    if (g.jail[me]) { g.jail[me] = 0; log.jail = 'out'; }
+    if (g.fuel[me]) { g.fuel[me] = 0; log.fuel = 1; }
+    log.wind = ofrom - from >= DICE.wind ? 1 : 0;
+    let to = log.land = Math.min(end, from + roll * (log.fuel ? 2 : 1) + log.wind);
+    let effect = to < end ? g.board[to] || '' : '';
+    if (effect === 'turbo') to = Math.min(end, to + 3);
+    else if (effect === 'bridge') to = Math.min(end, to + 7);
+    else if (effect === 'slip') to = Math.max(0, to - 2);
+    else if (effect === 'pit') to = Math.max(0, to - 5);
+    else if (effect === 'star') again = true;
+    else if (effect === 'swap') { g.pos[other] = to; to = ofrom; g.jail[other] = 0; } // el tornado también saca de la cárcel
+    else if (effect === 'heart') { const nx = g.board.findIndex((c, i) => i > to && c === 'heart'); if (nx > 0) to = nx; }
+    else if (effect === 'key') g.key[me] = 1;
+    else if (effect === 'red') g.skip[me] = 1;
+    else if (effect === 'fuel') g.fuel[me] = 1;
+    else if (effect === 'prank') { if (!g.jail[other]) g.pos[other] = Math.max(0, ofrom - 4); }
+    else if (effect === 'police') {
+      if (g.key[me]) { g.key[me] = 0; effect = 'keyUsed'; }
+      else { to = g.board.lastIndexOf('jail', to); g.jail[me] = DICE.tries; }
+    } else if (effect === 'jail') effect = ''; // de visita
+    g.pos[me] = log.to = to; log.effect = effect;
+  }
+  // ¿A quién le toca? El semáforo en rojo se salta un turno
+  let next = again ? me : other;
+  while (g.skip[next]) { g.skip[next] = 0; log.skip = next; next = next === me ? other : me; }
+  g.turn = next;
+  return log;
+}
 function diceState(couple, user, partner) {
   const g = couple.dice;
   const wins = couple.diceWins || {};
-  const base = { winsMe: wins[user.id] || 0, winsPartner: partner ? wins[partner.id] || 0 : 0, racer: user.racer || I18N.RACERS[0], partnerRacer: (partner && partner.racer) || I18N.RACERS[1], len: DICE.len };
+  const base = { winsMe: wins[user.id] || 0, winsPartner: partner ? wins[partner.id] || 0 : 0, racer: user.racer || I18N.RACERS[0], partnerRacer: (partner && partner.racer) || I18N.RACERS[1], len: g ? g.board.length : DICE.len };
   if (!g || !partner) return { ...base, id: null };
   return {
     ...base, id: g.id, board: g.board, status: g.status, myTurn: g.status === 'live' && g.turn === user.id,
     me: g.pos[user.id] || 0, partner: g.pos[partner.id] || 0,
     winner: g.winner ? (g.winner === user.id ? 'me' : 'partner') : null,
-    log: (g.log || []).slice(-6).map((x) => ({ ...x, by: x.by === user.id ? 'me' : 'partner' })), at: g.at,
+    has: Object.fromEntries([['me', user.id], ['partner', partner.id]].map(([k, id]) => [k, Object.fromEntries(['jail', 'key', 'skip', 'fuel'].map((x) => [x, (g[x] || {})[id] || 0]))])),
+    log: (g.log || []).slice(-6).map((x) => ({ ...x, by: x.by === user.id ? 'me' : 'partner', skip: x.skip ? (x.skip === user.id ? 'me' : 'partner') : null })), at: g.at,
   };
 }
 app.post('/api/racer', auth, (req, res) => {
@@ -1393,23 +1438,9 @@ app.post('/api/dice/roll', auth, (req, res) => {
   const partner = couple && partnerOf(user);
   const g = couple && couple.dice;
   if (!partner || !g || g.status !== 'live' || g.turn !== user.id || g.id !== req.body.id) return couple ? res.json(stateFor(user)) : fail(res, 400, 'no_partner');
-  const end = DICE.len - 1;
-  const from = g.pos[user.id] || 0, other = g.pos[partner.id] || 0;
-  const roll = crypto.randomInt(1, 7);
-  const wind = other - from >= DICE.wind ? 1 : 0;
-  let to = Math.min(end, from + roll + wind);
-  const effect = g.board[to] || '';
-  let again = false;
-  if (to < end) {
-    if (effect === 'turbo') to = Math.min(end, to + 3);
-    else if (effect === 'slip') to = Math.max(0, to - 2);
-    else if (effect === 'star') again = true;
-    else if (effect === 'swap') { g.pos[partner.id] = to; to = other; }
-    else if (effect === 'heart') { const nx = g.board.findIndex((c, i) => i > to && c === 'heart'); if (nx > 0) to = nx; }
-  }
-  g.pos[user.id] = to;
-  g.log = [...(g.log || []), { by: user.id, roll, wind, from, to, effect: to === end ? '' : effect, at: Date.now() }].slice(-12);
+  const end = g.board.length - 1, roll = crypto.randomInt(1, 7);
   g.at = Date.now();
+  g.log = [...(g.log || []), { ...diceTurn(g, user.id, partner.id, roll), at: g.at }].slice(-12);
   let won = null;
   for (const id of couple.members) if ((g.pos[id] || 0) >= end) won = id;
   if (won) {
@@ -1420,10 +1451,10 @@ app.post('/api/dice/roll', auth, (req, res) => {
     couple.week.pts[won] = (couple.week.pts[won] || 0) + DICE.prize;
     couple.diceWins = couple.diceWins || {};
     couple.diceWins[won] = (couple.diceWins[won] || 0) + 1;
-  } else g.turn = again ? user.id : partner.id;
+  }
   save();
   res.json(stateFor(user));
-  if (canReceive(partner) && (won || !again)) {
+  if (canReceive(partner) && (won || g.turn === partner.id)) {
     const pl = langOf(partner);
     const body = won ? I18N.t(pl, 'diceWinPush', { p: db.users[won].name }) : I18N.t(pl, 'diceTurnPush', { p: user.name, n: I18N.fmtNum(pl, roll) });
     pushTo(partner, { title: 'Sahar 🎲', body, tag: 'sahar-dice' }).catch(() => {});
@@ -1964,7 +1995,7 @@ function c4State(couple, user, partner) {
 
 // ---- Juegos de tablero por turnos: reversi --------------------------------
 // Las reglas están en public/boards.js (las mismas en el servidor y en la app).
-const BOARD_EMOJI = { reversi: '⚫', mahjong: '🀄', mjs: '🏯', takht: '🎲', pasur: '🃏', dooz: '🔵', memo: '🧠' };
+const BOARD_EMOJI = { reversi: '⚫', vuelta: '🇨🇴', parques: '🎲', pasur: '🃏', memo: '🧠' };
 const BOARD_KINDS = Object.keys(BOARDS.GAMES);
 function pushBoard(partner, kind, key, vars) {
   if (!partner || !canReceive(partner)) return;
@@ -2036,7 +2067,7 @@ function boardState(couple, user, partner, kind) {
   return { game, wins: { me: w[user.id] || 0, p: partner ? w[partner.id] || 0 : 0 } };
 }
 
-// ---- Juegos por turnos para dos: mahjong, torre, persas y memorama ----------
+// ---- Juegos por turnos para dos: Colombia, pasur y memorama ----------------
 // Las reglas están en mesa.js. A la app solo llega lo que ese jugador puede ver.
 const MESA_KINDS = Object.keys(MESA.GAMES);
 function mesaWin(couple, g, seat, kind, n = MESA.GAMES[kind].points) {
@@ -2113,7 +2144,7 @@ function mesaState(couple, user, partner, kind) {
 // respuesta: «ya voy» o «en un rato».
 const RING_ACTS = {
   any: ['💗', null], touch: ['💗', 'actTouch'], q: ['💭', 'qTitle'], tot: ['🎲', 'totTitle'], wml: ['🤔', 'wmlTitle'], lmap: ['🗺️', 'lmapTitle'], chal: ['🔬', 'chalTitle'],
-  memo: ['🧠', 'memoTitle'], mjs: ['🏯', 'mjsTitle'], mahjong: ['🀄', 'mahjongTitle'], takht: ['🎲', 'takhtTitle'], pasur: ['🃏', 'pasurTitle'], dooz: ['🔵', 'doozTitle'],
+  memo: ['🧠', 'memoTitle'], vuelta: ['🇨🇴', 'vueltaTitle'], parques: ['🎲', 'parquesTitle'], pasur: ['🃏', 'pasurTitle'],
   reversi: ['⚫', 'reversiTitle'], c4: ['🔴', 'c4Title'], dice: ['🏎️', 'diceTitle'], story: ['📖', 'storyTitle'], ci: ['📈', 'checkinTitle'], miss: ['🌱', 'missTitle'], week: ['🗓️', 'weekTitle'],
 };
 const actName = (lang, act) => (RING_ACTS[act][1] ? I18N.t(lang, RING_ACTS[act][1]) : '');
@@ -2145,7 +2176,7 @@ app.post('/api/ring/ack', auth, (req, res) => {
 });
 const RING_MS = 12 * 3600000;
 function ringState(couple, user, partner) {
-  const all = couple.rings || {}, fresh = (r) => r && Date.now() - r.at < RING_MS;
+  const all = couple.rings || {}, fresh = (r) => r && Date.now() - r.at < RING_MS && Object.prototype.hasOwnProperty.call(RING_ACTS, r.act); // un aviso de un juego que ya no existe se ignora
   const inc = all[user.id], out = partner && all[partner.id];
   return {
     in: fresh(inc) && !inc.reply ? { id: inc.id, kind: inc.kind, act: inc.act, at: inc.at } : null,
@@ -2638,4 +2669,4 @@ if (require.main === module) {
     setInterval(() => translatePending(6).catch(() => {}), 20 * 60 * 1000);
   }).catch((e) => { console.error('No se pudieron cargar los datos:', e.message); process.exit(1); });
 }
-module.exports = { guessSrc, settleShields, rescueInfo, SHIELD, DICE, missionPicks, persianHolidays, upcomingPersian, questionIndex, MOODS, app, ready, streakInfo, recordDay, dayKey, prevDay, localize, runReminders, flush, translatePending, nextOccurrence, totPairs, weekKey, settleWeek, settleTotBonus, races, RACE, db: () => db };
+module.exports = { guessSrc, settleShields, rescueInfo, SHIELD, DICE, diceTurn, diceBoard, missionPicks, persianHolidays, upcomingPersian, questionIndex, MOODS, app, ready, streakInfo, recordDay, dayKey, prevDay, localize, runReminders, flush, translatePending, nextOccurrence, totPairs, weekKey, settleWeek, settleTotBonus, races, RACE, db: () => db };
