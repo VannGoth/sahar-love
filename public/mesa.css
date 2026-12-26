@@ -146,6 +146,7 @@ html[dir="rtl"] .ring-box h2 { font-size:27px; }
 .vt-two { display:flex; flex-wrap:wrap; gap:6px; width:100%; } .vt-two .mj-claim { flex:1 1 44%; width:auto; font-size:13.5px !important; min-height:46px; }
 .vt-trade { max-height:92vh; overflow-y:auto; } .vt-trade h2 { margin:6px 0 12px; font-size:27px; } .vt-part { border-radius:20px; padding:12px; margin-bottom:10px; background:rgba(255,79,139,.16); } .vt-part.c1 { background:rgba(245,200,75,.14); }
 .vt-part h4 { margin:0 0 8px; font-size:17px; color:var(--gold-1); } .vt-part small { color:var(--muted); } .vt-part .ring-chips { max-height:22vh; margin-bottom:8px; } .vt-money { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:6px; } .vt-money b { min-width:84px; font-size:18px; color:var(--cream); } .vt-money .chip-btn { padding:9px 11px; }
+.vt-cash .debt { color:#fecaca; font-weight:700; opacity:1; }
 .vt-info .lv { display:flex; gap:4px; margin-top:6px; } .vt-info .lv span { flex:1; border-radius:8px; padding:4px 0; background:rgba(255,255,255,.1); font-size:12.5px; font-weight:700; } .vt-info .lv .on { background:rgba(34,197,94,.55); } .vt-info .lv i { display:block; font-style:normal; font-size:12px; }
 .vt-mid .mj-claims { width:100%; margin:0; } .vt-mid .mj-claim { justify-content:center; width:100%; min-height:50px; padding:8px 10px; color:#fff; } .vt-mid .mj-claim.hu { color:#2c1a05; font-size:15.5px; }
 html[dir="rtl"] .vt-log, html[dir="rtl"] .vt-deal, html[dir="rtl"] .vt-cash small, html[dir="rtl"] .vt-info small { direction:rtl; }

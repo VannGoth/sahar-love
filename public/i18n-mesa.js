@@ -16,7 +16,8 @@
     vtC.8 vtC.9 vtC.10 vtC.11 vtC.12 vtC.13 vtC.14 vtC.15 vtCan
     vtAuction vtBid vtPass vtAucInfo vtTrade vtTradeQ vtGive vtGet vtMoney vtSend vtYes vtNo vtSellH vtMort
     vtUnm vtMorted vtUseFree vtE.bid vtE.won vtE.nobid vtE.offer vtE.yes vtE.no vtE.mort vtE.unm vtE.sellh vtC.16 vtRound
-    pqWho pqBots pqSolo pqBotWon pqBotPush rsn.bot`.split(/\s+/);
+    pqWho pqBots pqSolo pqBotWon pqBotPush rsn.bot
+    vtLoan vtRepay vtDebt vtE.loan vtE.repay vtE.interest vtE.seize`.split(/\s+/);
   const RAW = {
     es: `Pasur
 El juego de cartas de las tardes en familia en Irán: suma once. Ganar: +4 puntos.
@@ -87,7 +88,7 @@ Escribir
 🇨🇴 Juegos de Colombia
 Vuelta a Colombia
 Compren ciudades, pongan casas y cobren alquiler, de Leticia a Bogotá. Ganar: +5 puntos.
-No hay límite de turnos: se juega hasta que uno se queda sin dinero. Una partida suele durar entre 1 y 2 horas; pueden parar y seguir otro día.¶Cada uno empieza con 1500 🪙. Tira los dos dados y avanza; con dobles tiras otra vez.¶Si caes en una ciudad libre, puedes comprarla. Si es del otro, pagas alquiler. Si es tuya, puedes construir: hasta cuatro casas 🏠 y después un hotel 🏨.¶Con todas las ciudades de un color, el alquiler vale el doble y puedes construir en ellas antes de tirar. Con más transportes, cobras más por cada uno.¶Al pasar por la salida cobras 200.¶Tres dobles seguidos o la policía 🚓 te mandan a la cárcel: sales con dobles, pagando 50 o tras dos intentos.¶Si no te alcanza para pagar, el banco compra tus casas a mitad de precio y después hipoteca tus ciudades. Si aun así no alcanza, quiebras y gana el otro.¶Cada 10 rondas los alquileres suben un 10 %.¶Si no compras una ciudad, se subasta entre los dos.¶Antes de tirar puedes tocar tus ciudades para construir, vender casas o hipotecar. Una ciudad hipotecada no cobra alquiler.¶🤝 Negociar: cambien ciudades sin casas y dinero. Hay dos propuestas por turno.
+No hay límite de turnos: se juega hasta que uno se queda sin dinero. Una partida suele durar unas 2 horas; pueden parar y seguir otro día.¶Cada uno empieza con 1500 🪙. Tira los dos dados y avanza; con dobles tiras otra vez.¶Si caes en una ciudad libre, puedes comprarla. Si es del otro, pagas alquiler. Si es tuya, puedes construir: hasta cuatro casas 🏠 y después un hotel 🏨.¶Con todas las ciudades de un color, el alquiler vale el doble y puedes construir en ellas antes de tirar. Con más transportes, cobras más por cada uno.¶Al pasar por la salida cobras 200.¶Tres dobles seguidos o la policía 🚓 te mandan a la cárcel: sales con dobles, pagando 50 o tras dos intentos.¶🏦 Préstamos: el banco presta de 200 en 200, hasta 600. Cada vez que pasas por la salida pagas un 10 % de intereses, y puedes devolverlo cuando quieras.¶Si no te alcanza para pagar, el banco hace esto en orden: compra tus casas a mitad de precio, hipoteca tus ciudades, te presta y, por último, te embarga ciudades. Lo embargado vuelve a quedar libre. Pierdes solo cuando ya no tienes dinero ni propiedades.¶Cada 10 rondas los alquileres suben un 10 %.¶Si no compras una ciudad, se subasta entre los dos.¶Antes de tirar puedes tocar tus ciudades para construir, vender casas o hipotecar. Una ciudad hipotecada no cobra alquiler.¶🤝 Negociar: cambien ciudades sin casas y dinero. Hay dos propuestas por turno.
 Tirar los dados
 Comprar {g} por {n}
 Construir en {g} por {n}
@@ -180,7 +181,14 @@ Con dos bots 🤖
 Solo los dos
 Ganó un bot 🤖
 Un bot ganó el parqués 🤖 ¿Revancha?
-Un bot llegó primero`,
+Un bot llegó primero
+Pedir préstamo: +{n}
+Devolver préstamo: −{n}
+Debe al banco: {n}
+Préstamo del banco: +{n}
+Devuelve al banco: −{n}
+Intereses: −{n}
+Embargo 🏦: pierde {g}`,
     en: `Pasur
 The card game of Iranian family evenings: make eleven. Win: +4 points.
 Play a card and take table cards that add up to 11 with it (Ace = 1).¶A queen takes a queen, a king takes a king, a jack takes everything except kings and queens.¶Sur: clear the table without a jack, +5.¶At the end: 7+ clubs 7, each ace 1, each jack 1, 2 of clubs 2, 10 of diamonds 3.
@@ -250,7 +258,7 @@ Write
 🇨🇴 Games from Colombia
 Around Colombia
 Buy cities, build houses and collect rent, from Leticia to Bogotá. Win: +5 points.
-There is no turn limit: you play until someone runs out of money. A game usually takes 1 to 2 hours; you can stop and carry on another day.¶You each start with 1500 🪙. Roll two dice and move; doubles roll again.¶Land on a free city and you can buy it. If it belongs to the other, you pay rent. If it is yours, you can build: up to four houses 🏠, then a hotel 🏨.¶With every city of a colour, rent doubles and you can build there before rolling. The more transport you own, the more each one earns.¶Passing the start earns 200.¶Three doubles in a row or the police 🚓 send you to jail: leave with doubles, by paying 50 or after two tries.¶If you can't pay, the bank buys your houses at half price and then mortgages your cities. If that is still not enough, you go broke and the other wins.¶Every 10 rounds, rents go up by 10%.¶If you don't buy a city, it is auctioned between you.¶Before rolling, tap your cities to build, sell houses or mortgage. A mortgaged city earns no rent.¶🤝 Trade: swap cities without houses, and money. You get two offers per turn.
+There is no turn limit: you play until someone runs out of money. A game usually takes about 2 hours; you can stop and carry on another day.¶You each start with 1500 🪙. Roll two dice and move; doubles roll again.¶Land on a free city and you can buy it. If it belongs to the other, you pay rent. If it is yours, you can build: up to four houses 🏠, then a hotel 🏨.¶With every city of a colour, rent doubles and you can build there before rolling. The more transport you own, the more each one earns.¶Passing the start earns 200.¶Three doubles in a row or the police 🚓 send you to jail: leave with doubles, by paying 50 or after two tries.¶🏦 Loans: the bank lends 200 at a time, up to 600. Every time you pass the start you pay 10% interest, and you can repay on any of your turns.¶If you can't pay, the bank goes in this order: it buys your houses at half price, mortgages your cities, lends you money and finally seizes cities. Seized cities become free again. You only lose when you have no money and no property left.¶Every 10 rounds, rents go up by 10%.¶If you don't buy a city, it is auctioned between you.¶Before rolling, tap your cities to build, sell houses or mortgage. A mortgaged city earns no rent.¶🤝 Trade: swap cities without houses, and money. You get two offers per turn.
 Roll the dice
 Buy {g} for {n}
 Build in {g} for {n}
@@ -343,7 +351,14 @@ With two bots 🤖
 Just the two of us
 A bot won 🤖
 A bot won at parqués 🤖 Rematch?
-A bot got there first`,
+A bot got there first
+Take a loan: +{n}
+Repay loan: −{n}
+Owes the bank: {n}
+Bank loan: +{n}
+Pays back the bank: −{n}
+Interest: −{n}
+Seized 🏦: loses {g}`,
     de: `Pasur
 Das Kartenspiel iranischer Familienabende: Bilde elf. Sieg: +4 Punkte.
 Spiel eine Karte und nimm Tischkarten, die mit ihr 11 ergeben (Ass = 1).¶Dame nimmt Dame, König nimmt König, der Bube nimmt alles außer Königen und Damen.¶Sur: den Tisch ohne Buben leeren, +5.¶Am Ende: ab 7 Kreuz 7, jedes Ass 1, jeder Bube 1, Kreuz 2 zählt 2, Karo 10 zählt 3.
@@ -413,7 +428,7 @@ Schreiben
 🇨🇴 Spiele aus Kolumbien
 Kolumbien-Rundreise
 Kauft Städte, baut Häuser und kassiert Miete, von Leticia bis Bogotá. Sieg: +5 Punkte.
-Es gibt kein Zuglimit: Gespielt wird, bis jemand kein Geld mehr hat. Eine Partie dauert meist 1 bis 2 Stunden; ihr könnt pausieren und später weiterspielen.¶Jeder startet mit 1500 🪙. Würfle mit zwei Würfeln und zieh; bei einem Pasch würfelst du nochmal.¶Eine freie Stadt kannst du kaufen. Gehört sie dem anderen, zahlst du Miete. Gehört sie dir, kannst du bauen: bis zu vier Häuser 🏠, danach ein Hotel 🏨.¶Mit allen Städten einer Farbe verdoppelt sich die Miete, und du kannst dort vor dem Würfeln bauen. Je mehr Verkehrsmittel du hast, desto mehr bringt jedes ein.¶Wer über Start kommt, erhält 200.¶Drei Pasche in Folge oder die Polizei 🚓 bringen dich ins Gefängnis: raus mit Pasch, für 50 oder nach zwei Versuchen.¶Reicht das Geld nicht, kauft die Bank deine Häuser zum halben Preis und belastet dann deine Städte mit Hypotheken. Reicht es trotzdem nicht, bist du pleite und der andere gewinnt.¶Alle 10 Runden steigen die Mieten um 10 %.¶Kaufst du eine Stadt nicht, wird sie unter euch versteigert.¶Vor dem Würfeln kannst du deine Städte antippen, um zu bauen, Häuser zu verkaufen oder eine Hypothek aufzunehmen. Mit Hypothek gibt es keine Miete.¶🤝 Verhandeln: Tauscht Städte ohne Häuser und Geld. Pro Zug sind zwei Angebote möglich.
+Es gibt kein Zuglimit: Gespielt wird, bis jemand kein Geld mehr hat. Eine Partie dauert meist etwa 2 Stunden; ihr könnt pausieren und später weiterspielen.¶Jeder startet mit 1500 🪙. Würfle mit zwei Würfeln und zieh; bei einem Pasch würfelst du nochmal.¶Eine freie Stadt kannst du kaufen. Gehört sie dem anderen, zahlst du Miete. Gehört sie dir, kannst du bauen: bis zu vier Häuser 🏠, danach ein Hotel 🏨.¶Mit allen Städten einer Farbe verdoppelt sich die Miete, und du kannst dort vor dem Würfeln bauen. Je mehr Verkehrsmittel du hast, desto mehr bringt jedes ein.¶Wer über Start kommt, erhält 200.¶Drei Pasche in Folge oder die Polizei 🚓 bringen dich ins Gefängnis: raus mit Pasch, für 50 oder nach zwei Versuchen.¶🏦 Kredite: Die Bank leiht in 200er-Schritten bis zu 600. Jedes Mal über Start zahlst du 10 % Zinsen; zurückzahlen kannst du jederzeit in deinem Zug.¶Reicht das Geld nicht, geht die Bank so vor: Sie kauft deine Häuser zum halben Preis, belastet deine Städte mit Hypotheken, gibt dir Kredit und pfändet zuletzt Städte. Gepfändete Städte werden wieder frei. Du verlierst erst, wenn du weder Geld noch Besitz hast.¶Alle 10 Runden steigen die Mieten um 10 %.¶Kaufst du eine Stadt nicht, wird sie unter euch versteigert.¶Vor dem Würfeln kannst du deine Städte antippen, um zu bauen, Häuser zu verkaufen oder eine Hypothek aufzunehmen. Mit Hypothek gibt es keine Miete.¶🤝 Verhandeln: Tauscht Städte ohne Häuser und Geld. Pro Zug sind zwei Angebote möglich.
 Würfeln
 {g} für {n} kaufen
 In {g} für {n} bauen
@@ -506,7 +521,14 @@ Mit zwei Bots 🤖
 Nur wir zwei
 Ein Bot hat gewonnen 🤖
 Ein Bot hat Parqués gewonnen 🤖 Revanche?
-Ein Bot war zuerst da`,
+Ein Bot war zuerst da
+Kredit aufnehmen: +{n}
+Kredit zurückzahlen: −{n}
+Schulden bei der Bank: {n}
+Bankkredit: +{n}
+Zahlt an die Bank zurück: −{n}
+Zinsen: −{n}
+Pfändung 🏦: verliert {g}`,
     fa: `پاسور (چهار برگ)
 بازی ورق شب‌های خانوادگی: یازده بساز. برد: ۴+ امتیاز.
 یک ورق بازی کن و ورق‌هایی را که با آن یازده می‌شوند بردار (آس = ۱).¶بی‌بی با بی‌بی، شاه با شاه؛ سرباز همه را جز شاه و بی‌بی برمی‌دارد.¶سور: زمین را بدون سرباز خالی کن، ۵+.¶در پایان: ۷ خاج یا بیشتر ۷، هر آس ۱، هر سرباز ۱، دوی خاج ۲، ده خشت ۳.
@@ -576,7 +598,7 @@ Ein Bot war zuerst da`,
 🇨🇴 بازی‌های کلمبیا
 دور کلمبیا
 شهر بخرید، خانه بسازید و اجاره بگیرید، از لتیسیا تا بوگوتا. برد: +۵ امتیاز.
-محدودیت نوبت نیست: تا وقتی بازی می‌کنید که پول یکی تمام شود. یک بازی معمولاً ۱ تا ۲ ساعت طول می‌کشد و می‌توانید روز دیگری ادامه دهید.¶هر کدام با ۱۵۰۰ 🪙 شروع می‌کنید. دو تاس بینداز و جلو برو؛ با جفت دوباره می‌اندازی.¶شهر آزاد را می‌توانی بخری. اگر مال دیگری باشد اجاره می‌دهی. اگر مال خودت باشد می‌توانی بسازی: تا چهار خانه 🏠 و بعد یک هتل 🏨.¶با همه‌ی شهرهای یک رنگ، اجاره دو برابر می‌شود و می‌توانی پیش از تاس در آن‌ها بسازی. هر چه وسیله‌ی نقلیه‌ی بیشتری داشته باشی، هر کدام بیشتر درآمد دارد.¶با گذشتن از شروع ۲۰۰ می‌گیری.¶سه جفت پشت سر هم یا پلیس 🚓 تو را به زندان می‌فرستد: با جفت، با پرداخت ۵۰ یا بعد از دو تلاش بیرون می‌آیی.¶اگر پولت نرسد، بانک خانه‌هایت را نصف قیمت می‌خرد و بعد شهرهایت را رهن می‌گذارد. اگر باز هم نرسد، ورشکست می‌شوی و دیگری می‌برد.¶هر ۱۰ دور، اجاره‌ها ۱۰٪ بالا می‌رود.¶اگر شهری را نخری، میان شما به مزایده می‌رود.¶پیش از تاس روی شهرهایت بزن تا بسازی، خانه بفروشی یا رهن بگذاری. شهر در رهن اجاره ندارد.¶🤝 معامله: شهرهای بدون خانه و پول را عوض کنید. در هر نوبت دو پیشنهاد داری.
+محدودیت نوبت نیست: تا وقتی بازی می‌کنید که پول یکی تمام شود. یک بازی معمولاً حدود ۲ ساعت طول می‌کشد و می‌توانید روز دیگری ادامه دهید.¶هر کدام با ۱۵۰۰ 🪙 شروع می‌کنید. دو تاس بینداز و جلو برو؛ با جفت دوباره می‌اندازی.¶شهر آزاد را می‌توانی بخری. اگر مال دیگری باشد اجاره می‌دهی. اگر مال خودت باشد می‌توانی بسازی: تا چهار خانه 🏠 و بعد یک هتل 🏨.¶با همه‌ی شهرهای یک رنگ، اجاره دو برابر می‌شود و می‌توانی پیش از تاس در آن‌ها بسازی. هر چه وسیله‌ی نقلیه‌ی بیشتری داشته باشی، هر کدام بیشتر درآمد دارد.¶با گذشتن از شروع ۲۰۰ می‌گیری.¶سه جفت پشت سر هم یا پلیس 🚓 تو را به زندان می‌فرستد: با جفت، با پرداخت ۵۰ یا بعد از دو تلاش بیرون می‌آیی.¶🏦 وام: بانک هر بار ۲۰۰ و تا ۶۰۰ وام می‌دهد. هر بار که از شروع می‌گذری ۱۰٪ سود می‌دهی و در نوبتت می‌توانی آن را پس بدهی.¶اگر پولت نرسد، بانک به ترتیب خانه‌هایت را نصف قیمت می‌خرد، شهرهایت را رهن می‌گذارد، وام می‌دهد و در آخر شهرها را مصادره می‌کند. شهر مصادره‌شده دوباره آزاد می‌شود. فقط وقتی می‌بازی که نه پول داری و نه ملک.¶هر ۱۰ دور، اجاره‌ها ۱۰٪ بالا می‌رود.¶اگر شهری را نخری، میان شما به مزایده می‌رود.¶پیش از تاس روی شهرهایت بزن تا بسازی، خانه بفروشی یا رهن بگذاری. شهر در رهن اجاره ندارد.¶🤝 معامله: شهرهای بدون خانه و پول را عوض کنید. در هر نوبت دو پیشنهاد داری.
 تاس بینداز
 خرید {g} به {n}
 ساختن در {g} با {n}
@@ -669,7 +691,14 @@ Ein Bot war zuerst da`,
 فقط ما دو نفر
 یک ربات برد 🤖
 یک ربات پارچیس را برد 🤖 دوباره؟
-یک ربات زودتر رسید`,
+یک ربات زودتر رسید
+گرفتن وام: +{n}
+پس دادن وام: −{n}
+بدهی به بانک: {n}
+وام بانک: +{n}
+پس دادن به بانک: −{n}
+سود وام: −{n}
+مصادره 🏦: از دست دادن {g}`,
     tr: `Pasur
 İran’da aile akşamlarının kâğıt oyunu: on bir yap. Kazanmak: +4 puan.
 Bir kart oyna ve onunla 11 eden kartları al (As = 1).¶Kız kızı, papaz papazı alır; vale, kız ve papaz dışında her şeyi alır.¶Sur: masayı valesiz boşaltmak, +5.¶Sonda: 7+ sinek 7, her as 1, her vale 1, sinek ikilisi 2, karo onlusu 3.
@@ -739,7 +768,7 @@ Yaz
 🇨🇴 Kolombiya oyunları
 Kolombiya Turu
 Şehir alın, ev yapın ve kira toplayın, Leticia'dan Bogotá'ya. Kazanmak: +5 puan.
-Tur sınırı yok: birinin parası bitene kadar oynanır. Bir oyun genelde 1–2 saat sürer; ara verip başka gün devam edebilirsiniz.¶Herkes 1500 🪙 ile başlar. İki zar at ve ilerle; çift gelirse tekrar atarsın.¶Boş bir şehre gelirsen satın alabilirsin. Diğerininse kira ödersin. Seninse inşa edebilirsin: en fazla dört ev 🏠, sonra bir otel 🏨.¶Bir rengin tüm şehirleri seninse kira iki katına çıkar ve zar atmadan önce oralarda inşa edebilirsin. Ne kadar çok ulaşım aracın varsa her biri o kadar kazandırır.¶Başlangıçtan geçince 200 alırsın.¶Üst üste üç çift ya da polis 🚓 seni hapse gönderir: çiftle, 50 ödeyerek ya da iki denemeden sonra çıkarsın.¶Paran yetmezse banka evlerini yarı fiyatına alır, sonra şehirlerini ipotek eder. Yine yetmezse iflas edersin ve diğeri kazanır.¶Her 10 turda kiralar %10 artar.¶Bir şehri almazsan aranızda açık artırmaya çıkar.¶Zar atmadan önce şehirlerine dokunup inşa edebilir, ev satabilir ya da ipotek edebilirsin. İpotekli şehir kira getirmez.¶🤝 Pazarlık: evsiz şehirleri ve parayı takas edin. Tur başına iki teklif hakkı var.
+Tur sınırı yok: birinin parası bitene kadar oynanır. Bir oyun genelde 2 saat kadar sürer; ara verip başka gün devam edebilirsiniz.¶Herkes 1500 🪙 ile başlar. İki zar at ve ilerle; çift gelirse tekrar atarsın.¶Boş bir şehre gelirsen satın alabilirsin. Diğerininse kira ödersin. Seninse inşa edebilirsin: en fazla dört ev 🏠, sonra bir otel 🏨.¶Bir rengin tüm şehirleri seninse kira iki katına çıkar ve zar atmadan önce oralarda inşa edebilirsin. Ne kadar çok ulaşım aracın varsa her biri o kadar kazandırır.¶Başlangıçtan geçince 200 alırsın.¶Üst üste üç çift ya da polis 🚓 seni hapse gönderir: çiftle, 50 ödeyerek ya da iki denemeden sonra çıkarsın.¶🏦 Kredi: banka 200'er 200'er, en fazla 600 verir. Başlangıçtan her geçişte %10 faiz ödersin; kendi turunda geri ödeyebilirsin.¶Paran yetmezse banka sırayla evlerini yarı fiyatına alır, şehirlerini ipotek eder, kredi verir ve en son şehirlerine haciz koyar. Haczedilen şehir yeniden boşa çıkar. Ancak paran da malın da kalmayınca kaybedersin.¶Her 10 turda kiralar %10 artar.¶Bir şehri almazsan aranızda açık artırmaya çıkar.¶Zar atmadan önce şehirlerine dokunup inşa edebilir, ev satabilir ya da ipotek edebilirsin. İpotekli şehir kira getirmez.¶🤝 Pazarlık: evsiz şehirleri ve parayı takas edin. Tur başına iki teklif hakkı var.
 Zarları at
 {g} şehrini {n} karşılığında al
 {g} şehrinde {n} karşılığında inşa et
@@ -832,7 +861,14 @@ Kimler oynuyor?
 Sadece ikimiz
 Bir bot kazandı 🤖
 Parqués oyununu bir bot kazandı 🤖 Rövanş?
-Bir bot önce vardı`,
+Bir bot önce vardı
+Kredi çek: +{n}
+Krediyi öde: −{n}
+Bankaya borcu: {n}
+Banka kredisi: +{n}
+Bankaya geri ödedi: −{n}
+Faiz: −{n}
+Haciz 🏦: {g} gitti`,
     ru: `Пасур
 Карточная игра иранских семейных вечеров: собери одиннадцать. Победа: +4 очка.
 Сыграй карту и забери со стола те, что дают с ней 11 (туз = 1).¶Дама берёт даму, король короля, валет берёт всё, кроме королей и дам.¶Сур: очистить стол без валета, +5.¶В конце: от 7 треф 7, туз 1, валет 1, двойка треф 2, десятка бубен 3.
@@ -902,7 +938,7 @@ Bir bot önce vardı`,
 🇨🇴 Игры Колумбии
 Вокруг Колумбии
 Покупайте города, стройте дома и собирайте аренду, от Летисии до Боготы. Победа: +5 очков.
-Ограничения по ходам нет: играете, пока у кого-то не кончатся деньги. Партия обычно длится 1–2 часа; можно сделать паузу и продолжить в другой день.¶У каждого 1500 🪙. Бросай два кубика и иди вперёд; за дубль — ещё один бросок.¶Свободный город можно купить. За чужой платишь аренду. В своём можно строить: до четырёх домов 🏠, а потом отель 🏨.¶Если все города одного цвета твои, аренда удваивается и в них можно строить до броска. Чем больше у тебя транспорта, тем больше приносит каждый.¶За проход старта — 200.¶Три дубля подряд или полиция 🚓 отправляют в тюрьму: выход за дубль, за 50 или после двух попыток.¶Если денег не хватает, банк покупает твои дома за полцены, а потом берёт города в залог. Если и этого мало, ты банкрот и побеждает соперник.¶Каждые 10 раундов аренда растёт на 10 %.¶Если не купить город, он уходит на аукцион между вами.¶Перед броском нажимай на свои города, чтобы строить, продавать дома или закладывать. Заложенный город не приносит аренду.¶🤝 Обмен: меняйтесь городами без домов и деньгами. За ход — два предложения.
+Ограничения по ходам нет: играете, пока у кого-то не кончатся деньги. Партия обычно длится около 2 часов; можно сделать паузу и продолжить в другой день.¶У каждого 1500 🪙. Бросай два кубика и иди вперёд; за дубль — ещё один бросок.¶Свободный город можно купить. За чужой платишь аренду. В своём можно строить: до четырёх домов 🏠, а потом отель 🏨.¶Если все города одного цвета твои, аренда удваивается и в них можно строить до броска. Чем больше у тебя транспорта, тем больше приносит каждый.¶За проход старта — 200.¶Три дубля подряд или полиция 🚓 отправляют в тюрьму: выход за дубль, за 50 или после двух попыток.¶🏦 Кредиты: банк даёт по 200, всего до 600. За каждый проход старта платишь 10 % процентов, вернуть можно в свой ход.¶Если денег не хватает, банк по порядку покупает дома за полцены, берёт города в залог, даёт кредит и в конце забирает города. Они снова становятся свободными. Ты проигрываешь, только когда нет ни денег, ни имущества.¶Каждые 10 раундов аренда растёт на 10 %.¶Если не купить город, он уходит на аукцион между вами.¶Перед броском нажимай на свои города, чтобы строить, продавать дома или закладывать. Заложенный город не приносит аренду.¶🤝 Обмен: меняйтесь городами без домов и деньгами. За ход — два предложения.
 Бросить кубики
 Купить {g} за {n}
 Построить: {g}, цена {n}
@@ -995,7 +1031,14 @@ Bir bot önce vardı`,
 Только мы вдвоём
 Победил бот 🤖
 В паркес победил бот 🤖 Реванш?
-Бот пришёл первым`,
+Бот пришёл первым
+Взять кредит: +{n}
+Вернуть кредит: −{n}
+Долг банку: {n}
+Кредит банка: +{n}
+Возврат банку: −{n}
+Проценты: −{n}
+Конфискация 🏦: {g}`,
     uk: `Пасур
 Карткова гра іранських родинних вечорів: збери одинадцять. Перемога: +4 бали.
 Зіграй карту й забери зі столу ті, що дають із нею 11 (туз = 1).¶Дама бере даму, король короля, валет бере все, крім королів і дам.¶Сур: очистити стіл без валета, +5.¶Наприкінці: від 7 треф 7, туз 1, валет 1, двійка треф 2, десятка бубон 3.
@@ -1065,7 +1108,7 @@ Bir bot önce vardı`,
 🇨🇴 Ігри Колумбії
 Навколо Колумбії
 Купуйте міста, будуйте будинки й збирайте оренду, від Летисії до Боготи. Перемога: +5 балів.
-Обмеження ходів немає: граєте, поки в когось не скінчаться гроші. Партія зазвичай триває 1–2 години; можна зробити паузу й продовжити іншого дня.¶У кожного 1500 🪙. Кидай два кубики та йди вперед; за дубль — ще один кидок.¶Вільне місто можна купити. За чуже платиш оренду. У своєму можна будувати: до чотирьох будинків 🏠, а потім готель 🏨.¶Якщо всі міста одного кольору твої, оренда подвоюється і в них можна будувати до кидка. Що більше в тебе транспорту, то більше приносить кожен.¶За прохід старту — 200.¶Три дублі поспіль або поліція 🚓 відправляють до в'язниці: вихід за дубль, за 50 або після двох спроб.¶Якщо грошей бракує, банк купує твої будинки за пів ціни, а потім бере міста в заставу. Якщо й цього мало, ти банкрут і перемагає суперник.¶Кожні 10 раундів оренда зростає на 10 %.¶Якщо не купити місто, воно йде на аукціон між вами.¶Перед кидком торкайся своїх міст, щоб будувати, продавати будинки або заставляти. Заставлене місто не дає оренди.¶🤝 Обмін: міняйтеся містами без будинків і грошима. За хід — дві пропозиції.
+Обмеження ходів немає: граєте, поки в когось не скінчаться гроші. Партія зазвичай триває близько 2 годин; можна зробити паузу й продовжити іншого дня.¶У кожного 1500 🪙. Кидай два кубики та йди вперед; за дубль — ще один кидок.¶Вільне місто можна купити. За чуже платиш оренду. У своєму можна будувати: до чотирьох будинків 🏠, а потім готель 🏨.¶Якщо всі міста одного кольору твої, оренда подвоюється і в них можна будувати до кидка. Що більше в тебе транспорту, то більше приносить кожен.¶За прохід старту — 200.¶Три дублі поспіль або поліція 🚓 відправляють до в'язниці: вихід за дубль, за 50 або після двох спроб.¶🏦 Кредити: банк дає по 200, загалом до 600. За кожен прохід старту платиш 10 % відсотків, повернути можна у свій хід.¶Якщо грошей бракує, банк по черзі купує будинки за пів ціни, бере міста в заставу, дає кредит і наприкінці забирає міста. Вони знову стають вільними. Ти програєш, лише коли немає ні грошей, ні майна.¶Кожні 10 раундів оренда зростає на 10 %.¶Якщо не купити місто, воно йде на аукціон між вами.¶Перед кидком торкайся своїх міст, щоб будувати, продавати будинки або заставляти. Заставлене місто не дає оренди.¶🤝 Обмін: міняйтеся містами без будинків і грошима. За хід — дві пропозиції.
 Кинути кубики
 Купити {g} за {n}
 Збудувати: {g}, ціна {n}
@@ -1158,7 +1201,14 @@ Bir bot önce vardı`,
 Лише ми вдвох
 Переміг бот 🤖
 У паркес переміг бот 🤖 Реванш?
-Бот прийшов першим`,
+Бот прийшов першим
+Взяти кредит: +{n}
+Повернути кредит: −{n}
+Борг банку: {n}
+Кредит банку: +{n}
+Повернення банку: −{n}
+Відсотки: −{n}
+Конфіскація 🏦: {g}`,
     pl: `Pasur
 Karciana gra irańskich wieczorów rodzinnych: zbierz jedenaście. Wygrana: +4 punkty.
 Zagraj kartę i weź ze stołu te, które dają z nią 11 (as = 1).¶Dama bierze damę, król króla, walet bierze wszystko oprócz króli i dam.¶Sur: opróżnij stół bez waleta, +5.¶Na koniec: od 7 trefli 7, as 1, walet 1, dwójka trefl 2, dziesiątka karo 3.
@@ -1228,7 +1278,7 @@ Napisz
 🇨🇴 Gry z Kolumbii
 Dookoła Kolumbii
 Kupujcie miasta, stawiajcie domy i pobierajcie czynsz, od Leticii po Bogotę. Wygrana: +5 punktów.
-Nie ma limitu tur: gracie, aż komuś skończą się pieniądze. Partia trwa zwykle 1–2 godziny; możecie przerwać i grać dalej innego dnia.¶Każde zaczyna z 1500 🪙. Rzuć dwiema kostkami i idź; przy dublecie rzucasz jeszcze raz.¶Wolne miasto możesz kupić. Za cudze płacisz czynsz. W swoim możesz budować: do czterech domów 🏠, a potem hotel 🏨.¶Mając wszystkie miasta jednego koloru, pobierasz podwójny czynsz i możesz w nich budować przed rzutem. Im więcej masz środków transportu, tym więcej zarabia każdy.¶Za przejście przez start dostajesz 200.¶Trzy dublety z rzędu lub policja 🚓 wysyłają do więzienia: wychodzisz z dubletem, za 50 albo po dwóch próbach.¶Gdy brakuje pieniędzy, bank kupuje twoje domy za pół ceny, a potem zastawia miasta. Jeśli to nie wystarczy, bankrutujesz i wygrywa druga osoba.¶Co 10 rund czynsze rosną o 10%.¶Jeśli nie kupisz miasta, trafia na licytację między wami.¶Przed rzutem dotknij swoich miast, aby budować, sprzedawać domy lub je zastawić. Zastawione miasto nie daje czynszu.¶🤝 Negocjuj: wymieniajcie miasta bez domów i pieniądze. Na turę są dwie oferty.
+Nie ma limitu tur: gracie, aż komuś skończą się pieniądze. Partia trwa zwykle około 2 godzin; możecie przerwać i grać dalej innego dnia.¶Każde zaczyna z 1500 🪙. Rzuć dwiema kostkami i idź; przy dublecie rzucasz jeszcze raz.¶Wolne miasto możesz kupić. Za cudze płacisz czynsz. W swoim możesz budować: do czterech domów 🏠, a potem hotel 🏨.¶Mając wszystkie miasta jednego koloru, pobierasz podwójny czynsz i możesz w nich budować przed rzutem. Im więcej masz środków transportu, tym więcej zarabia każdy.¶Za przejście przez start dostajesz 200.¶Trzy dublety z rzędu lub policja 🚓 wysyłają do więzienia: wychodzisz z dubletem, za 50 albo po dwóch próbach.¶🏦 Kredyty: bank pożycza po 200, łącznie do 600. Za każde przejście przez start płacisz 10% odsetek, a spłacić możesz w swojej turze.¶Gdy brakuje pieniędzy, bank kolejno kupuje domy za pół ceny, zastawia miasta, udziela kredytu, a na końcu zajmuje miasta. Zajęte miasto znów jest wolne. Przegrywasz dopiero, gdy nie masz ani pieniędzy, ani majątku.¶Co 10 rund czynsze rosną o 10%.¶Jeśli nie kupisz miasta, trafia na licytację między wami.¶Przed rzutem dotknij swoich miast, aby budować, sprzedawać domy lub je zastawić. Zastawione miasto nie daje czynszu.¶🤝 Negocjuj: wymieniajcie miasta bez domów i pieniądze. Na turę są dwie oferty.
 Rzuć kostkami
 Kup {g} za {n}
 Buduj: {g}, koszt {n}
@@ -1321,7 +1371,14 @@ Z dwoma botami 🤖
 Tylko my dwoje
 Wygrał bot 🤖
 Bot wygrał w parqués 🤖 Rewanż?
-Bot dotarł pierwszy`,
+Bot dotarł pierwszy
+Weź kredyt: +{n}
+Spłać kredyt: −{n}
+Dług w banku: {n}
+Kredyt z banku: +{n}
+Spłata do banku: −{n}
+Odsetki: −{n}
+Zajęcie 🏦: {g}`,
     ar: `باسور
 لعبة ورق الأمسيات العائلية في إيران: اجمع أحد عشر. الفوز: +4 نقاط.
 العب ورقة وخذ من الطاولة ما يكمل معها 11 (الآس = 1).¶البنت تأخذ بنتًا، والشايب شايبًا، والولد يأخذ كل شيء عدا الشايب والبنت.¶سور: إفراغ الطاولة بلا ولد، +5.¶في النهاية: 7 سباتي فأكثر 7، كل آس 1، كل ولد 1، اثنان السباتي 2، عشرة الديناري 3.
@@ -1391,7 +1448,7 @@ Bot dotarł pierwszy`,
 🇨🇴 ألعاب من كولومبيا
 جولة في كولومبيا
 اشتروا المدن وابنوا البيوت واجمعوا الإيجار، من ليتيسيا إلى بوغوتا. الفوز: +٥ نقاط.
-لا حد للأدوار: تلعبان حتى ينفد مال أحدكما. تستغرق اللعبة عادة من ساعة إلى ساعتين، ويمكنكما التوقف والمتابعة في يوم آخر.¶يبدأ كل واحد بـ١٥٠٠ 🪙. ارمِ نردين وتقدم؛ عند التطابق ترمي مرة أخرى.¶المدينة الحرة يمكنك شراؤها. إن كانت للآخر تدفع الإيجار. وإن كانت لك يمكنك البناء: حتى أربعة بيوت 🏠 ثم فندق 🏨.¶إذا ملكت كل مدن اللون نفسه يتضاعف الإيجار ويمكنك البناء فيها قبل الرمي. كلما ملكت وسائل نقل أكثر زاد دخل كل واحدة.¶عند المرور بالبداية تأخذ ٢٠٠.¶ثلاثة تطابقات متتالية أو الشرطة 🚓 ترسلك إلى السجن: تخرج بالتطابق أو بدفع ٥٠ أو بعد محاولتين.¶إذا لم يكفِ مالك يشتري البنك بيوتك بنصف السعر ثم يرهن مدنك. وإن لم يكفِ ذلك تفلس ويفوز الآخر.¶كل ١٠ جولات ترتفع الإيجارات ١٠٪.¶إذا لم تشترِ المدينة تُعرض في مزاد بينكما.¶قبل الرمي المس مدنك للبناء أو بيع البيوت أو الرهن. المدينة المرهونة لا تجمع إيجارًا.¶🤝 تفاوض: تبادلا المدن الخالية من البيوت والمال. لكل دور عرضان.
+لا حد للأدوار: تلعبان حتى ينفد مال أحدكما. تستغرق اللعبة عادة نحو ساعتين، ويمكنكما التوقف والمتابعة في يوم آخر.¶يبدأ كل واحد بـ١٥٠٠ 🪙. ارمِ نردين وتقدم؛ عند التطابق ترمي مرة أخرى.¶المدينة الحرة يمكنك شراؤها. إن كانت للآخر تدفع الإيجار. وإن كانت لك يمكنك البناء: حتى أربعة بيوت 🏠 ثم فندق 🏨.¶إذا ملكت كل مدن اللون نفسه يتضاعف الإيجار ويمكنك البناء فيها قبل الرمي. كلما ملكت وسائل نقل أكثر زاد دخل كل واحدة.¶عند المرور بالبداية تأخذ ٢٠٠.¶ثلاثة تطابقات متتالية أو الشرطة 🚓 ترسلك إلى السجن: تخرج بالتطابق أو بدفع ٥٠ أو بعد محاولتين.¶🏦 القروض: يقرض البنك ٢٠٠ في كل مرة وحتى ٦٠٠. كلما مررت بالبداية تدفع ١٠٪ فوائد، ويمكنك السداد في دورك.¶إذا لم يكفِ مالك فالبنك بالترتيب: يشتري بيوتك بنصف السعر، ويرهن مدنك، ويقرضك، وأخيرًا يحجز مدنك. المدينة المحجوزة تعود حرة. تخسر فقط عندما لا يبقى لديك مال ولا أملاك.¶كل ١٠ جولات ترتفع الإيجارات ١٠٪.¶إذا لم تشترِ المدينة تُعرض في مزاد بينكما.¶قبل الرمي المس مدنك للبناء أو بيع البيوت أو الرهن. المدينة المرهونة لا تجمع إيجارًا.¶🤝 تفاوض: تبادلا المدن الخالية من البيوت والمال. لكل دور عرضان.
 ارمِ النردين
 اشترِ {g} مقابل {n}
 ابنِ في {g} مقابل {n}
@@ -1484,7 +1541,14 @@ Bot dotarł pierwszy`,
 نحن الاثنان فقط
 فاز روبوت 🤖
 فاز روبوت في الباركيس 🤖 إعادة؟
-وصل روبوت أولًا`,
+وصل روبوت أولًا
+خذ قرضًا: +{n}
+سدد القرض: −{n}
+دين للبنك: {n}
+قرض من البنك: +{n}
+سداد للبنك: −{n}
+فوائد: −{n}
+حجز 🏦: خسارة {g}`,
     it: `Pasur
 Il gioco di carte delle serate in famiglia in Iran: fai undici. Vittoria: +4 punti.
 Gioca una carta e prendi quelle che con lei fanno 11 (asso = 1).¶La donna prende una donna, il re un re, il fante prende tutto tranne re e donne.¶Sur: svuota il tavolo senza fante, +5.¶Alla fine: 7 o più fiori 7, ogni asso 1, ogni fante 1, 2 di fiori 2, 10 di quadri 3.
@@ -1554,7 +1618,7 @@ Scrivi
 🇨🇴 Giochi della Colombia
 Giro della Colombia
 Comprate città, costruite case e riscuotete l'affitto, da Leticia a Bogotá. Vittoria: +5 punti.
-Non c'è limite di turni: si gioca finché uno resta senza soldi. Una partita dura di solito 1–2 ore; potete fermarvi e continuare un altro giorno.¶Ognuno parte con 1500 🪙. Tira due dadi e avanza; con un doppio tiri ancora.¶Se arrivi in una città libera puoi comprarla. Se è dell'altro, paghi l'affitto. Se è tua, puoi costruire: fino a quattro case 🏠 e poi un hotel 🏨.¶Con tutte le città di un colore l'affitto raddoppia e puoi costruirci prima di tirare. Più mezzi di trasporto hai, più rende ognuno.¶Passando dal via ricevi 200.¶Tre doppi di fila o la polizia 🚓 ti mandano in prigione: esci con un doppio, pagando 50 o dopo due tentativi.¶Se i soldi non bastano, la banca compra le tue case a metà prezzo e poi ipoteca le tue città. Se ancora non basta, fallisci e vince l'altro.¶Ogni 10 giri gli affitti salgono del 10%.¶Se non compri una città, va all'asta tra voi due.¶Prima di tirare tocca le tue città per costruire, vendere case o ipotecare. Una città ipotecata non dà affitto.¶🤝 Tratta: scambiate città senza case e soldi. Ci sono due proposte per turno.
+Non c'è limite di turni: si gioca finché uno resta senza soldi. Una partita dura di solito circa 2 ore; potete fermarvi e continuare un altro giorno.¶Ognuno parte con 1500 🪙. Tira due dadi e avanza; con un doppio tiri ancora.¶Se arrivi in una città libera puoi comprarla. Se è dell'altro, paghi l'affitto. Se è tua, puoi costruire: fino a quattro case 🏠 e poi un hotel 🏨.¶Con tutte le città di un colore l'affitto raddoppia e puoi costruirci prima di tirare. Più mezzi di trasporto hai, più rende ognuno.¶Passando dal via ricevi 200.¶Tre doppi di fila o la polizia 🚓 ti mandano in prigione: esci con un doppio, pagando 50 o dopo due tentativi.¶🏦 Prestiti: la banca presta 200 alla volta, fino a 600. Ogni volta che passi dal via paghi il 10% di interessi e puoi restituirlo nel tuo turno.¶Se i soldi non bastano, la banca in ordine compra le tue case a metà prezzo, ipoteca le città, ti fa un prestito e infine pignora le città. Quelle pignorate tornano libere. Perdi solo quando non hai più né soldi né proprietà.¶Ogni 10 giri gli affitti salgono del 10%.¶Se non compri una città, va all'asta tra voi due.¶Prima di tirare tocca le tue città per costruire, vendere case o ipotecare. Una città ipotecata non dà affitto.¶🤝 Tratta: scambiate città senza case e soldi. Ci sono due proposte per turno.
 Tira i dadi
 Compra {g} per {n}
 Costruisci a {g} per {n}
@@ -1647,7 +1711,14 @@ Con due bot 🤖
 Solo noi due
 Ha vinto un bot 🤖
 Un bot ha vinto a parqués 🤖 Rivincita?
-Un bot è arrivato primo`,
+Un bot è arrivato primo
+Chiedi un prestito: +{n}
+Restituisci il prestito: −{n}
+Deve alla banca: {n}
+Prestito della banca: +{n}
+Restituisce alla banca: −{n}
+Interessi: −{n}
+Pignoramento 🏦: perde {g}`,
     ro: `Pasur
 Jocul de cărți al serilor în familie din Iran: fă unsprezece. Victorie: +4 puncte.
 Joacă o carte și ia de pe masă cele care fac 11 cu ea (as = 1).¶Dama ia o damă, popa un popă, valetul ia tot în afară de popi și dame.¶Sur: golește masa fără valet, +5.¶La final: 7 sau mai multe trefle 7, fiecare as 1, fiecare valet 1, 2 de treflă 2, 10 de romb 3.
@@ -1717,7 +1788,7 @@ Scrie
 🇨🇴 Jocuri din Columbia
 Turul Columbiei
 Cumpărați orașe, construiți case și încasați chirie, de la Leticia la Bogotá. Victorie: +5 puncte.
-Nu există limită de ture: se joacă până când cineva rămâne fără bani. O partidă durează de obicei 1–2 ore; puteți opri și continua în altă zi.¶Fiecare începe cu 1500 🪙. Aruncă două zaruri și înaintează; la dublă mai arunci o dată.¶Un oraș liber poate fi cumpărat. Dacă e al celuilalt, plătești chirie. Dacă e al tău, poți construi: până la patru case 🏠, apoi un hotel 🏨.¶Cu toate orașele de aceeași culoare chiria se dublează și poți construi în ele înainte să arunci. Cu cât ai mai multe mijloace de transport, cu atât aduce mai mult fiecare.¶Când treci de start primești 200.¶Trei duble la rând sau poliția 🚓 te trimit la închisoare: ieși cu o dublă, plătind 50 sau după două încercări.¶Dacă nu ai destui bani, banca îți cumpără casele la jumătate de preț, apoi îți ipotechează orașele. Dacă tot nu ajunge, dai faliment și câștigă celălalt.¶La fiecare 10 runde chiriile cresc cu 10%.¶Dacă nu cumperi un oraș, se scoate la licitație între voi.¶Înainte să arunci, atinge orașele tale ca să construiești, să vinzi case sau să ipotechezi. Un oraș ipotecat nu aduce chirie.¶🤝 Negociază: schimbați orașe fără case și bani. Sunt două oferte pe tură.
+Nu există limită de ture: se joacă până când cineva rămâne fără bani. O partidă durează de obicei cam 2 ore; puteți opri și continua în altă zi.¶Fiecare începe cu 1500 🪙. Aruncă două zaruri și înaintează; la dublă mai arunci o dată.¶Un oraș liber poate fi cumpărat. Dacă e al celuilalt, plătești chirie. Dacă e al tău, poți construi: până la patru case 🏠, apoi un hotel 🏨.¶Cu toate orașele de aceeași culoare chiria se dublează și poți construi în ele înainte să arunci. Cu cât ai mai multe mijloace de transport, cu atât aduce mai mult fiecare.¶Când treci de start primești 200.¶Trei duble la rând sau poliția 🚓 te trimit la închisoare: ieși cu o dublă, plătind 50 sau după două încercări.¶🏦 Împrumuturi: banca dă câte 200, până la 600. De fiecare dată când treci de start plătești 10% dobândă și poți returna banii la rândul tău.¶Dacă nu ai destui bani, banca, în ordine, îți cumpără casele la jumătate de preț, îți ipotechează orașele, îți dă un împrumut și la final îți ia orașele. Cele luate devin din nou libere. Pierzi doar când nu mai ai nici bani, nici proprietăți.¶La fiecare 10 runde chiriile cresc cu 10%.¶Dacă nu cumperi un oraș, se scoate la licitație între voi.¶Înainte să arunci, atinge orașele tale ca să construiești, să vinzi case sau să ipotechezi. Un oraș ipotecat nu aduce chirie.¶🤝 Negociază: schimbați orașe fără case și bani. Sunt două oferte pe tură.
 Aruncă zarurile
 Cumpără {g} cu {n}
 Construiește în {g} cu {n}
@@ -1810,7 +1881,14 @@ Cu doi boți 🤖
 Doar noi doi
 A câștigat un bot 🤖
 Un bot a câștigat la parqués 🤖 Revanșă?
-Un bot a ajuns primul`,
+Un bot a ajuns primul
+Ia un împrumut: +{n}
+Returnează împrumutul: −{n}
+Datorie la bancă: {n}
+Împrumut de la bancă: +{n}
+Returnează băncii: −{n}
+Dobândă: −{n}
+Sechestru 🏦: pierde {g}`,
   };
   for (const [l, raw] of Object.entries(RAW)) {
     const lines = raw.split(/\r?\n/);

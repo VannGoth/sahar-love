@@ -806,7 +806,7 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       assert.ok(vp.jail[0] === 0 && vp.pos[0] === 17 && vp.cash[0] <= vs.cash[0] + 200);
       const vb = { ...VC.init(), pos: [36, 0], cash: [30, 1000], own: { 1: { s: 0, l: 1 }, 39: { s: 1, l: 5 } } };
       const vr = VC.apply(vb, { k: 'roll' }, rolls(1, 2));
-      assert.ok(VC.result(vr).winner === 1 && VC.result(vr).reason === 'broke' && vr.cash[0] === 0 && vr.cash[1] === 1085 && vr.own[1].m === 1, 'quiebra: paga lo que tiene');
+      assert.ok(VC.result(vr).winner === 1 && VC.result(vr).reason === 'broke' && vr.cash[0] === 0 && vr.cash[1] === 1705 && !vr.own[1] && vr.loan[0] === 600 && ['sold', 'loan', 'seize'].every((e) => vr.log[0].ev.some((x) => x.e === e)), 'quiebra: paga lo que tiene');
       const back = VC.apply({ ...VC.init(), pos: [0, 0], cash: [1500, 1500] }, { k: 'roll' }, rolls(1, 1, 14));
       assert.ok(back.pos[0] === 39 && back.cash[0] === 1500, 'retroceder no paga la salida');
       // Una partida del tablero pequeño (24 casillas) sigue en el grande
@@ -814,6 +814,19 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       const v2 = VC.view(v1, 0);
       assert.ok(v2.pos[0] === 39 && v2.pos[1] === 19 && v2.own[39].l === 5 && v2.own[19].s === 1 && v2.log[0].ev[0].i === 39 && v2.round === 12);
       assert.ok(VC.apply(v1, VC.moves(v1)[0]).v === 3);
+      // Préstamos y embargo: no quiebra mientras le quede algo
+      let ln = VC.apply(VC.init(), { k: 'loan', t: 'loan' });
+      assert.ok(ln.cash[0] === 1700 && ln.loan[0] === 200 && ln.turn === 0 && VC.view(ln, 0).worth[0] === 1500);
+      for (let n = 0; n < 2; n++) ln = VC.apply(ln, { k: 'loan', t: 'loan' });
+      assert.ok(!VC.moves(ln).some((m) => m.k === 'loan'), 'tope de 600');
+      const pass = VC.apply({ ...ln, pos: [36, 0], own: { 39: { s: 0, l: 5 } } }, { k: 'roll' }, rolls(4, 6)); // cae en la cárcel, de visita
+      assert.ok(pass.pos[0] === 6 && pass.cash[0] === ln.cash[0] + 200 - 60, 'intereses del 10 %');
+      ln = VC.apply(ln, VC.moves(ln).find((m) => m.k === 'repay')); assert.ok(ln.loan[0] === 400 && ln.cash[0] === 1900);
+      const sz = VC.apply({ ...VC.init(), pos: [36, 0], cash: [100, 0], loan: [600, 0], own: { 1: { s: 0, l: 0, m: 1 }, 37: { s: 0, l: 0, m: 1 }, 34: { s: 0, l: 0, m: 1 }, 39: { s: 1, l: 0 }, 5: { s: 0, l: 0, m: 1 } }, n: [0, 0] }, { k: 'roll' }, rolls(1, 2));
+      assert.ok(VC.result(sz) === null && sz.cash[0] === 58, 'paga 42 y sigue');
+      const sq2 = VC.apply({ ...VC.init(), pos: [36, 0], cash: [10, 0], loan: [600, 0], own: { 1: { s: 0, l: 0, m: 1 }, 5: { s: 0, l: 0, m: 1 }, 39: { s: 1, l: 0 } } }, { k: 'roll' }, rolls(1, 2));
+      assert.ok(VC.result(sq2) === null && !sq2.own[1] && sq2.cash[0] === 10 + 20 + (sq2.own[5] ? 0 : 50) - 42 && sq2.turn === 1, 'embargo sin quiebra');
+      const vOld = VC.init(); delete vOld.loan; assert.deepStrictEqual(VC.view(vOld, 0).loan, [0, 0], 'partidas ya empezadas');
       // Subasta: la gana quien puja más y el turno sigue su curso
       let au = VC.apply(VC.apply(VC.init(), { k: 'roll' }, rolls(1, 2)), { k: 'skip' });
       assert.ok(au.phase === 'auction' && au.turn === 1);

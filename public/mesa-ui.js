@@ -196,7 +196,7 @@ function drawVuelta(area, g, b, { my, live, fresh, sub }) {
     grid.append(e);
   });
   const mid = el('div', 'vt-mid'), money = el('div', 'vt-cash');
-  [0, 1].forEach((s) => { const x = el('div', 'c' + s); x.append(el('b', null, `${racer[s]} ${num(v.cash[s])} 🪙`), el('small', null, `${v.jail[s] ? '🔒 ' : ''}${v.free[s] ? '🎟️ ' : ''}${t('vtWorth')}: ${num(v.worth[s])}`)); money.append(x); });
+  [0, 1].forEach((s) => { const x = el('div', 'c' + s); x.append(el('b', null, `${racer[s]} ${num(v.cash[s])} 🪙`), el('small', null, `${v.jail[s] ? '🔒 ' : ''}${v.free[s] ? '🎟️ ' : ''}${t('vtWorth')}: ${num(v.worth[s])}`)); if (v.loan[s]) x.append(el('small', 'debt', t('vtDebt', { n: num(v.loan[s]) }))); money.append(x); });
   mid.append(money);
   if (lastD) { const d = el('div', 'vt-dice'); lastD.d.forEach((n) => d.append(dieEl(n, fresh && lastD === lastE && v.phase === 'roll' ? 'roll' : ''))); mid.append(d); }
   // La casilla elegida (o donde se cayó): precio, dueño y lo que cobra en cada nivel
@@ -234,6 +234,8 @@ function drawVuelta(area, g, b, { my, live, fresh, sub }) {
         if (has('m')) small.append(mzBtn('', `🏦 ${t('vtMort', { n: num(SB.vtMort(s)) })}`, go('m' + s)));
         if (has('u')) small.append(mzBtn('', `🏦 ${t('vtUnm', { n: num(SB.vtUnmort(s)) })}`, go('u' + s)));
       }
+      if (can('loan')) small.append(mzBtn('', `💰 ${t('vtLoan', { n: num(VT.loan) })}`, go('loan')));
+      if (can('repay')) small.append(mzBtn('', `💸 ${t('vtRepay', { n: num(VT.loan) })}`, go('repay')));
       if (v.phase === 'roll') {
         acts.append(mzBtn('act', `🎲 ${v.jail[0] ? t('vtTry') : t('cgRoll')}`, go('roll')));
         if (can('free')) acts.append(mzBtn('hu', `🎟️ ${t('vtUseFree')}`, go('free')));

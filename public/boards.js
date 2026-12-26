@@ -61,7 +61,7 @@
   const city = (name, code, em, p, g) => ({ t: 'city', name, code, em, p, g });
   const bus = (name, em) => ({ t: 'bus', name, em, p: 200 }), CARD = { t: 'card', em: '❓' }, TAX = { t: 'tax', em: '🧾' };
   const VUELTA = {
-    cash: 1500, salary: 200, tax: 100, fest: 50, bail: 50, jail: 6, top: 5,
+    cash: 1500, salary: 200, tax: 100, fest: 50, bail: 50, loan: 200, loanMax: 600, jail: 6, top: 5,
     sq: [
       { t: 'start', em: '🏁' }, city('Leticia', 'LET', '🐬', 70, 0), CARD, city('Mitú', 'MVP', '🌿', 80, 0), TAX, bus('Chiva', '🚌'),
       { t: 'jail', em: '🔒' }, city('Quibdó', 'UIB', '🐋', 110, 1), CARD, city('Pasto', 'PSO', '🎭', 120, 1), city('Popayán', 'PPN', '⛪', 130, 1), city('Neiva', 'NVA', '🌵', 150, 2), CARD,
@@ -75,6 +75,7 @@
   // Se juega hasta que alguien quiebra: cada 10 rondas los alquileres suben 10 %, para que no sea eterno
   const vtRise = (round) => 10 * Math.floor(round / 10);
   const vtMort = (i) => VUELTA.sq[i].p / 2, vtUnmort = (i) => Math.ceil(VUELTA.sq[i].p * 0.055) * 10; // hipoteca, y quitarla con 10 %
+  const vtSeize = (i) => 10 * Math.round(VUELTA.sq[i].p / 40); // embargo: el banco se queda la ciudad y da un último cuarto
   // ¿Tiene todas las ciudades de ese color?
   const vtGroup = (own, i) => !!own[i] && VUELTA.sq.every((x, j) => x.t !== 'city' || x.g !== VUELTA.sq[i].g || (own[j] && own[j].s === own[i].s));
   // Alquiler: 10 % del precio (el doble con el color completo); con 1-4 casas y hotel sube mucho
@@ -88,7 +89,7 @@
 
   const sameMove = (a, b) => a.to === b.to && (a.from ?? null) === (b.from ?? null) && (a.promo || null) === (b.promo || null);
 
-  const api = { GAMES, other, rvCount, sameMove, VUELTA, vtCost, vtRent, vtGroup, vtMort, vtUnmort, vtRise };
+  const api = { GAMES, other, rvCount, sameMove, VUELTA, vtCost, vtRent, vtGroup, vtMort, vtUnmort, vtRise, vtSeize };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SaharBoards = api;
 })(typeof self !== 'undefined' ? self : this);

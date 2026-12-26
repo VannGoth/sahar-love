@@ -204,13 +204,15 @@ const memo = {
 // turnos: se juega hasta que alguien se queda sin dinero. Gana el otro.
 // ===========================================================================
 const VT = BOARDS.VUELTA, VT_N = VT.sq.length;
-const vtWorth = (st, s) => st.cash[s] + Object.entries(st.own).reduce((n, [i, o]) => (o.s === s ? n + (o.m ? VT.sq[i].p - BOARDS.vtUnmort(+i) : VT.sq[i].p) + o.l * BOARDS.vtCost(+i) : n), 0);
+const vtWorth = (st, s) => st.cash[s] - ((st.loan || [])[s] || 0) + Object.entries(st.own).reduce((n, [i, o]) => (o.s === s ? n + (o.m ? VT.sq[i].p - BOARDS.vtUnmort(+i) : VT.sq[i].p) + o.l * BOARDS.vtCost(+i) : n), 0);
 // Partidas empezadas con versiones anteriores: v1 = tablero de 24 casillas, v2 = con
 // límite de turnos. Siguen con todo lo suyo y las reglas de ahora.
 const VT_OLD = [0, 1, 2, 9, 4, 5, 6, 10, 13, 8, 14, 19, 20, 24, 31, 25, 28, 29, 26, 33, 34, 36, 37, 39];
 function vtNow(st) {
-  if (st.v === 3) return st;
+  if (st.v === 3 && st.loan) return st;
   const n = clone(st);
+  n.loan = [0, 0];
+  if (st.v === 3) return n;
   if (st.v !== 2) {
     n.len = 20; n.free = [0, 0]; n.offers = 0; n.pos = n.pos.map((p) => VT_OLD[p]);
     n.own = Object.fromEntries(Object.entries(n.own).map(([i, o]) => [VT_OLD[i], { s: o.s, l: o.l === 2 ? VT.top : o.l }]));
@@ -228,7 +230,8 @@ function vtNote(st, s, e, x) {
   if (!l || l.by !== s || (l.d && st.phase === 'roll')) st.log = [...st.log, { by: s, d: null, ev: [] }].slice(-8);
   vtEv(st, e, x);
 }
-// Pagar: si no alcanza, el banco compra casas a mitad de precio y después hipoteca
+// Pagar: si no alcanza, el banco (1) compra casas a mitad de precio, (2) hipoteca,
+// (3) presta y (4) embarga ciudades. Solo quiebra quien ya no tiene dinero ni nada.
 function vtPay(st, s, n, to) {
   let sold = 0;
   while (st.cash[s] < n) {
@@ -240,6 +243,14 @@ function vtPay(st, s, n, to) {
     st.cash[s] += got; sold += got;
   }
   if (sold) vtEv(st, 'sold', { n: sold });
+  let lent = 0;
+  while (st.cash[s] < n && st.loan[s] < VT.loanMax) { st.loan[s] += VT.loan; st.cash[s] += VT.loan; lent += VT.loan; }
+  if (lent) vtEv(st, 'loan', { n: lent });
+  while (st.cash[s] < n) {
+    const i = Object.keys(st.own).filter((x) => st.own[x].s === s).sort((a, b) => VT.sq[a].p - VT.sq[b].p)[0];
+    if (i == null) break;
+    delete st.own[i]; st.cash[s] += BOARDS.vtSeize(+i); vtEv(st, 'seize', { i: +i });
+  }
   const paid = Math.min(n, st.cash[s]);
   st.cash[s] -= paid;
   if (to != null) st.cash[to] += paid;
@@ -254,7 +265,10 @@ function vtEnd(st) {
 function vtJail(st) { st.pos[st.turn] = VT.jail; st.jail[st.turn] = 2; st.again = false; vtEv(st, 'jail'); vtEnd(st); }
 function vtGo(st, n, rng) {
   const me = st.turn, to = st.pos[me] + n;
-  if (to >= VT_N) { st.cash[me] += VT.salary; vtEv(st, 'start', { n: VT.salary }); }
+  if (to >= VT_N) {
+    st.cash[me] += VT.salary; vtEv(st, 'start', { n: VT.salary });
+    if (st.loan[me]) { st.cash[me] -= st.loan[me] / 10; vtEv(st, 'interest', { n: st.loan[me] / 10 }); } // 10 % por vuelta (siempre menos que el sueldo)
+  }
   st.pos[me] = (to + VT_N) % VT_N;
   const i = st.pos[me], q = VT.sq[i], o = st.own[i];
   if (q.p) {
@@ -299,7 +313,7 @@ const VT_BIDS = [10, 50, 100], VT_OFFERS = 2;
 const vuelta = {
   points: 5,
   init() {
-    return { v: 3, turn: 0, phase: 'roll', pos: [0, 0], cash: [VT.cash, VT.cash], own: {}, jail: [0, 0], free: [0, 0], n: [0, 0], dbl: 0, again: false, broke: null, mover: 0, auc: null, offer: null, offers: 0, log: [] };
+    return { v: 3, turn: 0, phase: 'roll', pos: [0, 0], cash: [VT.cash, VT.cash], own: {}, jail: [0, 0], free: [0, 0], loan: [0, 0], n: [0, 0], dbl: 0, again: false, broke: null, mover: 0, auc: null, offer: null, offers: 0, log: [] };
   },
   moves(st0) {
     const st = vtNow(st0), me = st.turn, at = st.pos[me], cash = st.cash[me], out = [];
@@ -311,6 +325,8 @@ const vuelta = {
       out.push({ k: 'roll' });
       if (st.jail[me]) { if (cash >= VT.bail) out.push({ k: 'pay' }); if (st.free[me]) out.push({ k: 'free' }); }
     }
+    if (st.loan[me] < VT.loanMax) out.push({ k: 'loan', t: 'loan' });
+    if (st.phase === 'roll' && st.loan[me] && cash >= VT.loan) out.push({ k: 'repay', t: 'repay' });
     // Administrar lo suyo antes de tirar (o para reunir dinero y comprar)
     for (const [k, o] of Object.entries(st.own)) {
       const i = +k;
@@ -344,6 +360,10 @@ const vuelta = {
       if (st.auc.by != null) vtAucEnd(st, st.auc.by); else if (st.auc.out) vtAucEnd(st, null); else { st.auc.out = true; st.turn = opp(me); }
       return st;
     }
+    if (m.t === 'loan' || m.t === 'repay') {
+      const x = m.t === 'loan' ? VT.loan : -VT.loan;
+      st.loan[me] += x; st.cash[me] += x; vtNote(st, me, m.t, { n: VT.loan }); return st;
+    }
     if (m.t) { // administrar una propiedad
       const o = st.own[m.i];
       if (m.t === 'h') { st.cash[me] -= BOARDS.vtCost(m.i); o.l++; } else if (m.t === 's') { st.cash[me] += BOARDS.vtCost(m.i) / 2; o.l--; }
@@ -371,7 +391,7 @@ const vuelta = {
   view(st0, seat) {
     const st = vtNow(st0), o = opp(seat), two = (a) => [a[seat], a[o]];
     return {
-      phase: st.phase, round: vtRound(st) + 1, rise: BOARDS.vtRise(vtRound(st)), free: two(st.free), auc: st.auc && { i: st.auc.i, bid: st.auc.bid, by: st.auc.by == null ? null : st.auc.by === seat ? 'me' : 'p' }, offers: VT_OFFERS - st.offers,
+      phase: st.phase, round: vtRound(st) + 1, rise: BOARDS.vtRise(vtRound(st)), free: two(st.free), loan: two(st.loan), auc: st.auc && { i: st.auc.i, bid: st.auc.bid, by: st.auc.by == null ? null : st.auc.by === seat ? 'me' : 'p' }, offers: VT_OFFERS - st.offers,
       offer: st.offer && { ...st.offer, from: st.offer.from === seat ? 'me' : 'p' }, pos: two(st.pos), cash: two(st.cash), jail: two(st.jail), worth: [vtWorth(st, seat), vtWorth(st, o)],
       own: Object.fromEntries(Object.entries(st.own).map(([i, x]) => [i, { s: x.s === seat ? 0 : 1, l: x.l, ...(x.m && { m: 1 }) }])),
       log: st.log.map((x) => ({ ...x, by: x.by === seat ? 'me' : 'p' })), last: st.log.length ? { by: st.log[st.log.length - 1].by === seat ? 'me' : 'p' } : null,
