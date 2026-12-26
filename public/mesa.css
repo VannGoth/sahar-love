@@ -119,28 +119,37 @@ html[dir="rtl"] .ring-box h2 { font-size:27px; }
 .ps-score tr:last-child td { font-weight:800; color:var(--gold-1); }
 
 /* ---------- Vuelta a Colombia ---------- */
-.vt { display:grid; grid-template:repeat(7,1fr)/repeat(7,1fr); gap:3px; aspect-ratio:1; padding:7px; border-radius:18px; background:linear-gradient(180deg,#facc15 0 50%,#1d4ed8 50% 75%,#dc2626 75%); box-shadow:0 12px 28px rgba(0,0,0,.45); }
+.vt { display:grid; grid-template:repeat(15,clamp(43px,5.7vh,54px))/repeat(7,1fr); gap:3px; margin-inline:-22px; padding:6px; border-radius:20px; background:linear-gradient(180deg,#facc15 0 50%,#1d4ed8 50% 75%,#dc2626 75%); box-shadow:0 12px 28px rgba(0,0,0,.45); }
+#vueltaCard:has(.vt) > .intro { display:none; }
+.bd-acts.len { display:block; } .bd-acts.len .btn { margin:0 0 10px; }
 .vt-sq { position:relative; min-width:0; border:0; border-radius:7px; padding:5px 0 0; font:inherit; background:#fffaf0; color:#3a2412; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; line-height:1; }
 .vt-sq.vt-city { border-top:6px solid var(--g); padding-top:1px; }
-.vt-sq .em { font-size:clamp(15px,4.6vw,20px); }
-.vt-sq .cd { font-size:9.5px; font-weight:800; margin-top:2px; }
+.vt-sq .em { font-size:clamp(18px,5.8vw,25px); }
+.vt-sq .cd { font-size:11px; font-weight:800; margin-top:2px; }
 .vt-sq.own0 { background:#ffc4d9; box-shadow:inset 0 -4px 0 #ff4f8b; } .vt-sq.own1 { background:#ffe9a6; box-shadow:inset 0 -4px 0 #d99a06; }
-.vt-sq.sel { outline:3px solid #fff; z-index:2; }
-.vt-sq .ho { position:absolute; top:-1px; right:0; font-size:12px; }
+.vt-sq.can { outline:3px dashed #22c55e; outline-offset:-3px; } .vt-sq.sel { outline:3px solid #fff; z-index:2; }
+.vt-sq .ho { position:absolute; top:-1px; right:1px; font-size:10.5px; font-weight:800; }
 .vt-sq .tks { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
 .vt-sq .tks i { font-style:normal; font-size:clamp(18px,5.6vw,24px); border-radius:50%; background:rgba(255,255,255,.88); padding:3px; box-shadow:0 0 0 2px #ff4f8b, 0 3px 7px rgba(0,0,0,.5); }
 .vt-sq .tks i.t1 { box-shadow:0 0 0 2px #d99a06, 0 3px 7px rgba(0,0,0,.5); }
 .vt-sq .tks i + i { margin-inline-start:-14px; }
 .vt-sq .tks i.mv { animation:pcin .5s ease-out; }
-.vt-mid { grid-area:2/2/7/7; border-radius:12px; background:radial-gradient(120% 100% at 50% 20%,#14532d,#052e16); color:#fff; padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; gap:6px; text-align:center; min-width:0; }
+.vt-mid { grid-area:2/2/15/7; overflow:hidden; border-radius:12px; background:radial-gradient(120% 100% at 50% 20%,#14532d,#052e16); color:#fff; padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; text-align:center; min-width:0; }
 .vt-cash { display:flex; gap:6px; width:100%; }
 .vt-cash > div { flex:1; min-width:0; border-radius:12px; padding:7px 4px; background:rgba(255,79,139,.28); } .vt-cash > .c1 { background:rgba(245,200,75,.26); }
 .vt-cash b { display:block; font-size:15px; } .vt-cash small { display:block; font-size:11.5px; line-height:1.25; margin-top:3px; opacity:.9; }
 .vt-dice, .pq-dice { display:flex; gap:10px; justify-content:center; }
 .vt-info { width:100%; border-radius:12px; padding:7px 6px; background:rgba(0,0,0,.3); border-top:4px solid var(--g,#94a3b8); }
 .vt-info b { display:block; font-size:14.5px; } .vt-info small { font-size:12.5px; }
-.vt-log { margin-top:12px; } .vt-log p { direction:inherit; margin:5px 0 0; padding:7px 10px; border-radius:10px; font-size:14px; line-height:1.4; color:var(--cream); background:rgba(255,79,139,.12); } .vt-log p.p { background:rgba(245,200,75,.12); } .vt-log p + p { opacity:.75; }
-html[dir="rtl"] .vt-log, html[dir="rtl"] .vt-cash small, html[dir="rtl"] .vt-info small { direction:rtl; }
+.vt-log { width:100%; flex:1; min-height:0; overflow-y:auto; text-align:start; } .vt-log p { margin:0 0 5px; padding:6px 9px; border-radius:10px; font-size:13.5px; line-height:1.35; color:#fff; background:rgba(255,79,139,.24); } .vt-log p.p { background:rgba(245,200,75,.22); } .vt-log p.tip { background:rgba(34,197,94,.3); }
+.vt-sq.mort { filter:grayscale(1) brightness(.72); }
+.vt-deal { width:100%; border-radius:12px; padding:9px 8px; background:rgba(250,204,21,.22); font-size:14.5px; font-weight:700; line-height:1.4; } .vt-deal p { margin:5px 0 0; font-weight:500; text-align:start; }
+.vt-two { display:flex; flex-wrap:wrap; gap:6px; width:100%; } .vt-two .mj-claim { flex:1 1 44%; width:auto; font-size:13.5px !important; min-height:46px; }
+.vt-trade { max-height:92vh; overflow-y:auto; } .vt-trade h2 { margin:6px 0 12px; font-size:27px; } .vt-part { border-radius:20px; padding:12px; margin-bottom:10px; background:rgba(255,79,139,.16); } .vt-part.c1 { background:rgba(245,200,75,.14); }
+.vt-part h4 { margin:0 0 8px; font-size:17px; color:var(--gold-1); } .vt-part small { color:var(--muted); } .vt-part .ring-chips { max-height:22vh; margin-bottom:8px; } .vt-money { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:6px; } .vt-money b { min-width:84px; font-size:18px; color:var(--cream); } .vt-money .chip-btn { padding:9px 11px; }
+.vt-info .lv { display:flex; gap:4px; margin-top:6px; } .vt-info .lv span { flex:1; border-radius:8px; padding:4px 0; background:rgba(255,255,255,.1); font-size:12.5px; font-weight:700; } .vt-info .lv .on { background:rgba(34,197,94,.55); } .vt-info .lv i { display:block; font-style:normal; font-size:12px; }
+.vt-mid .mj-claims { width:100%; margin:0; } .vt-mid .mj-claim { justify-content:center; width:100%; min-height:50px; padding:8px 10px; color:#fff; } .vt-mid .mj-claim.hu { color:#2c1a05; font-size:15.5px; }
+html[dir="rtl"] .vt-log, html[dir="rtl"] .vt-deal, html[dir="rtl"] .vt-cash small, html[dir="rtl"] .vt-info small { direction:rtl; }
 
 /* ---------- Parqués ---------- */
 .pq svg { display:block; width:100%; border-radius:18px; box-shadow:0 12px 28px rgba(0,0,0,.45); touch-action:manipulation; }

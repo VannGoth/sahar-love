@@ -59,28 +59,35 @@
   // VUELTA A COLOMBIA: casillas y precios (las reglas están en mesa.js)
   // =====================================================================
   const city = (name, code, em, p, g) => ({ t: 'city', name, code, em, p, g });
+  const bus = (name, em) => ({ t: 'bus', name, em, p: 200 }), CARD = { t: 'card', em: '❓' }, TAX = { t: 'tax', em: '🧾' };
   const VUELTA = {
-    cash: 1000, salary: 200, tax: 100, fest: 50, bail: 50, turns: 20, jail: 6,
+    cash: 1500, salary: 200, tax: 100, fest: 50, bail: 50, jail: 6, top: 5,
+    lens: [20, 50, 100], // turnos por persona: corta, media y larga (unas 2 horas)
     sq: [
-      { t: 'start', em: '🏁' }, city('Leticia', 'LET', '🐬', 60, 0), { t: 'card', em: '❓' }, city('Pasto', 'PSO', '🎭', 60, 0), { t: 'tax', em: '🧾' }, { t: 'bus', name: 'Chiva', em: '🚌', p: 150 },
-      { t: 'jail', em: '🔒' }, city('Popayán', 'PPN', '⛪', 80, 1), city('Ibagué', 'IBE', '🎵', 100, 1), { t: 'card', em: '❓' }, city('Villavicencio', 'VVC', '🐎', 120, 2), city('Bucaramanga', 'BGA', '🪂', 120, 2),
-      { t: 'fest', em: '🎉' }, city('Pereira', 'PEI', '☕', 140, 3), city('Cali', 'CLO', '💃', 160, 3), { t: 'bus', name: 'Teleférico', em: '🚡', p: 150 }, city('Santa Marta', 'SMR', '🐚', 180, 4), city('Barranquilla', 'BAQ', '🥁', 200, 4),
-      { t: 'gojail', em: '🚓' }, city('San Andrés', 'ADZ', '🌴', 220, 5), city('Cartagena', 'CTG', '🏰', 240, 5), { t: 'card', em: '❓' }, city('Medellín', 'MDE', '🌸', 280, 6), city('Bogotá', 'BOG', '🚲', 320, 6),
+      { t: 'start', em: '🏁' }, city('Leticia', 'LET', '🐬', 70, 0), CARD, city('Mitú', 'MVP', '🌿', 80, 0), TAX, bus('Chiva', '🚌'),
+      { t: 'jail', em: '🔒' }, city('Quibdó', 'UIB', '🐋', 110, 1), CARD, city('Pasto', 'PSO', '🎭', 120, 1), city('Popayán', 'PPN', '⛪', 130, 1), city('Neiva', 'NVA', '🌵', 150, 2), CARD,
+      city('Ibagué', 'IBE', '🎵', 160, 2), city('Villavicencio', 'VVC', '🐎', 170, 2), bus('Tren de la Sabana', '🚂'), city('Tunja', 'TUN', '🥔', 190, 3), CARD, city('Cúcuta', 'CUC', '⚽', 200, 3), city('Bucaramanga', 'BGA', '🪂', 220, 3),
+      { t: 'fest', em: '🎉' }, city('Armenia', 'AXM', '🌄', 240, 4), city('Manizales', 'MZL', '🌋', 250, 4), CARD, city('Pereira', 'PEI', '☕', 260, 4), bus('Teleférico', '🚡'),
+      { t: 'gojail', em: '🚓' }, city('Riohacha', 'RCH', '🦩', 280, 5), city('Santa Marta', 'SMR', '🐚', 290, 5), city('Barranquilla', 'BAQ', '🥁', 300, 5), CARD, city('Cali', 'CLO', '💃', 320, 6), TAX,
+      city('San Andrés', 'ADZ', '🌴', 330, 6), city('Cartagena', 'CTG', '🏰', 350, 6), bus('Metro', '🚇'), CARD, city('Medellín', 'MDE', '🌸', 380, 7), CARD, city('Bogotá', 'BOG', '🚲', 420, 7),
     ],
   };
-  const vtCost = (i) => VUELTA.sq[i].p / 2; // cada casa cuesta la mitad de la ciudad
-  // Alquiler: 20 % del precio (el doble con la pareja de ciudades), 60 % con casa, 120 % con hotel
+  const vtCost = (i) => Math.round(VUELTA.sq[i].p / 20) * 10; // cada casa cuesta la mitad de la ciudad
+  const vtMort = (i) => VUELTA.sq[i].p / 2, vtUnmort = (i) => Math.ceil(VUELTA.sq[i].p * 0.055) * 10; // hipoteca, y quitarla con 10 %
+  // ¿Tiene todas las ciudades de ese color?
+  const vtGroup = (own, i) => !!own[i] && VUELTA.sq.every((x, j) => x.t !== 'city' || x.g !== VUELTA.sq[i].g || (own[j] && own[j].s === own[i].s));
+  // Alquiler: 10 % del precio (el doble con el color completo); con 1-4 casas y hotel sube mucho
   function vtRent(own, i) {
     const q = VUELTA.sq[i], o = own[i];
-    const both = !!o && VUELTA.sq.every((x, j) => x.t !== q.t || x.g !== q.g || (own[j] && own[j].s === o.s));
-    if (q.t === 'bus') return both ? 100 : 50;
+    if (o && o.m) return 0; // hipotecada: no cobra
+    if (q.t === 'bus') { const n = o ? VUELTA.sq.filter((x, j) => x.t === 'bus' && own[j] && own[j].s === o.s).length : 1; return 25 * 2 ** (n - 1); }
     const l = o ? o.l : 0;
-    return Math.round(q.p * (l === 2 ? 1.2 : l === 1 ? 0.6 : both ? 0.4 : 0.2));
+    return Math.round(q.p * (l ? [0, 0.3, 0.65, 1, 1.35, 1.7][l] : vtGroup(own, i) ? 0.2 : 0.1));
   }
 
   const sameMove = (a, b) => a.to === b.to && (a.from ?? null) === (b.from ?? null) && (a.promo || null) === (b.promo || null);
 
-  const api = { GAMES, other, rvCount, sameMove, VUELTA, vtCost, vtRent };
+  const api = { GAMES, other, rvCount, sameMove, VUELTA, vtCost, vtRent, vtGroup, vtMort, vtUnmort };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SaharBoards = api;
 })(typeof self !== 'undefined' ? self : this);

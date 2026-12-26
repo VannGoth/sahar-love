@@ -2090,7 +2090,7 @@ app.post('/api/mesa', auth, (req, res) => {
     if (g && g.status === 'live') return fail(res, 400, 'invalid_message');
     // Empieza quien perdió la anterior (o quien la pide)
     const first = g && g.winner && g.winner !== 'draw' ? (g.winner === user.id ? partner.id : user.id) : user.id;
-    couple.mesa[kind] = { id: newId(), st: G.init(undefined, { photos: (couple.media || []).filter((m) => m.kind === 'photo').map((m) => m.id) }), seats: [first, first === user.id ? partner.id : user.id], status: 'live', moves: 0, winner: null, reason: null, at: Date.now() };
+    couple.mesa[kind] = { id: newId(), st: G.init(undefined, { len: req.body.len, photos: (couple.media || []).filter((m) => m.kind === 'photo').map((m) => m.id) }), seats: [first, first === user.id ? partner.id : user.id], status: 'live', moves: 0, winner: null, reason: null, at: Date.now() };
     save();
     res.json(stateFor(user));
     pushBoard(partner, kind, 'boardNewPush', { p: user.name });
@@ -2099,7 +2099,7 @@ app.post('/api/mesa', auth, (req, res) => {
     const seat = g.seats.indexOf(user.id);
     // «id» y «n» evitan que un doble toque o una pantalla atrasada juegue de más
     if (seat < 0 || g.st.turn !== seat || req.body.id !== g.id || Number(req.body.n) !== g.moves) return fail(res, 400, 'not_your_turn');
-    const m = G.moves(g.st).find((x) => x.k === req.body.k);
+    const m = G.moves(g.st).find((x) => x.k === req.body.k) || (G.custom && G.custom(g.st, req.body.k));
     if (!m) return fail(res, 400, 'invalid_message');
     g.st = G.apply(g.st, m);
     g.moves++; g.at = Date.now();

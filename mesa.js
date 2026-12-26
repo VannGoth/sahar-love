@@ -200,21 +200,37 @@ const memo = {
 
 // ===========================================================================
 // VUELTA A COLOMBIA: comprar ciudades y cobrar alquiler, para dos. El tablero
-// (24 casillas) y los alquileres están en public/boards.js. 20 turnos por persona:
-// gana quien tenga más (dinero + ciudades + casas), o quien no quiebre.
+// (40 casillas) y los alquileres están en public/boards.js. Se elige la duración:
+// 20, 50 o 100 turnos por persona. Gana quien tenga más (dinero + ciudades + casas), o quien no quiebre.
 // ===========================================================================
 const VT = BOARDS.VUELTA, VT_N = VT.sq.length;
-const vtWorth = (st, s) => st.cash[s] + Object.entries(st.own).reduce((n, [i, o]) => (o.s === s ? n + VT.sq[i].p + o.l * BOARDS.vtCost(+i) : n), 0);
+const vtWorth = (st, s) => st.cash[s] + Object.entries(st.own).reduce((n, [i, o]) => (o.s === s ? n + (o.m ? VT.sq[i].p - BOARDS.vtUnmort(+i) : VT.sq[i].p) + o.l * BOARDS.vtCost(+i) : n), 0);
+// Las partidas del primer tablero (24 casillas) siguen en el nuevo, cada cosa en su sitio
+const VT_OLD = [0, 1, 2, 9, 4, 5, 6, 10, 13, 8, 14, 19, 20, 24, 31, 25, 28, 29, 26, 33, 34, 36, 37, 39];
+function vtNow(st) {
+  if (st.v === 2) return st;
+  const n = clone(st);
+  n.v = 2; n.len = 20; n.free = [0, 0]; n.offers = 0; n.pos = n.pos.map((p) => VT_OLD[p]);
+  n.own = Object.fromEntries(Object.entries(n.own).map(([i, o]) => [VT_OLD[i], { s: o.s, l: o.l === 2 ? VT.top : o.l }]));
+  n.log = n.log.map((x) => ({ ...x, ev: x.ev.map((e) => (e.i != null ? { ...e, i: VT_OLD[e.i] } : e)) }));
+  return n;
+}
 function vtEv(st, e, x) { st.log[st.log.length - 1].ev.push({ e, ...x }); }
-// Pagar: si no alcanza, el banco compra a mitad de precio lo más barato primero
+// Algo que hace «s» sin tirar los dados (construir, pujar, negociar…)
+function vtNote(st, s, e, x) {
+  const l = st.log[st.log.length - 1];
+  if (!l || l.by !== s || (l.d && st.phase === 'roll')) st.log = [...st.log, { by: s, d: null, ev: [] }].slice(-8);
+  vtEv(st, e, x);
+}
+// Pagar: si no alcanza, el banco compra casas a mitad de precio y después hipoteca
 function vtPay(st, s, n, to) {
   let sold = 0;
   while (st.cash[s] < n) {
-    const mine = Object.keys(st.own).filter((i) => st.own[i].s === s).sort((a, b) => VT.sq[a].p - VT.sq[b].p);
+    const mine = Object.keys(st.own).filter((i) => st.own[i].s === s && !st.own[i].m).sort((a, b) => VT.sq[a].p - VT.sq[b].p);
     if (!mine.length) break;
-    const i = mine.find((x) => st.own[x].l > 0) || mine[0];
-    const got = st.own[i].l > 0 ? BOARDS.vtCost(+i) / 2 : VT.sq[i].p / 2;
-    if (st.own[i].l > 0) st.own[i].l--; else delete st.own[i];
+    const i = mine.find((x) => st.own[x].l > 0) || mine[0], house = st.own[i].l > 0;
+    const got = house ? BOARDS.vtCost(+i) / 2 : BOARDS.vtMort(+i);
+    if (house) st.own[i].l--; else st.own[i].m = 1;
     st.cash[s] += got; sold += got;
   }
   if (sold) vtEv(st, 'sold', { n: sold });
@@ -225,7 +241,7 @@ function vtPay(st, s, n, to) {
 }
 function vtEnd(st) {
   if (st.broke != null) return;
-  st.phase = 'roll';
+  st.phase = 'roll'; st.offers = 0;
   if (st.again) { st.again = false; return; }
   st.left[st.turn]--; st.dbl = 0; st.turn = opp(st.turn);
 }
@@ -233,17 +249,17 @@ function vtJail(st) { st.pos[st.turn] = VT.jail; st.jail[st.turn] = 2; st.again 
 function vtGo(st, n, rng) {
   const me = st.turn, to = st.pos[me] + n;
   if (to >= VT_N) { st.cash[me] += VT.salary; vtEv(st, 'start', { n: VT.salary }); }
-  st.pos[me] = to % VT_N;
+  st.pos[me] = (to + VT_N) % VT_N;
   const i = st.pos[me], q = VT.sq[i], o = st.own[i];
   if (q.p) {
-    if (!o) { if (st.cash[me] >= q.p) { st.phase = 'buy'; return; } }
-    else if (o.s !== me) { const r = BOARDS.vtRent(st.own, i); vtEv(st, 'rent', { n: r, i }); vtPay(st, me, r, o.s); }
-    else if (q.t === 'city' && o.l < 2 && st.cash[me] >= BOARDS.vtCost(i)) { st.phase = 'build'; return; }
+    if (!o) { st.phase = 'buy'; return; }
+    if (o.s !== me && o.m) { /* hipotecada: no se paga */ } else if (o.s !== me) { const r = BOARDS.vtRent(st.own, i); vtEv(st, 'rent', { n: r, i }); vtPay(st, me, r, o.s); }
+    else if (q.t === 'city' && !o.m && o.l < VT.top && st.cash[me] >= BOARDS.vtCost(i)) { st.phase = 'build'; return; }
   } else if (q.t === 'tax') { vtEv(st, 'tax', { n: VT.tax }); vtPay(st, me, VT.tax); }
   else if (q.t === 'fest') { st.cash[me] += VT.fest; vtEv(st, 'fest', { n: VT.fest }); }
   else if (q.t === 'gojail') return vtJail(st);
   else if (q.t === 'card') {
-    const c = rng(8); vtEv(st, 'card', { c });
+    const c = rng(17); vtEv(st, 'card', { c });
     if (c === 0) st.cash[me] += 100;
     else if (c === 1) vtPay(st, me, 60);
     else if (c === 2) vtPay(st, opp(me), 40, me);
@@ -251,27 +267,95 @@ function vtGo(st, n, rng) {
     else if (c === 4) return vtGo(st, VT_N - i, rng);
     else if (c === 5) return vtJail(st);
     else if (c === 6) st.cash[me] += 30 * Object.values(st.own).filter((x) => x.s === me).length;
-    else return vtGo(st, 3, rng);
+    else if (c === 7) return vtGo(st, 3, rng);
+    else if (c === 8) st.cash[me] += 120;
+    else if (c === 9) vtPay(st, me, 25 * Object.values(st.own).reduce((n, x) => (x.s === me ? n + x.l : n), 0));
+    else if (c === 10) { let n = 1; while (VT.sq[(i + n) % VT_N].t !== 'bus') n++; return vtGo(st, n, rng); }
+    else if (c === 11) st.cash[me] += 150;
+    else if (c === 12) vtPay(st, me, 80);
+    else if (c === 13) return vtGo(st, -3, rng); // hacia atrás no se cobra la salida
+    else if (c === 14) vtPay(st, me, 30, opp(me));
+    else if (c === 16) st.free[me]++;
+    else { const b = Object.keys(st.own).filter((x) => st.own[x].s === me && VT.sq[x].t === 'city' && !st.own[x].m && st.own[x].l < VT.top).sort((x, y) => VT.sq[x].p - VT.sq[y].p)[0]; if (b) { st.own[b].l++; vtEv(st, 'build', { i: +b }); } }
   }
   vtEnd(st);
 }
+// Subasta: pujan por turnos hasta que alguien se retira
+function vtAucEnd(st, winner) {
+  const a = st.auc;
+  if (winner != null) { st.cash[winner] -= a.bid; st.own[a.i] = { s: winner, l: 0 }; vtNote(st, winner, 'won', { i: a.i, n: a.bid }); } else vtNote(st, st.turn, 'nobid', { i: a.i });
+  st.auc = null; st.turn = st.mover; vtEnd(st);
+}
+// ¿Se puede poner esta propiedad en un trato? Solo sin casas
+const vtTradable = (st, i, s) => !!st.own[i] && st.own[i].s === s && !st.own[i].l;
+const vtDealOk = (st, o) => o.give.every((i) => vtTradable(st, i, o.from)) && o.want.every((i) => vtTradable(st, i, opp(o.from))) && st.cash[o.from] >= o.gc && st.cash[opp(o.from)] >= o.wc;
+const VT_BIDS = [10, 50, 100], VT_OFFERS = 2;
 const vuelta = {
   points: 5,
-  init: () => ({ turn: 0, phase: 'roll', pos: [0, 0], cash: [VT.cash, VT.cash], own: {}, jail: [0, 0], left: [VT.turns, VT.turns], dbl: 0, again: false, broke: null, log: [] }),
-  moves(st) {
-    if (st.phase !== 'roll') return [{ k: st.phase }, { k: 'skip' }];
-    if (st.jail[st.turn]) return [{ k: 'roll' }, ...(st.cash[st.turn] >= VT.bail ? [{ k: 'pay' }] : [])];
-    return [{ k: 'roll' }];
+  init(rng, ctx = {}) {
+    const n = VT.lens.includes(Number(ctx.len)) ? Number(ctx.len) : VT.lens[0];
+    return { v: 2, len: n, turn: 0, phase: 'roll', pos: [0, 0], cash: [VT.cash, VT.cash], own: {}, jail: [0, 0], free: [0, 0], left: [n, n], dbl: 0, again: false, broke: null, mover: 0, auc: null, offer: null, offers: 0, log: [] };
+  },
+  moves(st0) {
+    const st = vtNow(st0), me = st.turn, at = st.pos[me], cash = st.cash[me], out = [];
+    if (st.phase === 'offer') return [...(vtDealOk(st, st.offer) ? [{ k: 'yes' }] : []), { k: 'no' }];
+    if (st.phase === 'auction') return [...VT_BIDS.filter((n) => st.auc.bid + n <= cash).map((n) => ({ k: 'a' + n, bid: st.auc.bid + n })), { k: 'pass' }];
+    if (st.phase === 'build') return [...(cash >= BOARDS.vtCost(at) ? [{ k: 'build' }] : []), { k: 'skip' }];
+    if (st.phase === 'buy') { if (cash >= VT.sq[at].p) out.push({ k: 'buy' }); out.push({ k: 'skip' }); }
+    else {
+      out.push({ k: 'roll' });
+      if (st.jail[me]) { if (cash >= VT.bail) out.push({ k: 'pay' }); if (st.free[me]) out.push({ k: 'free' }); }
+    }
+    // Administrar lo suyo antes de tirar (o para reunir dinero y comprar)
+    for (const [k, o] of Object.entries(st.own)) {
+      const i = +k;
+      if (o.s !== me) continue;
+      if (st.phase === 'roll' && VT.sq[i].t === 'city' && !o.m && o.l < VT.top && cash >= BOARDS.vtCost(i) && BOARDS.vtGroup(st.own, i)) out.push({ k: 'h' + i, t: 'h', i });
+      if (o.l) out.push({ k: 's' + i, t: 's', i }); else if (!o.m) out.push({ k: 'm' + i, t: 'm', i });
+      if (st.phase === 'roll' && o.m && cash >= BOARDS.vtUnmort(i)) out.push({ k: 'u' + i, t: 'u', i });
+    }
+    return out;
+  },
+  // Propuesta de trato: «t|doy|pido|dinero que doy|dinero que pido» (se valida todo aquí)
+  custom(st0, k) {
+    const st = vtNow(st0), m = /^t\|([\d,]*)\|([\d,]*)\|(\d{1,6})\|(\d{1,6})$/.exec(String(k));
+    if (!m || st.phase !== 'roll' || st.offers >= VT_OFFERS) return null;
+    const list = (x) => [...new Set(x.split(',').filter(Boolean).map(Number))];
+    const o = { from: st.turn, give: list(m[1]), want: list(m[2]), gc: Number(m[3]), wc: Number(m[4]) };
+    if (!(o.give.length || o.gc) && !(o.want.length || o.wc)) return null;
+    return vtDealOk(st, o) ? { k: 'trade', offer: o } : null;
   },
   apply(s0, m, rng = defaultRng) {
-    const st = clone(s0), me = st.turn, i = st.pos[me];
+    const st = clone(vtNow(s0)), me = st.turn, i = st.pos[me];
+    if (m.k === 'trade') { st.offer = m.offer; st.offers++; st.mover = me; vtNote(st, me, 'offer'); st.phase = 'offer'; st.turn = opp(me); return st; }
+    if (st.phase === 'offer') {
+      const o = st.offer, to = opp(o.from);
+      st.phase = 'roll'; vtNote(st, to, m.k);
+      if (m.k === 'yes') { o.give.forEach((x) => { st.own[x].s = to; }); o.want.forEach((x) => { st.own[x].s = o.from; }); st.cash[o.from] += o.wc - o.gc; st.cash[to] += o.gc - o.wc; }
+      st.offer = null; st.turn = st.mover; return st;
+    }
+    if (st.phase === 'auction') {
+      if (m.bid) { st.auc.bid = m.bid; st.auc.by = me; vtNote(st, me, 'bid', { n: m.bid }); st.turn = opp(me); return st; }
+      if (st.auc.by != null) vtAucEnd(st, st.auc.by); else if (st.auc.out) vtAucEnd(st, null); else { st.auc.out = true; st.turn = opp(me); }
+      return st;
+    }
+    if (m.t) { // administrar una propiedad
+      const o = st.own[m.i];
+      if (m.t === 'h') { st.cash[me] -= BOARDS.vtCost(m.i); o.l++; } else if (m.t === 's') { st.cash[me] += BOARDS.vtCost(m.i) / 2; o.l--; }
+      else if (m.t === 'm') { st.cash[me] += BOARDS.vtMort(m.i); o.m = 1; } else { st.cash[me] -= BOARDS.vtUnmort(m.i); delete o.m; }
+      vtNote(st, me, { h: 'build', s: 'sellh', m: 'mort', u: 'unm' }[m.t], { i: m.i }); return st;
+    }
     if (m.k === 'buy') { st.cash[me] -= VT.sq[i].p; st.own[i] = { s: me, l: 0 }; vtEv(st, 'buy', { i }); vtEnd(st); return st; }
     if (m.k === 'build') { st.cash[me] -= BOARDS.vtCost(i); st.own[i].l++; vtEv(st, 'build', { i }); vtEnd(st); return st; }
-    if (m.k === 'skip') { vtEnd(st); return st; }
+    if (m.k === 'skip') {
+      if (st.phase !== 'buy') { vtEnd(st); return st; }
+      st.auc = { i, bid: 0, by: null, out: false }; st.mover = me; st.phase = 'auction'; st.turn = opp(me); return st;
+    }
     const d = [rng(6) + 1, rng(6) + 1], dbl = d[0] === d[1];
-    st.log = [...st.log, { by: me, d, ev: [] }].slice(-5);
+    st.log = [...st.log, { by: me, d, ev: [] }].slice(-8);
     if (st.jail[me]) {
       if (m.k === 'pay') { st.cash[me] -= VT.bail; st.jail[me] = 0; vtEv(st, 'out'); }
+      else if (m.k === 'free') { st.free[me]--; st.jail[me] = 0; vtEv(st, 'out'); }
       else if (dbl) { st.jail[me] = 0; vtEv(st, 'out'); }
       else { st.jail[me]--; vtEv(st, 'stay'); vtEnd(st); return st; }
     } else if (dbl) { if (++st.dbl === 3) { vtJail(st); return st; } st.again = true; }
@@ -284,11 +368,12 @@ const vuelta = {
     const a = vtWorth(st, 0), b = vtWorth(st, 1);
     return { winner: a === b ? 'draw' : a > b ? 0 : 1, reason: 'rich' };
   },
-  view(st, seat) {
-    const o = opp(seat), two = (a) => [a[seat], a[o]];
+  view(st0, seat) {
+    const st = vtNow(st0), o = opp(seat), two = (a) => [a[seat], a[o]];
     return {
-      phase: st.phase, pos: two(st.pos), cash: two(st.cash), jail: two(st.jail), left: two(st.left), worth: [vtWorth(st, seat), vtWorth(st, o)],
-      own: Object.fromEntries(Object.entries(st.own).map(([i, x]) => [i, { s: x.s === seat ? 0 : 1, l: x.l }])),
+      phase: st.phase, len: st.len, free: two(st.free), auc: st.auc && { i: st.auc.i, bid: st.auc.bid, by: st.auc.by == null ? null : st.auc.by === seat ? 'me' : 'p' }, offers: VT_OFFERS - st.offers,
+      offer: st.offer && { ...st.offer, from: st.offer.from === seat ? 'me' : 'p' }, pos: two(st.pos), cash: two(st.cash), jail: two(st.jail), left: two(st.left), worth: [vtWorth(st, seat), vtWorth(st, o)],
+      own: Object.fromEntries(Object.entries(st.own).map(([i, x]) => [i, { s: x.s === seat ? 0 : 1, l: x.l, ...(x.m && { m: 1 }) }])),
       log: st.log.map((x) => ({ ...x, by: x.by === seat ? 'me' : 'p' })), last: st.log.length ? { by: st.log[st.log.length - 1].by === seat ? 'me' : 'p' } : null,
     };
   },

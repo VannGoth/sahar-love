@@ -134,9 +134,14 @@ function renderMesa(kind, data) {
     };
     acts.append(rb);
   } else {
-    const nb = el('button', 'btn gold', g ? t('c4Revenge') : t('boardNew'));
-    nb.onclick = () => { nb.disabled = true; mesaPost(kind, { act: 'new' }); };
-    acts.append(nb);
+    // Vuelta a Colombia pregunta cuánto quieren jugar
+    const lens = kind === 'vuelta' ? VT.lens : [0];
+    if (lens.length > 1) { acts.classList.add('len'); acts.append(el('p', 'mz-status', t('vtLenQ'))); }
+    lens.forEach((n) => {
+      const nb = el('button', 'btn ' + (n === 20 || n === 50 ? 'ghost' : 'gold'), n ? t('vtLen.' + n) : g ? t('c4Revenge') : t('boardNew'));
+      nb.onclick = () => { acts.querySelectorAll('.btn').forEach((x) => { x.disabled = true; }); mesaPost(kind, { act: 'new', ...(n && { len: n }) }); };
+      acts.append(nb);
+    });
   }
   body.append(acts);
   const sc = el('div', 'c4-score');
@@ -160,10 +165,11 @@ const mzBtn = (cls, txt, fn) => { const x = el('button', 'mj-claim ' + cls, txt)
 
 /* ----- Vuelta a Colombia ----- */
 const VT = SaharBoards.VUELTA;
-const VT_COL = ['#a16207', '#38bdf8', '#e879f9', '#fb923c', '#ef4444', '#facc15', '#22c55e'];
-// Las 24 casillas rodean una cuadrícula de 7×7; la salida está abajo a la derecha
-const vtCell = (i) => (i <= 6 ? [7, 7 - i] : i <= 12 ? [13 - i, 1] : i <= 18 ? [1, i - 11] : [i - 17, 7]);
-const vtHouses = (l) => (l === 2 ? '🏨' : l === 1 ? '🏠' : '');
+const VT_COL = ['#a16207', '#38bdf8', '#e879f9', '#fb923c', '#ef4444', '#facc15', '#22c55e', '#6366f1'];
+// Las 40 casillas rodean un tablero alto de 7×15, hecho para el móvil: lo que
+// pasa (dinero, dados, botones y jugadas) va en el centro. Salida: abajo a la derecha
+const vtCell = (i) => (i <= 6 ? [15, 7 - i] : i <= 20 ? [21 - i, 1] : i <= 26 ? [1, i - 19] : [i - 25, 7]);
+const vtHouses = (l) => (l === VT.top ? '🏨' : l ? '🏠' + (l > 1 ? num(l) : '') : '');
 function vtEvent(x) {
   if (x.e === 'card') return t('vtC.' + x.c);
   return t('vtE.' + x.e, { n: num(x.n || 0), g: x.i != null ? VT.sq[x.i].name : '' });
@@ -171,54 +177,107 @@ function vtEvent(x) {
 function drawVuelta(area, g, b, { my, live, fresh, sub }) {
   const v = g.v, grid = el('div', 'vt'), racer = [state.dice ? state.dice.racer : '🏎️', state.dice ? state.dice.partnerRacer : '🚗'];
   if (racer[0] === racer[1]) racer[1] = racer[0] === '🚗' ? '🛵' : '🚗';
-  const lastE = v.log[v.log.length - 1], by = v.last && v.last.by === 'p' ? 1 : 0;
+  const lastE = v.log[v.log.length - 1], lastD = v.log.slice().reverse().find((x) => x.d), by = v.last && v.last.by === 'p' ? 1 : 0;
+  const build = new Set(my ? g.moves.filter((m) => m.t === 'h').map((m) => m.i) : []), SB = SaharBoards;
+  if (v.auc) b.sel = null;
   VT.sq.forEach((q, i) => {
     const o = v.own[i], [r, c] = vtCell(i);
-    const e = el('button', 'vt-sq vt-' + q.t + (o ? ' own' + o.s : '') + (b.sel === i ? ' sel' : '')); e.type = 'button';
+    const e = el('button', 'vt-sq vt-' + q.t + (o ? ' own' + o.s : '') + (o && o.m ? ' mort' : '') + (b.sel === i ? ' sel' : '') + (build.has(i) ? ' can' : '')); e.type = 'button';
     e.style.gridArea = `${r}/${c}`;
     if (q.t === 'city') e.style.setProperty('--g', VT_COL[q.g]);
     e.append(el('span', 'em', q.em));
     if (q.p) e.append(el('span', 'cd', q.code || num(q.p)));
     if (o && o.l) e.append(el('span', 'ho', vtHouses(o.l)));
     const tk = el('span', 'tks');
-    [0, 1].forEach((s) => { if (v.pos[s] === i) tk.append(el('i', 't' + s + (fresh && by === s ? ' mv' : ''), racer[s])); });
+    [0, 1].forEach((s) => { if (v.pos[s] === i) tk.append(el('i', 't' + s + (fresh && by === s && lastE && lastE.d ? ' mv' : ''), racer[s])); });
     if (tk.childNodes.length) e.append(tk);
     e.setAttribute('aria-label', (q.name || q.t) + (q.p ? ` ${q.p}` : ''));
     e.onclick = () => { if (!q.p) return; b.sel = b.sel === i ? null : i; haptic(5); mesaRedraw('vuelta'); };
     grid.append(e);
   });
-  // Centro: dinero de los dos, dados y la casilla elegida
   const mid = el('div', 'vt-mid'), money = el('div', 'vt-cash');
-  [0, 1].forEach((s) => { const x = el('div', 'c' + s); x.append(el('b', null, `${racer[s]} ${num(v.cash[s])} 🪙`), el('small', null, `${v.jail[s] ? '🔒 ' : ''}${t('vtWorth')}: ${num(v.worth[s])}`)); money.append(x); });
+  [0, 1].forEach((s) => { const x = el('div', 'c' + s); x.append(el('b', null, `${racer[s]} ${num(v.cash[s])} 🪙`), el('small', null, `${v.jail[s] ? '🔒 ' : ''}${v.free[s] ? '🎟️ ' : ''}${t('vtWorth')}: ${num(v.worth[s])}`)); money.append(x); });
   mid.append(money);
-  if (lastE) { const d = el('div', 'vt-dice'); lastE.d.forEach((n) => d.append(dieEl(n, fresh ? 'roll' : ''))); mid.append(d); }
-  const show = b.sel != null ? b.sel : v.phase !== 'roll' ? v.pos[g.turn === 'me' ? 0 : 1] : null;
+  if (lastD) { const d = el('div', 'vt-dice'); lastD.d.forEach((n) => d.append(dieEl(n, fresh && lastD === lastE && v.phase === 'roll' ? 'roll' : ''))); mid.append(d); }
+  // La casilla elegida (o donde se cayó): precio, dueño y lo que cobra en cada nivel
+  const show = v.auc ? v.auc.i : b.sel != null ? b.sel : v.phase === 'buy' || v.phase === 'build' ? v.pos[g.turn === 'me' ? 0 : 1] : null;
   if (show != null && VT.sq[show].p) {
     const q = VT.sq[show], o = v.own[show], i = el('div', 'vt-info');
     if (q.t === 'city') i.style.setProperty('--g', VT_COL[q.g]);
-    i.append(el('b', null, `${q.em} ${q.name} · ${num(q.p)} 🪙`), el('small', null, `${o ? (o.s ? pName() : t('you')) + ' ' + vtHouses(o.l) : t('vtFree')} · ${t('vtRent', { n: num(SaharBoards.vtRent(v.own, show)) })}`));
+    i.append(el('b', null, `${q.em} ${q.name} · ${num(q.p)} 🪙`), el('small', null, `${o ? (o.s ? pName() : t('you')) + ' ' + vtHouses(o.l) : t('vtFree')} · ${o && o.m ? t('vtMorted') : t('vtRent', { n: num(SB.vtRent(v.own, show)) })}`));
+    if (q.t === 'city') {
+      const lv = el('div', 'lv');
+      for (let l = 1; l <= VT.top; l++) { const x = el('span', o && o.l === l ? 'on' : ''); x.append(el('i', null, vtHouses(l)), num(SaharBoards.vtRent({ ...v.own, [show]: { s: o ? o.s : 0, l } }, show))); lv.append(x); }
+      i.append(lv);
+    }
     mid.append(i);
   }
-  grid.append(mid); area.append(grid);
-  if (live) sub.textContent = t('vtTurns', { a: num(v.left[0]), b: num(v.left[1]), p: pName() });
-  // Botones de la jugada
-  if (my) {
-    const acts = el('div', 'mj-claims'), at = VT.sq[v.pos[0]], jail = v.jail[0] > 0;
-    if (v.phase === 'roll') {
-      acts.append(mzBtn('act', `🎲 ${jail ? t('vtTry') : t('cgRoll')}`, () => mesaMove('vuelta', g, 'roll')));
-      if (g.moves.some((m) => m.k === 'pay')) acts.append(mzBtn('hu', `🔓 ${t('vtPay', { n: num(VT.bail) })}`, () => mesaMove('vuelta', g, 'pay')));
-    } else {
-      const build = v.phase === 'build';
-      acts.append(mzBtn('hu', build ? `🏠 ${t('vtBuild', { g: at.name, n: num(SaharBoards.vtCost(v.pos[0])) })}` : `🛒 ${t('vtBuy', { g: at.name, n: num(at.p) })}`, () => mesaMove('vuelta', g, v.phase)),
-        mzBtn('', t('vtSkip'), () => mesaMove('vuelta', g, 'skip')));
-    }
-    area.append(acts);
+  if (v.auc && live) mid.append(el('div', 'vt-deal', `🔨 ${t('vtAucInfo', { g: VT.sq[v.auc.i].name })}: ${num(v.auc.bid)} 🪙${v.auc.by ? ` · ${v.auc.by === 'me' ? t('you') : pName()}` : ''}`));
+  if (v.offer && live) {
+    // Siempre visto desde quien mira: lo que da y lo que recibe
+    const mine = v.offer.from === 'me', side = (ids, cash) => [...ids.map((x) => `${VT.sq[x].em} ${VT.sq[x].name}`), cash ? `${num(cash)} 🪙` : ''].filter(Boolean).join(' · ') || '—';
+    const d = el('div', 'vt-deal'), G2 = side(v.offer.give, v.offer.gc), W2 = side(v.offer.want, v.offer.wc);
+    d.append(el('b', null, `🤝 ${t('vtTradeQ', { p: pName() })}`), el('p', null, `${t('vtGive')}: ${mine ? G2 : W2}`), el('p', null, `${t('vtGet')}: ${mine ? W2 : G2}`)); mid.append(d);
   }
-  // Las últimas tiradas, la más nueva arriba
+  if (my) {
+    const acts = el('div', 'mj-claims'), at = VT.sq[v.pos[0]], can = (k) => g.moves.some((m) => m.k === k), go = (k) => () => mesaMove('vuelta', g, k);
+    const small = el('div', 'vt-two');
+    if (v.phase === 'offer') { if (can('yes')) acts.append(mzBtn('hu', `🤝 ${t('vtYes')}`, go('yes'))); acts.append(mzBtn('', t('vtNo'), go('no'))); }
+    else if (v.phase === 'auction') {
+      const bids = el('div', 'vt-two'); g.moves.filter((m) => m.bid).forEach((m) => bids.append(mzBtn('hu', t('vtBid', { n: num(m.bid) }), go(m.k)))); acts.append(bids, mzBtn('', t('vtPass'), go('pass')));
+    } else {
+      // Administrar la ciudad tocada
+      if (b.sel != null) {
+        const s = b.sel, has = (k) => can(k + s);
+        if (has('h')) acts.append(mzBtn('hu', `🏠 ${t('vtBuild', { g: VT.sq[s].name, n: num(SB.vtCost(s)) })}`, go('h' + s)));
+        if (has('s')) small.append(mzBtn('', t('vtSellH', { n: num(SB.vtCost(s) / 2) }), go('s' + s)));
+        if (has('m')) small.append(mzBtn('', `🏦 ${t('vtMort', { n: num(SB.vtMort(s)) })}`, go('m' + s)));
+        if (has('u')) small.append(mzBtn('', `🏦 ${t('vtUnm', { n: num(SB.vtUnmort(s)) })}`, go('u' + s)));
+      }
+      if (v.phase === 'roll') {
+        acts.append(mzBtn('act', `🎲 ${v.jail[0] ? t('vtTry') : t('cgRoll')}`, go('roll')));
+        if (can('free')) acts.append(mzBtn('hu', `🎟️ ${t('vtUseFree')}`, go('free')));
+        if (can('pay')) acts.append(mzBtn('hu', `🔓 ${t('vtPay', { n: num(VT.bail) })}`, go('pay')));
+        if (v.offers > 0 && Object.keys(v.own).length) small.append(mzBtn('', `🤝 ${t('vtTrade')}`, () => vtTradeSheet(g)));
+      } else {
+        if (can('build')) acts.append(mzBtn('hu', `🏠 ${t('vtBuild', { g: at.name, n: num(SB.vtCost(v.pos[0])) })}`, go('build')));
+        if (can('buy')) acts.append(mzBtn('hu', `🛒 ${t('vtBuy', { g: at.name, n: num(at.p) })}`, go('buy')));
+        acts.append(mzBtn('', v.phase === 'buy' ? `🔨 ${t('vtAuction')}` : t('vtSkip'), go('skip')));
+      }
+    }
+    if (small.childNodes.length) acts.append(small);
+    mid.append(acts);
+  }
   const log = el('div', 'vt-log');
-  v.log.slice().reverse().slice(0, 4).forEach((x) => log.append(el('p', x.by === 'me' ? 'me' : 'p', `${x.by === 'me' ? t('you') : pName()}: 🎲 ${num(x.d[0] + x.d[1])}${x.ev.length ? ' · ' + x.ev.map(vtEvent).join(' · ') : ''}`)));
-  area.append(log);
+  if (build.size && b.sel == null) log.append(el('p', 'tip', '🏗️ ' + t('vtCan')));
+  v.log.slice().reverse().forEach((x) => log.append(el('p', x.by === 'me' ? 'me' : 'p', `${x.by === 'me' ? t('you') : pName()}:${x.d ? ` 🎲 ${num(x.d[0] + x.d[1])}` : ''}${x.ev.length ? (x.d ? ' · ' : ' ') + x.ev.map(vtEvent).join(' · ') : ''}`)));
+  mid.append(log); grid.append(mid); area.append(grid);
+  if (live) sub.textContent = t('vtTurns', { a: num(v.left[0]), b: num(v.left[1]), p: pName() });
   if (fresh && lastE && lastE.ev.some((x) => x.e === 'jail')) setTimeout(() => { const [x, y] = centerOf(grid); FX.burst(x, y, 24, { emoji: '🚓' }); }, 300);
+}
+
+// Hoja para preparar un trato: se tocan las ciudades (sin casas) y se elige el dinero
+function vtTradeSheet(g) {
+  const old = $('vtTrade'); if (old) old.remove();
+  const v = g.v, ov = el('div', 'ring-ov'), box = el('div', 'ring-box vt-trade'), pick = [new Set(), new Set()], cash = [0, 0]; ov.id = 'vtTrade';
+  box.append(el('h2', null, `🤝 ${t('vtTradeQ', { p: pName() })}`));
+  const send = el('button', 'btn gold', t('vtSend'));
+  const upd = () => { send.disabled = !(pick[0].size + cash[0]) && !(pick[1].size + cash[1]); };
+  [0, 1].forEach((s) => {
+    const part = el('div', 'vt-part c' + s), chips = el('div', 'ring-chips');
+    Object.entries(v.own).filter(([, o]) => o.s === s && !o.l).forEach(([i, o]) => {
+      const q = VT.sq[i], c = el('button', 'pill', `${q.em} ${q.name}${o.m ? ' 🏦' : ''}`); c.type = 'button';
+      if (q.t === 'city') c.style.borderInlineStart = `6px solid ${VT_COL[q.g]}`;
+      c.onclick = () => { if (pick[s].has(i)) pick[s].delete(i); else pick[s].add(i); c.classList.toggle('on'); haptic(5); upd(); };
+      chips.append(c);
+    });
+    const row = el('div', 'vt-money'), n = el('b', null, `${num(0)} 🪙`), step = (d) => { const x = el('button', 'chip-btn', (d > 0 ? '+' : '−') + num(Math.abs(d))); x.type = 'button'; x.onclick = () => { cash[s] = Math.max(0, Math.min(v.cash[s], cash[s] + d)); n.textContent = `${num(cash[s])} 🪙`; haptic(5); upd(); }; return x; };
+    row.append(step(-50), step(-10), n, step(10), step(50));
+    part.append(el('h4', null, t(s ? 'vtGet' : 'vtGive')), chips, el('small', null, t('vtMoney')), row); box.append(part);
+  });
+  const c = el('button', 'btn ghost', t('cancel')); c.onclick = () => ov.remove();
+  send.onclick = () => { ov.remove(); mesaMove('vuelta', g, `t|${[...pick[0]].join(',')}|${[...pick[1]].join(',')}|${cash[0]}|${cash[1]}`); };
+  upd(); box.append(send, c); ov.append(box); ov.onclick = (e) => { if (e.target === ov) ov.remove(); }; document.body.append(ov);
 }
 
 /* ----- Parqués ----- */

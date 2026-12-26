@@ -788,26 +788,63 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       for (const k of ['mahjong', 'takht', 'dooz']) assert.strictEqual((await mesa('p1', { game: k, act: 'new' })).status, 400, k + ' ya no está');
       // Vuelta a Colombia
       const VC = MS.GAMES.vuelta;
+      assert.ok(BD.VUELTA.sq.length === 40 && BD.VUELTA.sq.filter((q) => q.t === 'city').length === 22 && new Set(BD.VUELTA.sq.map((q) => q.code).filter(Boolean)).size === 22);
       let vs = VC.apply(VC.init(), { k: 'roll' }, rolls(1, 2));
       assert.ok(vs.phase === 'buy' && vs.turn === 0 && vs.pos[0] === 3);
       vs = VC.apply(vs, { k: 'buy' });
-      assert.ok(vs.cash[0] === 940 && vs.own[3].s === 0 && vs.turn === 1);
+      assert.ok(vs.cash[0] === 1420 && vs.own[3].s === 0 && vs.turn === 1);
       vs = VC.apply(vs, { k: 'roll' }, rolls(1, 2));
-      assert.ok(vs.cash[1] === 988 && vs.cash[0] === 952 && vs.turn === 0, 'alquiler 20 %');
-      vs.own[1] = { s: 0, l: 0 }; assert.strictEqual(BD.vtRent(vs.own, 3), 24, 'con la pareja, doble');
-      vs.pos[0] = 16; vs = VC.apply(vs, { k: 'roll' }, rolls(1, 1));
+      assert.ok(vs.cash[1] === 1492 && vs.cash[0] === 1428 && vs.turn === 0, 'alquiler 10 %');
+      assert.ok(!VC.moves(vs).some((m) => m.t === 'h'), 'sin el color completo no se construye antes de tirar');
+      vs.own[1] = { s: 0, l: 0 }; assert.strictEqual(BD.vtRent(vs.own, 3), 16, 'color completo: doble');
+      const vh = VC.apply(vs, VC.moves(vs).find((m) => m.k === 'h3'));
+      assert.ok(vh.own[3].l === 1 && vh.cash[0] === vs.cash[0] - 40 && vh.turn === 0 && VC.moves(vh)[0].k === 'roll', 'construye y sigue su turno');
+      const vbus = {}; [5, 15, 25, 35].forEach((x, n) => { vbus[x] = { s: 0, l: 0 }; assert.strictEqual(BD.vtRent(vbus, x), [25, 50, 100, 200][n]); });
+      vs.own = { 3: { s: 0, l: 0 } }; vs.pos[0] = 24; vs = VC.apply(vs, { k: 'roll' }, rolls(1, 1));
       assert.ok(vs.pos[0] === 6 && vs.jail[0] === 2 && vs.turn === 1, 'la policía lleva a la cárcel aunque saque dobles');
-      vs.turn = 0; const vp = VC.apply(vs, { k: 'pay' }, rolls(1, 5));
-      assert.ok(vp.jail[0] === 0 && vp.pos[0] === 12 && vp.cash[0] === vs.cash[0] - 50 + 50);
-      const vb = { ...VC.init(), pos: [20, 0], cash: [30, 1000], own: { 1: { s: 0, l: 1 }, 23: { s: 1, l: 2 } } };
+      vs.turn = 0; const vp = VC.apply(vs, { k: 'pay' }, rolls(6, 5));
+      assert.ok(vp.jail[0] === 0 && vp.pos[0] === 17 && vp.cash[0] <= vs.cash[0] + 200);
+      const vb = { ...VC.init(), pos: [36, 0], cash: [30, 1000], own: { 1: { s: 0, l: 1 }, 39: { s: 1, l: 5 } } };
       const vr = VC.apply(vb, { k: 'roll' }, rolls(1, 2));
-      assert.ok(VC.result(vr).winner === 1 && VC.result(vr).reason === 'broke' && vr.cash[0] === 0 && vr.cash[1] === 1075, 'quiebra: paga lo que tiene');
+      assert.ok(VC.result(vr).winner === 1 && VC.result(vr).reason === 'broke' && vr.cash[0] === 0 && vr.cash[1] === 1085 && vr.own[1].m === 1, 'quiebra: paga lo que tiene');
+      const back = VC.apply({ ...VC.init(), pos: [0, 0], cash: [1500, 1500] }, { k: 'roll' }, rolls(1, 1, 14));
+      assert.ok(back.pos[0] === 39 && back.cash[0] === 1500, 'retroceder no paga la salida');
+      // Una partida del tablero pequeño (24 casillas) sigue en el grande
+      const v1 = { turn: 0, phase: 'roll', pos: [23, 11], cash: [500, 400], own: { 23: { s: 0, l: 2 }, 11: { s: 1, l: 1 } }, jail: [0, 0], left: [9, 9], dbl: 0, again: false, broke: null, log: [{ by: 0, d: [1, 2], ev: [{ e: 'buy', i: 23 }] }] };
+      const v2 = VC.view(v1, 0);
+      assert.ok(v2.pos[0] === 39 && v2.pos[1] === 19 && v2.own[39].l === 5 && v2.own[19].s === 1 && v2.log[0].ev[0].i === 39 && v2.left[0] === 9);
+      assert.ok(VC.apply(v1, VC.moves(v1)[0]).v === 2);
+      // Subasta: la gana quien puja más y el turno sigue su curso
+      let au = VC.apply(VC.apply(VC.init(), { k: 'roll' }, rolls(1, 2)), { k: 'skip' });
+      assert.ok(au.phase === 'auction' && au.turn === 1);
+      for (const k of ['a50', 'a10', 'pass']) au = VC.apply(au, VC.moves(au).find((m) => m.k === k));
+      assert.ok(au.own[3].s === 0 && au.cash[0] === 1440 && au.turn === 1 && au.phase === 'roll' && au.left[0] === 19);
+      let nb = VC.apply(VC.apply(VC.init(), { k: 'roll' }, rolls(1, 2)), { k: 'skip' }); nb = VC.apply(VC.apply(nb, { k: 'pass' }), { k: 'pass' });
+      assert.ok(!nb.own[3] && nb.turn === 1, 'si nadie puja, queda libre');
+      // Hipoteca, vender casas y carta de salida
+      let hp = { ...VC.init(), own: { 3: { s: 0, l: 1 }, 5: { s: 0, l: 0 } } };
+      hp = VC.apply(hp, VC.moves(hp).find((m) => m.k === 's3')); hp = VC.apply(hp, VC.moves(hp).find((m) => m.k === 'm3'));
+      assert.ok(hp.cash[0] === 1560 && hp.own[3].m === 1 && BD.vtRent(hp.own, 3) === 0 && hp.turn === 0);
+      hp = VC.apply(hp, VC.moves(hp).find((m) => m.k === 'u3')); assert.ok(hp.cash[0] === 1510 && !hp.own[3].m, 'quitarla cuesta 10 % más');
+      const fr = VC.apply({ ...VC.init(), pos: [6, 0], jail: [2, 0], free: [1, 0] }, { k: 'free' }, rolls(3, 1)); assert.ok(fr.pos[0] === 10 && fr.free[0] === 0 && fr.cash[0] === 1500);
+      // Tratos: solo lo propio, sin casas y con dinero que se tiene
+      const deal = { ...VC.init(), own: { 3: { s: 0, l: 0 }, 9: { s: 1, l: 0 }, 10: { s: 1, l: 2 } } };
+      for (const bad of ['t|9||0|10', 't|3|10|0|0', 't|3||9999|0', 't||||', 't|||0|0', 't|3|9|-5|0', 'x']) assert.strictEqual(VC.custom(deal, bad), null, bad);
+      let td = VC.apply(deal, VC.custom(deal, 't|3|9|100|0'));
+      assert.ok(td.phase === 'offer' && td.turn === 1 && VC.moves(td).map((m) => m.k).join() === 'yes,no' && VC.view(td, 1).offer.from === 'p');
+      const no = VC.apply(td, { k: 'no' }); assert.ok(no.own[3].s === 0 && no.turn === 0 && no.cash[0] === 1500);
+      td = VC.apply(td, { k: 'yes' }); assert.ok(td.own[3].s === 1 && td.own[9].s === 0 && td.cash[0] === 1400 && td.cash[1] === 1600 && td.turn === 0 && td.phase === 'roll');
+      assert.strictEqual(VC.custom({ ...td, offers: 2 }, 't|9||0|10'), null, 'dos propuestas por turno');
+      const long = (await mesa('p1', { game: 'vuelta', act: 'new', len: 100 })).json.play.mesa.vuelta.game;
+      assert.ok(long.v.left[0] === 100 && long.v.cash[0] === 1500, 'partida larga');
+      await mesa('p1', { game: 'vuelta', act: 'resign' });
+      assert.deepStrictEqual(VC.init(undefined, { len: 9999 }).left, [20, 20], 'duración no válida');
       let vg = (await mesa('p1', { game: 'vuelta', act: 'new' })).json.play.mesa.vuelta.game;
-      assert.ok(vg.turn === 'me' && vg.v.cash[0] === 1000);
-      assert.strictEqual((await mesa('p2', { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 400, 'no es su turno');
-      assert.strictEqual((await mesa('p1', { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'buy' })).status, 400, 'jugada que no toca');
-      assert.strictEqual((await mesa('p1', { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 200);
-      assert.strictEqual((await mesa('p1', { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 400, 'doble toque');
+      const vu = vg.turn === 'me' ? 'p1' : 'p2', vo = vu === 'p1' ? 'p2' : 'p1'; // empieza quien perdió la anterior
+      assert.strictEqual((await mesa(vo, { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 400, 'no es su turno');
+      assert.strictEqual((await mesa(vu, { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'buy' })).status, 400, 'jugada que no toca');
+      assert.strictEqual((await mesa(vu, { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 200);
+      assert.strictEqual((await mesa(vu, { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 400, 'doble toque');
       // Parqués: salir con pares, comer, seguros y tres pares
       const PQ = MS.GAMES.parques;
       let pq = PQ.apply(PQ.init(), { k: 'roll' }, rolls(2, 3));
@@ -837,7 +874,7 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       // Todas las partidas terminan jugando al azar
       for (const [k, G] of Object.entries(MS.GAMES)) for (let n = 0; n < 5; n++) {
         let sx = G.init(), c = 0;
-        while (!G.result(sx)) { const ms = G.moves(sx).slice(); assert.ok(ms.length && ++c < 5000, k + ' atascado'); sx = G.apply(sx, ms[Math.floor(Math.random() * ms.length)]); G.view(sx, 0); G.view(sx, 1); }
+        while (!G.result(sx)) { const ms = G.moves(sx).slice(); assert.ok(ms.length && ++c < 20000, k + ' atascado'); sx = G.apply(sx, ms[Math.floor(Math.random() * ms.length)]); G.view(sx, 0); G.view(sx, 1); }
       }
       // Rendirse pronto no da puntos
       assert.strictEqual((await mesa('p1', { game: 'pasur', act: 'resign' })).json.play.mesa.pasur.wins.p, 0);

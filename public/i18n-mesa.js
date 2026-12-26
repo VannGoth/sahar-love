@@ -12,7 +12,10 @@
     vtSkip vtPay vtTry vtTurns vtWorth vtFree vtRent vtE.start vtE.rent vtE.tax vtE.jail vtE.out vtE.stay
     vtE.sold vtE.buy vtE.build vtE.fest vtC.0 vtC.1 vtC.2 vtC.3 vtC.4 vtC.5 vtC.6 vtC.7 rsn.rich rsn.broke
     rsn.home parquesTitle parquesIntro parquesHow pqTries pqPick pqE.cap pqE.home pqE.out pqE.crown pqE.none
-    mjsTitle mjsLeft mjsIntro mjsHow mjsTurn mjsHint mjsMixed mjsPts secRace secCards`.split(/\s+/);
+    mjsTitle mjsLeft mjsIntro mjsHow mjsTurn mjsHint mjsMixed mjsPts secRace secCards
+    vtC.8 vtC.9 vtC.10 vtC.11 vtC.12 vtC.13 vtC.14 vtC.15 vtLenQ vtLen.20 vtLen.50 vtLen.100 vtCan
+    vtAuction vtBid vtPass vtAucInfo vtTrade vtTradeQ vtGive vtGet vtMoney vtSend vtYes vtNo vtSellH vtMort
+    vtUnm vtMorted vtUseFree vtE.bid vtE.won vtE.nobid vtE.offer vtE.yes vtE.no vtE.mort vtE.unm vtE.sellh vtC.16`.split(/\s+/);
   const RAW = {
     es: `Pasur
 El juego de cartas de las tardes en familia en Irán: suma once. Ganar: +4 puntos.
@@ -83,7 +86,7 @@ Escribir
 🇨🇴 Juegos de Colombia
 Vuelta a Colombia
 Compren ciudades, pongan casas y cobren alquiler, de Leticia a Bogotá. Ganar: +5 puntos.
-Cada uno empieza con 1000 🪙 y tiene 20 turnos. Tira los dos dados y avanza; con dobles tiras otra vez.¶Si caes en una ciudad libre, puedes comprarla. Si es del otro, pagas alquiler. Si es tuya, puedes poner una casa 🏠 y después un hotel 🏨.¶Con las dos ciudades del mismo color, el alquiler vale el doble. Al pasar por la salida cobras 200.¶Tres dobles seguidos o la policía 🚓 te mandan a la cárcel: sales con dobles, pagando 50 o tras dos intentos.¶Si no te alcanza para pagar, el banco compra tus cosas a mitad de precio. Gana quien tenga más al final, o quien no quiebre.
+Elijan la duración: 20, 50 o 100 turnos cada uno. Los tiempos son aproximados y pueden parar y seguir otro día.¶Cada uno empieza con 1500 🪙. Tira los dos dados y avanza; con dobles tiras otra vez.¶Si caes en una ciudad libre, puedes comprarla. Si es del otro, pagas alquiler. Si es tuya, puedes construir: hasta cuatro casas 🏠 y después un hotel 🏨.¶Con todas las ciudades de un color, el alquiler vale el doble y puedes construir en ellas antes de tirar. Con más transportes, cobras más por cada uno.¶Al pasar por la salida cobras 200.¶Tres dobles seguidos o la policía 🚓 te mandan a la cárcel: sales con dobles, pagando 50 o tras dos intentos.¶Si no te alcanza para pagar, el banco compra tus cosas a mitad de precio. Gana quien tenga más al final, o quien no quiebre.¶Si no compras una ciudad, se subasta entre los dos.¶Antes de tirar puedes tocar tus ciudades para construir, vender casas o hipotecar. Una ciudad hipotecada no cobra alquiler.¶🤝 Negociar: cambien ciudades sin casas y dinero. Hay dos propuestas por turno.
 Tirar los dados
 Comprar {g} por {n}
 Construir en {g} por {n}
@@ -134,7 +137,47 @@ Pista
 Se mezclaron las fichas: no quedaban parejas
 Puntos: tú {a} · {p} {b}
 🏁 Carreras
-🃏 Cartas y memoria`,
+🃏 Cartas y memoria
+Gana el concurso de salsa en Cali: +120
+Arreglos: −25 por cada casa
+Sigue hasta el próximo transporte
+Encuentra una esmeralda en Muzo: +150
+Multa por pico y placa: −80
+Se le olvidó algo: retrocede 3
+Serenata vallenata para el otro: le da 30
+Los vecinos ayudan: una casa gratis en su ciudad más barata
+¿Cuánto quieren jugar?
+Corta · unos 25 min
+Media · alrededor de 1 h
+Larga · unas 2 h
+Toca una ciudad con borde verde para construir
+Subastar
+Ofrecer {n}
+Retirarse
+Subasta de {g}
+Negociar
+Trato con {p}
+Das
+Recibes
+Dinero
+Enviar propuesta
+Aceptar
+Rechazar
+Vender una casa: +{n}
+Hipotecar: +{n}
+Quitar hipoteca: −{n}
+Hipotecada
+Usar la carta de salida
+Ofrece {n}
+Gana la subasta de {g} por {n}
+Nadie quiso {g}
+Propone un trato
+Acepta el trato 🤝
+Rechaza el trato
+Hipoteca {g}
+Quita la hipoteca de {g}
+Vende una casa de {g}
+Carta para salir gratis de la cárcel 🎟️`,
     en: `Pasur
 The card game of Iranian family evenings: make eleven. Win: +4 points.
 Play a card and take table cards that add up to 11 with it (Ace = 1).¶A queen takes a queen, a king takes a king, a jack takes everything except kings and queens.¶Sur: clear the table without a jack, +5.¶At the end: 7+ clubs 7, each ace 1, each jack 1, 2 of clubs 2, 10 of diamonds 3.
@@ -204,7 +247,7 @@ Write
 🇨🇴 Games from Colombia
 Around Colombia
 Buy cities, build houses and collect rent, from Leticia to Bogotá. Win: +5 points.
-You each start with 1000 🪙 and have 20 turns. Roll two dice and move; doubles roll again.¶Land on a free city and you can buy it. If it belongs to the other, you pay rent. If it is yours, you can build a house 🏠 and then a hotel 🏨.¶With both cities of a colour, rent doubles. Passing the start earns 200.¶Three doubles in a row or the police 🚓 send you to jail: leave with doubles, by paying 50 or after two tries.¶If you can't pay, the bank buys your things at half price. Whoever has more at the end, or doesn't go broke, wins.
+Choose the length: 20, 50 or 100 turns each. Times are approximate, and you can stop and carry on another day.¶You each start with 1500 🪙. Roll two dice and move; doubles roll again.¶Land on a free city and you can buy it. If it belongs to the other, you pay rent. If it is yours, you can build: up to four houses 🏠, then a hotel 🏨.¶With every city of a colour, rent doubles and you can build there before rolling. The more transport you own, the more each one earns.¶Passing the start earns 200.¶Three doubles in a row or the police 🚓 send you to jail: leave with doubles, by paying 50 or after two tries.¶If you can't pay, the bank buys your things at half price. Whoever has more at the end, or doesn't go broke, wins.¶If you don't buy a city, it is auctioned between you.¶Before rolling, tap your cities to build, sell houses or mortgage. A mortgaged city earns no rent.¶🤝 Trade: swap cities without houses, and money. You get two offers per turn.
 Roll the dice
 Buy {g} for {n}
 Build in {g} for {n}
@@ -255,7 +298,47 @@ Hint
 Tiles were shuffled: no pairs were left
 Points: you {a} · {p} {b}
 🏁 Races
-🃏 Cards and memory`,
+🃏 Cards and memory
+Wins the salsa contest in Cali: +120
+Repairs: −25 per house
+On to the next transport
+Finds an emerald in Muzo: +150
+Driving ban fine: −80
+Forgot something: 3 squares back
+A vallenato serenade for the other: gives 30
+The neighbours help: a free house in the cheapest city
+How long do you want to play?
+Short · about 25 min
+Medium · about 1 h
+Long · about 2 h
+Tap a city with a green border to build
+Auction
+Bid {n}
+Drop out
+Auction for {g}
+Trade
+Deal with {p}
+You give
+You get
+Money
+Send offer
+Accept
+Decline
+Sell a house: +{n}
+Mortgage: +{n}
+Lift mortgage: −{n}
+Mortgaged
+Use the get-out card
+Bids {n}
+Wins {g} at auction for {n}
+Nobody wanted {g}
+Proposes a deal
+Accepts the deal 🤝
+Declines the deal
+Mortgages {g}
+Lifts the mortgage on {g}
+Sells a house in {g}
+Card to leave jail for free 🎟️`,
     de: `Pasur
 Das Kartenspiel iranischer Familienabende: Bilde elf. Sieg: +4 Punkte.
 Spiel eine Karte und nimm Tischkarten, die mit ihr 11 ergeben (Ass = 1).¶Dame nimmt Dame, König nimmt König, der Bube nimmt alles außer Königen und Damen.¶Sur: den Tisch ohne Buben leeren, +5.¶Am Ende: ab 7 Kreuz 7, jedes Ass 1, jeder Bube 1, Kreuz 2 zählt 2, Karo 10 zählt 3.
@@ -325,7 +408,7 @@ Schreiben
 🇨🇴 Spiele aus Kolumbien
 Kolumbien-Rundreise
 Kauft Städte, baut Häuser und kassiert Miete, von Leticia bis Bogotá. Sieg: +5 Punkte.
-Jeder startet mit 1000 🪙 und hat 20 Züge. Würfle mit zwei Würfeln und zieh; bei einem Pasch würfelst du nochmal.¶Eine freie Stadt kannst du kaufen. Gehört sie dem anderen, zahlst du Miete. Gehört sie dir, kannst du ein Haus 🏠 und danach ein Hotel 🏨 bauen.¶Mit beiden Städten einer Farbe verdoppelt sich die Miete. Wer über Start kommt, erhält 200.¶Drei Pasche in Folge oder die Polizei 🚓 bringen dich ins Gefängnis: raus mit Pasch, für 50 oder nach zwei Versuchen.¶Reicht das Geld nicht, kauft die Bank deinen Besitz zum halben Preis. Es gewinnt, wer am Ende mehr hat oder nicht pleitegeht.
+Wählt die Länge: je 20, 50 oder 100 Züge. Die Zeiten sind ungefähr, ihr könnt jederzeit pausieren und später weiterspielen.¶Jeder startet mit 1500 🪙. Würfle mit zwei Würfeln und zieh; bei einem Pasch würfelst du nochmal.¶Eine freie Stadt kannst du kaufen. Gehört sie dem anderen, zahlst du Miete. Gehört sie dir, kannst du bauen: bis zu vier Häuser 🏠, danach ein Hotel 🏨.¶Mit allen Städten einer Farbe verdoppelt sich die Miete, und du kannst dort vor dem Würfeln bauen. Je mehr Verkehrsmittel du hast, desto mehr bringt jedes ein.¶Wer über Start kommt, erhält 200.¶Drei Pasche in Folge oder die Polizei 🚓 bringen dich ins Gefängnis: raus mit Pasch, für 50 oder nach zwei Versuchen.¶Reicht das Geld nicht, kauft die Bank deinen Besitz zum halben Preis. Es gewinnt, wer am Ende mehr hat oder nicht pleitegeht.¶Kaufst du eine Stadt nicht, wird sie unter euch versteigert.¶Vor dem Würfeln kannst du deine Städte antippen, um zu bauen, Häuser zu verkaufen oder eine Hypothek aufzunehmen. Mit Hypothek gibt es keine Miete.¶🤝 Verhandeln: Tauscht Städte ohne Häuser und Geld. Pro Zug sind zwei Angebote möglich.
 Würfeln
 {g} für {n} kaufen
 In {g} für {n} bauen
@@ -376,7 +459,47 @@ Tipp
 Neu gemischt: Es gab keine Paare mehr
 Punkte: du {a} · {p} {b}
 🏁 Rennen
-🃏 Karten und Gedächtnis`,
+🃏 Karten und Gedächtnis
+Gewinnt den Salsa-Wettbewerb in Cali: +120
+Reparaturen: −25 pro Haus
+Weiter zum nächsten Verkehrsmittel
+Findet einen Smaragd in Muzo: +150
+Strafe wegen Fahrverbot: −80
+Etwas vergessen: 3 Felder zurück
+Vallenato-Ständchen für den anderen: gibt 30
+Die Nachbarn helfen: ein Gratishaus in der günstigsten Stadt
+Wie lange möchtet ihr spielen?
+Kurz · etwa 25 Min.
+Mittel · etwa 1 Std.
+Lang · etwa 2 Std.
+Tippe eine grün umrandete Stadt an, um zu bauen
+Versteigern
+{n} bieten
+Aussteigen
+Versteigerung: {g}
+Verhandeln
+Handel mit {p}
+Du gibst
+Du bekommst
+Geld
+Angebot senden
+Annehmen
+Ablehnen
+Haus verkaufen: +{n}
+Hypothek aufnehmen: +{n}
+Hypothek ablösen: −{n}
+Mit Hypothek
+Freikarte benutzen
+Bietet {n}
+Ersteigert {g} für {n}
+Niemand wollte {g}
+Schlägt einen Handel vor
+Nimmt den Handel an 🤝
+Lehnt den Handel ab
+Hypothek auf {g}
+Löst die Hypothek auf {g} ab
+Verkauft ein Haus in {g}
+Freikarte aus dem Gefängnis 🎟️`,
     fa: `پاسور (چهار برگ)
 بازی ورق شب‌های خانوادگی: یازده بساز. برد: ۴+ امتیاز.
 یک ورق بازی کن و ورق‌هایی را که با آن یازده می‌شوند بردار (آس = ۱).¶بی‌بی با بی‌بی، شاه با شاه؛ سرباز همه را جز شاه و بی‌بی برمی‌دارد.¶سور: زمین را بدون سرباز خالی کن، ۵+.¶در پایان: ۷ خاج یا بیشتر ۷، هر آس ۱، هر سرباز ۱، دوی خاج ۲، ده خشت ۳.
@@ -446,7 +569,7 @@ Punkte: du {a} · {p} {b}
 🇨🇴 بازی‌های کلمبیا
 دور کلمبیا
 شهر بخرید، خانه بسازید و اجاره بگیرید، از لتیسیا تا بوگوتا. برد: +۵ امتیاز.
-هر کدام با ۱۰۰۰ 🪙 شروع می‌کنید و ۲۰ نوبت دارید. دو تاس بینداز و جلو برو؛ با جفت دوباره می‌اندازی.¶اگر به شهر آزاد برسی می‌توانی بخری. اگر مال دیگری باشد اجاره می‌دهی. اگر مال خودت باشد می‌توانی خانه 🏠 و بعد هتل 🏨 بسازی.¶با هر دو شهر هم‌رنگ، اجاره دو برابر می‌شود. با گذشتن از شروع ۲۰۰ می‌گیری.¶سه جفت پشت سر هم یا پلیس 🚓 تو را به زندان می‌فرستد: با جفت، با پرداخت ۵۰ یا بعد از دو تلاش بیرون می‌آیی.¶اگر پولت نرسد، بانک دارایی‌ات را نصف قیمت می‌خرد. هر که در پایان بیشتر داشته باشد یا ورشکست نشود می‌برد.
+مدت را انتخاب کنید: هر کدام ۲۰، ۵۰ یا ۱۰۰ نوبت. زمان‌ها تقریبی است و می‌توانید روز دیگری ادامه دهید.¶هر کدام با ۱۵۰۰ 🪙 شروع می‌کنید. دو تاس بینداز و جلو برو؛ با جفت دوباره می‌اندازی.¶شهر آزاد را می‌توانی بخری. اگر مال دیگری باشد اجاره می‌دهی. اگر مال خودت باشد می‌توانی بسازی: تا چهار خانه 🏠 و بعد یک هتل 🏨.¶با همه‌ی شهرهای یک رنگ، اجاره دو برابر می‌شود و می‌توانی پیش از تاس در آن‌ها بسازی. هر چه وسیله‌ی نقلیه‌ی بیشتری داشته باشی، هر کدام بیشتر درآمد دارد.¶با گذشتن از شروع ۲۰۰ می‌گیری.¶سه جفت پشت سر هم یا پلیس 🚓 تو را به زندان می‌فرستد: با جفت، با پرداخت ۵۰ یا بعد از دو تلاش بیرون می‌آیی.¶اگر پولت نرسد، بانک دارایی‌ات را نصف قیمت می‌خرد. هر که در پایان بیشتر داشته باشد یا ورشکست نشود می‌برد.¶اگر شهری را نخری، میان شما به مزایده می‌رود.¶پیش از تاس روی شهرهایت بزن تا بسازی، خانه بفروشی یا رهن بگذاری. شهر در رهن اجاره ندارد.¶🤝 معامله: شهرهای بدون خانه و پول را عوض کنید. در هر نوبت دو پیشنهاد داری.
 تاس بینداز
 خرید {g} به {n}
 ساختن در {g} با {n}
@@ -497,7 +620,47 @@ Punkte: du {a} · {p} {b}
 جفتی نمانده بود: مهره‌ها بر خوردند
 امتیاز: تو {a} · {p} {b}
 🏁 مسابقه‌ها
-🃏 کارت و حافظه`,
+🃏 کارت و حافظه
+برنده‌ی مسابقه‌ی سالسا در کالی: +۱۲۰
+تعمیرات: −۲۵ برای هر خانه
+برو تا وسیله‌ی نقلیه‌ی بعدی
+پیدا کردن زمرد در موزو: +۱۵۰
+جریمه‌ی طرح ترافیک: −۸۰
+چیزی جا مانده: ۳ خانه عقب
+سرناد وایناتو برای دیگری: ۳۰ می‌دهد
+کمک همسایه‌ها: یک خانه‌ی رایگان در ارزان‌ترین شهر
+چقدر می‌خواهید بازی کنید؟
+کوتاه · حدود ۲۵ دقیقه
+متوسط · حدود ۱ ساعت
+طولانی · حدود ۲ ساعت
+برای ساختن روی شهری با حاشیه‌ی سبز بزن
+مزایده
+پیشنهاد {n}
+کنار کشیدن
+مزایده‌ی {g}
+معامله
+معامله با {p}
+می‌دهی
+می‌گیری
+پول
+فرستادن پیشنهاد
+قبول
+رد
+فروش یک خانه: +{n}
+رهن: +{n}
+برداشتن رهن: −{n}
+در رهن
+استفاده از کارت آزادی
+پیشنهاد {n}
+{g} را در مزایده به {n} برد
+کسی {g} را نخواست
+پیشنهاد معامله می‌دهد
+معامله را قبول کرد 🤝
+معامله را رد کرد
+رهن {g}
+برداشتن رهن {g}
+فروش یک خانه در {g}
+کارت آزادی از زندان 🎟️`,
     tr: `Pasur
 İran’da aile akşamlarının kâğıt oyunu: on bir yap. Kazanmak: +4 puan.
 Bir kart oyna ve onunla 11 eden kartları al (As = 1).¶Kız kızı, papaz papazı alır; vale, kız ve papaz dışında her şeyi alır.¶Sur: masayı valesiz boşaltmak, +5.¶Sonda: 7+ sinek 7, her as 1, her vale 1, sinek ikilisi 2, karo onlusu 3.
@@ -567,7 +730,7 @@ Yaz
 🇨🇴 Kolombiya oyunları
 Kolombiya Turu
 Şehir alın, ev yapın ve kira toplayın, Leticia'dan Bogotá'ya. Kazanmak: +5 puan.
-Herkes 1000 🪙 ile başlar ve 20 turu vardır. İki zar at ve ilerle; çift gelirse tekrar atarsın.¶Boş bir şehre gelirsen satın alabilirsin. Diğerininse kira ödersin. Seninse ev 🏠, sonra otel 🏨 yapabilirsin.¶Aynı renkteki iki şehir seninse kira iki katına çıkar. Başlangıçtan geçince 200 alırsın.¶Üst üste üç çift ya da polis 🚓 seni hapse gönderir: çiftle, 50 ödeyerek ya da iki denemeden sonra çıkarsın.¶Paran yetmezse banka mallarını yarı fiyatına alır. Sonunda daha çok varlığı olan ya da iflas etmeyen kazanır.
+Süreyi seçin: kişi başı 20, 50 veya 100 tur. Süreler yaklaşıktır; ara verip başka gün devam edebilirsiniz.¶Herkes 1500 🪙 ile başlar. İki zar at ve ilerle; çift gelirse tekrar atarsın.¶Boş bir şehre gelirsen satın alabilirsin. Diğerininse kira ödersin. Seninse inşa edebilirsin: en fazla dört ev 🏠, sonra bir otel 🏨.¶Bir rengin tüm şehirleri seninse kira iki katına çıkar ve zar atmadan önce oralarda inşa edebilirsin. Ne kadar çok ulaşım aracın varsa her biri o kadar kazandırır.¶Başlangıçtan geçince 200 alırsın.¶Üst üste üç çift ya da polis 🚓 seni hapse gönderir: çiftle, 50 ödeyerek ya da iki denemeden sonra çıkarsın.¶Paran yetmezse banka mallarını yarı fiyatına alır. Sonunda daha çok varlığı olan ya da iflas etmeyen kazanır.¶Bir şehri almazsan aranızda açık artırmaya çıkar.¶Zar atmadan önce şehirlerine dokunup inşa edebilir, ev satabilir ya da ipotek edebilirsin. İpotekli şehir kira getirmez.¶🤝 Pazarlık: evsiz şehirleri ve parayı takas edin. Tur başına iki teklif hakkı var.
 Zarları at
 {g} şehrini {n} karşılığında al
 {g} şehrinde {n} karşılığında inşa et
@@ -618,7 +781,47 @@ Bu turda kalan çift: {n}
 Çift kalmamıştı: taşlar karıştırıldı
 Puan: sen {a} · {p} {b}
 🏁 Yarışlar
-🃏 Kartlar ve hafıza`,
+🃏 Kartlar ve hafıza
+Cali'deki salsa yarışmasını kazandı: +120
+Tamirat: ev başına −25
+Sonraki ulaşım aracına kadar ilerler
+Muzo'da zümrüt buldu: +150
+Trafik kısıtlaması cezası: −80
+Bir şey unuttu: 3 kare geri
+Diğerine vallenato serenadı: 30 verir
+Komşular yardım etti: en ucuz şehrine bedava bir ev
+Ne kadar oynamak istersiniz?
+Kısa · yaklaşık 25 dk
+Orta · yaklaşık 1 sa
+Uzun · yaklaşık 2 sa
+İnşa etmek için yeşil kenarlı bir şehre dokun
+Açık artırma
+{n} teklif et
+Çekil
+Açık artırma: {g}
+Pazarlık
+{p} ile takas
+Verdiğin
+Aldığın
+Para
+Teklifi gönder
+Kabul et
+Reddet
+Bir ev sat: +{n}
+İpotek et: +{n}
+İpoteği kaldır: −{n}
+İpotekli
+Çıkış kartını kullan
+{n} teklif etti
+Açık artırmayı kazandı: {g}, {n}
+Kimse istemedi: {g}
+Takas öneriyor
+Takası kabul etti 🤝
+Takası reddetti
+İpotek etti: {g}
+İpoteği kaldırdı: {g}
+Bir ev sattı: {g}
+Hapisten bedava çıkış kartı 🎟️`,
     ru: `Пасур
 Карточная игра иранских семейных вечеров: собери одиннадцать. Победа: +4 очка.
 Сыграй карту и забери со стола те, что дают с ней 11 (туз = 1).¶Дама берёт даму, король короля, валет берёт всё, кроме королей и дам.¶Сур: очистить стол без валета, +5.¶В конце: от 7 треф 7, туз 1, валет 1, двойка треф 2, десятка бубен 3.
@@ -688,7 +891,7 @@ Puan: sen {a} · {p} {b}
 🇨🇴 Игры Колумбии
 Вокруг Колумбии
 Покупайте города, стройте дома и собирайте аренду, от Летисии до Боготы. Победа: +5 очков.
-У каждого 1000 🪙 и 20 ходов. Бросай два кубика и иди вперёд; за дубль — ещё один бросок.¶Свободный город можно купить. За чужой платишь аренду. В своём можно построить дом 🏠, а потом отель 🏨.¶Если оба города одного цвета твои, аренда удваивается. За проход старта — 200.¶Три дубля подряд или полиция 🚓 отправляют в тюрьму: выход за дубль, за 50 или после двух попыток.¶Если денег не хватает, банк покупает твоё имущество за полцены. Побеждает тот, у кого в конце больше или кто не разорился.
+Выберите длительность: по 20, 50 или 100 ходов. Время примерное, можно сделать паузу и продолжить в другой день.¶У каждого 1500 🪙. Бросай два кубика и иди вперёд; за дубль — ещё один бросок.¶Свободный город можно купить. За чужой платишь аренду. В своём можно строить: до четырёх домов 🏠, а потом отель 🏨.¶Если все города одного цвета твои, аренда удваивается и в них можно строить до броска. Чем больше у тебя транспорта, тем больше приносит каждый.¶За проход старта — 200.¶Три дубля подряд или полиция 🚓 отправляют в тюрьму: выход за дубль, за 50 или после двух попыток.¶Если денег не хватает, банк покупает твоё имущество за полцены. Побеждает тот, у кого в конце больше или кто не разорился.¶Если не купить город, он уходит на аукцион между вами.¶Перед броском нажимай на свои города, чтобы строить, продавать дома или закладывать. Заложенный город не приносит аренду.¶🤝 Обмен: меняйтесь городами без домов и деньгами. За ход — два предложения.
 Бросить кубики
 Купить {g} за {n}
 Построить: {g}, цена {n}
@@ -739,7 +942,47 @@ Puan: sen {a} · {p} {b}
 Пар не осталось: кости перемешаны
 Очки: ты {a} · {p} {b}
 🏁 Гонки
-🃏 Карты и память`,
+🃏 Карты и память
+Победа на конкурсе сальсы в Кали: +120
+Ремонт: −25 за каждый дом
+Вперёд до следующего транспорта
+Находка изумруда в Музо: +150
+Штраф за въезд в запретный день: −80
+Что-то забыто: 3 клетки назад
+Серенада вальенато для соперника: отдаёт 30
+Соседи помогли: бесплатный дом в самом дешёвом городе
+Сколько хотите играть?
+Коротко · около 25 мин
+Средне · около 1 ч
+Долго · около 2 ч
+Нажми на город с зелёной рамкой, чтобы строить
+На аукцион
+Поставить {n}
+Выйти
+Аукцион: {g}
+Обмен
+Сделка: {p}
+Отдаёшь
+Получаешь
+Деньги
+Отправить предложение
+Принять
+Отклонить
+Продать дом: +{n}
+Заложить: +{n}
+Выкупить залог: −{n}
+В залоге
+Использовать карту выхода
+Ставка {n}
+Аукцион выигран: {g} за {n}
+Никто не захотел: {g}
+Предлагает сделку
+Сделка принята 🤝
+Сделка отклонена
+Залог: {g}
+Залог выкуплен: {g}
+Продажа дома: {g}
+Карта бесплатного выхода из тюрьмы 🎟️`,
     uk: `Пасур
 Карткова гра іранських родинних вечорів: збери одинадцять. Перемога: +4 бали.
 Зіграй карту й забери зі столу ті, що дають із нею 11 (туз = 1).¶Дама бере даму, король короля, валет бере все, крім королів і дам.¶Сур: очистити стіл без валета, +5.¶Наприкінці: від 7 треф 7, туз 1, валет 1, двійка треф 2, десятка бубон 3.
@@ -809,7 +1052,7 @@ Puan: sen {a} · {p} {b}
 🇨🇴 Ігри Колумбії
 Навколо Колумбії
 Купуйте міста, будуйте будинки й збирайте оренду, від Летисії до Боготи. Перемога: +5 балів.
-У кожного 1000 🪙 і 20 ходів. Кидай два кубики та йди вперед; за дубль — ще один кидок.¶Вільне місто можна купити. За чуже платиш оренду. У своєму можна збудувати будинок 🏠, а потім готель 🏨.¶Якщо обидва міста одного кольору твої, оренда подвоюється. За прохід старту — 200.¶Три дублі поспіль або поліція 🚓 відправляють до в'язниці: вихід за дубль, за 50 або після двох спроб.¶Якщо грошей бракує, банк купує твоє майно за пів ціни. Перемагає той, хто наприкінці має більше або не збанкрутував.
+Оберіть тривалість: по 20, 50 або 100 ходів. Час приблизний, можна зробити паузу й продовжити іншого дня.¶У кожного 1500 🪙. Кидай два кубики та йди вперед; за дубль — ще один кидок.¶Вільне місто можна купити. За чуже платиш оренду. У своєму можна будувати: до чотирьох будинків 🏠, а потім готель 🏨.¶Якщо всі міста одного кольору твої, оренда подвоюється і в них можна будувати до кидка. Що більше в тебе транспорту, то більше приносить кожен.¶За прохід старту — 200.¶Три дублі поспіль або поліція 🚓 відправляють до в'язниці: вихід за дубль, за 50 або після двох спроб.¶Якщо грошей бракує, банк купує твоє майно за пів ціни. Перемагає той, хто наприкінці має більше або не збанкрутував.¶Якщо не купити місто, воно йде на аукціон між вами.¶Перед кидком торкайся своїх міст, щоб будувати, продавати будинки або заставляти. Заставлене місто не дає оренди.¶🤝 Обмін: міняйтеся містами без будинків і грошима. За хід — дві пропозиції.
 Кинути кубики
 Купити {g} за {n}
 Збудувати: {g}, ціна {n}
@@ -860,7 +1103,47 @@ Puan: sen {a} · {p} {b}
 Пар не лишилося: кістки перемішано
 Бали: ти {a} · {p} {b}
 🏁 Перегони
-🃏 Карти й пам’ять`,
+🃏 Карти й пам’ять
+Перемога на конкурсі сальси в Калі: +120
+Ремонт: −25 за кожен будинок
+Уперед до наступного транспорту
+Знахідка смарагду в Музо: +150
+Штраф за в'їзд у заборонений день: −80
+Щось забуто: 3 клітинки назад
+Серенада вальєнато для суперника: віддає 30
+Сусіди допомогли: безплатний будинок у найдешевшому місті
+Скільки хочете грати?
+Коротко · близько 25 хв
+Середньо · близько 1 год
+Довго · близько 2 год
+Торкнися міста із зеленою рамкою, щоб будувати
+На аукціон
+Поставити {n}
+Вийти
+Аукціон: {g}
+Обмін
+Угода: {p}
+Віддаєш
+Отримуєш
+Гроші
+Надіслати пропозицію
+Прийняти
+Відхилити
+Продати будинок: +{n}
+Заставити: +{n}
+Викупити заставу: −{n}
+У заставі
+Використати картку виходу
+Ставка {n}
+Аукціон виграно: {g} за {n}
+Ніхто не захотів: {g}
+Пропонує угоду
+Угоду прийнято 🤝
+Угоду відхилено
+Застава: {g}
+Заставу викуплено: {g}
+Продаж будинку: {g}
+Картка безплатного виходу з в'язниці 🎟️`,
     pl: `Pasur
 Karciana gra irańskich wieczorów rodzinnych: zbierz jedenaście. Wygrana: +4 punkty.
 Zagraj kartę i weź ze stołu te, które dają z nią 11 (as = 1).¶Dama bierze damę, król króla, walet bierze wszystko oprócz króli i dam.¶Sur: opróżnij stół bez waleta, +5.¶Na koniec: od 7 trefli 7, as 1, walet 1, dwójka trefl 2, dziesiątka karo 3.
@@ -930,7 +1213,7 @@ Napisz
 🇨🇴 Gry z Kolumbii
 Dookoła Kolumbii
 Kupujcie miasta, stawiajcie domy i pobierajcie czynsz, od Leticii po Bogotę. Wygrana: +5 punktów.
-Każde zaczyna z 1000 🪙 i ma 20 tur. Rzuć dwiema kostkami i idź; przy dublecie rzucasz jeszcze raz.¶Wolne miasto możesz kupić. Za cudze płacisz czynsz. W swoim możesz postawić dom 🏠, a potem hotel 🏨.¶Mając oba miasta jednego koloru, pobierasz podwójny czynsz. Za przejście przez start dostajesz 200.¶Trzy dublety z rzędu lub policja 🚓 wysyłają do więzienia: wychodzisz z dubletem, za 50 albo po dwóch próbach.¶Gdy brakuje pieniędzy, bank kupuje twój majątek za pół ceny. Wygrywa, kto na końcu ma więcej lub nie zbankrutuje.
+Wybierzcie długość: po 20, 50 lub 100 tur. Czasy są przybliżone, możecie przerwać i grać dalej innego dnia.¶Każde zaczyna z 1500 🪙. Rzuć dwiema kostkami i idź; przy dublecie rzucasz jeszcze raz.¶Wolne miasto możesz kupić. Za cudze płacisz czynsz. W swoim możesz budować: do czterech domów 🏠, a potem hotel 🏨.¶Mając wszystkie miasta jednego koloru, pobierasz podwójny czynsz i możesz w nich budować przed rzutem. Im więcej masz środków transportu, tym więcej zarabia każdy.¶Za przejście przez start dostajesz 200.¶Trzy dublety z rzędu lub policja 🚓 wysyłają do więzienia: wychodzisz z dubletem, za 50 albo po dwóch próbach.¶Gdy brakuje pieniędzy, bank kupuje twój majątek za pół ceny. Wygrywa, kto na końcu ma więcej lub nie zbankrutuje.¶Jeśli nie kupisz miasta, trafia na licytację między wami.¶Przed rzutem dotknij swoich miast, aby budować, sprzedawać domy lub je zastawić. Zastawione miasto nie daje czynszu.¶🤝 Negocjuj: wymieniajcie miasta bez domów i pieniądze. Na turę są dwie oferty.
 Rzuć kostkami
 Kup {g} za {n}
 Buduj: {g}, koszt {n}
@@ -981,7 +1264,47 @@ Podpowiedź
 Nie było już par: kamienie przetasowano
 Punkty: ty {a} · {p} {b}
 🏁 Wyścigi
-🃏 Karty i pamięć`,
+🃏 Karty i pamięć
+Wygrana w konkursie salsy w Cali: +120
+Naprawy: −25 za każdy dom
+Dalej do następnego transportu
+Znaleziony szmaragd w Muzo: +150
+Mandat za jazdę w zakazany dzień: −80
+Coś zostało w domu: 3 pola wstecz
+Serenada vallenato dla drugiej osoby: daje 30
+Sąsiedzi pomogli: darmowy dom w najtańszym mieście
+Jak długo chcecie grać?
+Krótka · około 25 min
+Średnia · około 1 godz.
+Długa · około 2 godz.
+Dotknij miasta z zieloną ramką, aby budować
+Licytacja
+Daj {n}
+Rezygnuj
+Licytacja: {g}
+Negocjuj
+Umowa: {p}
+Dajesz
+Dostajesz
+Pieniądze
+Wyślij ofertę
+Przyjmij
+Odrzuć
+Sprzedaj dom: +{n}
+Zastaw: +{n}
+Wykup zastaw: −{n}
+Zastawione
+Użyj karty wyjścia
+Oferta {n}
+Wygrana licytacja: {g} za {n}
+Nikt nie chciał: {g}
+Proponuje umowę
+Przyjmuje umowę 🤝
+Odrzuca umowę
+Zastaw: {g}
+Wykup zastawu: {g}
+Sprzedaż domu: {g}
+Karta darmowego wyjścia z więzienia 🎟️`,
     ar: `باسور
 لعبة ورق الأمسيات العائلية في إيران: اجمع أحد عشر. الفوز: +4 نقاط.
 العب ورقة وخذ من الطاولة ما يكمل معها 11 (الآس = 1).¶البنت تأخذ بنتًا، والشايب شايبًا، والولد يأخذ كل شيء عدا الشايب والبنت.¶سور: إفراغ الطاولة بلا ولد، +5.¶في النهاية: 7 سباتي فأكثر 7، كل آس 1، كل ولد 1، اثنان السباتي 2، عشرة الديناري 3.
@@ -1051,7 +1374,7 @@ Punkty: ty {a} · {p} {b}
 🇨🇴 ألعاب من كولومبيا
 جولة في كولومبيا
 اشتروا المدن وابنوا البيوت واجمعوا الإيجار، من ليتيسيا إلى بوغوتا. الفوز: +٥ نقاط.
-يبدأ كل واحد بـ١٠٠٠ 🪙 وله ٢٠ دورًا. ارمِ نردين وتقدم؛ عند التطابق ترمي مرة أخرى.¶المدينة الحرة يمكنك شراؤها. إن كانت للآخر تدفع الإيجار. وإن كانت لك يمكنك بناء بيت 🏠 ثم فندق 🏨.¶إذا ملكت مدينتي اللون نفسه يتضاعف الإيجار. عند المرور بالبداية تأخذ ٢٠٠.¶ثلاثة تطابقات متتالية أو الشرطة 🚓 ترسلك إلى السجن: تخرج بالتطابق أو بدفع ٥٠ أو بعد محاولتين.¶إذا لم يكفِ مالك يشتري البنك أملاكك بنصف السعر. يفوز من يملك أكثر في النهاية أو من لا يفلس.
+اختارا المدة: ٢٠ أو ٥٠ أو ١٠٠ دور لكل واحد. الأوقات تقريبية ويمكنكما التوقف والمتابعة في يوم آخر.¶يبدأ كل واحد بـ١٥٠٠ 🪙. ارمِ نردين وتقدم؛ عند التطابق ترمي مرة أخرى.¶المدينة الحرة يمكنك شراؤها. إن كانت للآخر تدفع الإيجار. وإن كانت لك يمكنك البناء: حتى أربعة بيوت 🏠 ثم فندق 🏨.¶إذا ملكت كل مدن اللون نفسه يتضاعف الإيجار ويمكنك البناء فيها قبل الرمي. كلما ملكت وسائل نقل أكثر زاد دخل كل واحدة.¶عند المرور بالبداية تأخذ ٢٠٠.¶ثلاثة تطابقات متتالية أو الشرطة 🚓 ترسلك إلى السجن: تخرج بالتطابق أو بدفع ٥٠ أو بعد محاولتين.¶إذا لم يكفِ مالك يشتري البنك أملاكك بنصف السعر. يفوز من يملك أكثر في النهاية أو من لا يفلس.¶إذا لم تشترِ المدينة تُعرض في مزاد بينكما.¶قبل الرمي المس مدنك للبناء أو بيع البيوت أو الرهن. المدينة المرهونة لا تجمع إيجارًا.¶🤝 تفاوض: تبادلا المدن الخالية من البيوت والمال. لكل دور عرضان.
 ارمِ النردين
 اشترِ {g} مقابل {n}
 ابنِ في {g} مقابل {n}
@@ -1102,7 +1425,47 @@ Punkty: ty {a} · {p} {b}
 لم تبقَ أزواج: خُلطت الأحجار
 النقاط: أنت {a} · {p} {b}
 🏁 السباقات
-🃏 البطاقات والذاكرة`,
+🃏 البطاقات والذاكرة
+الفوز بمسابقة السالسا في كالي: +١٢٠
+إصلاحات: −٢٥ لكل بيت
+التقدم إلى وسيلة النقل التالية
+العثور على زمردة في موزو: +١٥٠
+غرامة قيادة في يوم ممنوع: −٨٠
+نسيان شيء: ٣ خانات إلى الوراء
+سيرينادا فاييناتو للآخر: يعطيه ٣٠
+الجيران يساعدون: بيت مجاني في أرخص مدينة
+كم تريدان أن تلعبا؟
+قصيرة · نحو ٢٥ دقيقة
+متوسطة · نحو ساعة
+طويلة · نحو ساعتين
+المس مدينة ذات إطار أخضر للبناء
+مزاد
+زايد إلى {n}
+انسحب
+مزاد {g}
+تفاوض
+صفقة مع {p}
+تعطي
+تأخذ
+المال
+أرسل العرض
+اقبل
+ارفض
+بع بيتًا: +{n}
+ارهن: +{n}
+فك الرهن: −{n}
+مرهونة
+استعمل بطاقة الخروج
+يزايد إلى {n}
+يفوز بمزاد {g} مقابل {n}
+لم يُرِد أحد {g}
+يعرض صفقة
+قبول الصفقة 🤝
+رفض الصفقة
+رهن {g}
+فك رهن {g}
+بيع بيت في {g}
+بطاقة خروج مجاني من السجن 🎟️`,
     it: `Pasur
 Il gioco di carte delle serate in famiglia in Iran: fai undici. Vittoria: +4 punti.
 Gioca una carta e prendi quelle che con lei fanno 11 (asso = 1).¶La donna prende una donna, il re un re, il fante prende tutto tranne re e donne.¶Sur: svuota il tavolo senza fante, +5.¶Alla fine: 7 o più fiori 7, ogni asso 1, ogni fante 1, 2 di fiori 2, 10 di quadri 3.
@@ -1172,7 +1535,7 @@ Scrivi
 🇨🇴 Giochi della Colombia
 Giro della Colombia
 Comprate città, costruite case e riscuotete l'affitto, da Leticia a Bogotá. Vittoria: +5 punti.
-Ognuno parte con 1000 🪙 e ha 20 turni. Tira due dadi e avanza; con un doppio tiri ancora.¶Se arrivi in una città libera puoi comprarla. Se è dell'altro, paghi l'affitto. Se è tua, puoi costruire una casa 🏠 e poi un hotel 🏨.¶Con entrambe le città dello stesso colore l'affitto raddoppia. Passando dal via ricevi 200.¶Tre doppi di fila o la polizia 🚓 ti mandano in prigione: esci con un doppio, pagando 50 o dopo due tentativi.¶Se i soldi non bastano, la banca compra i tuoi beni a metà prezzo. Vince chi alla fine ha di più, o chi non fallisce.
+Scegliete la durata: 20, 50 o 100 turni a testa. I tempi sono indicativi e potete fermarvi e continuare un altro giorno.¶Ognuno parte con 1500 🪙. Tira due dadi e avanza; con un doppio tiri ancora.¶Se arrivi in una città libera puoi comprarla. Se è dell'altro, paghi l'affitto. Se è tua, puoi costruire: fino a quattro case 🏠 e poi un hotel 🏨.¶Con tutte le città di un colore l'affitto raddoppia e puoi costruirci prima di tirare. Più mezzi di trasporto hai, più rende ognuno.¶Passando dal via ricevi 200.¶Tre doppi di fila o la polizia 🚓 ti mandano in prigione: esci con un doppio, pagando 50 o dopo due tentativi.¶Se i soldi non bastano, la banca compra i tuoi beni a metà prezzo. Vince chi alla fine ha di più, o chi non fallisce.¶Se non compri una città, va all'asta tra voi due.¶Prima di tirare tocca le tue città per costruire, vendere case o ipotecare. Una città ipotecata non dà affitto.¶🤝 Tratta: scambiate città senza case e soldi. Ci sono due proposte per turno.
 Tira i dadi
 Compra {g} per {n}
 Costruisci a {g} per {n}
@@ -1223,7 +1586,47 @@ Aiuto
 Non c’erano più coppie: tessere mescolate
 Punti: tu {a} · {p} {b}
 🏁 Corse
-🃏 Carte e memoria`,
+🃏 Carte e memoria
+Vince la gara di salsa a Cali: +120
+Riparazioni: −25 per ogni casa
+Avanti fino al prossimo trasporto
+Trova uno smeraldo a Muzo: +150
+Multa per targhe alterne: −80
+Ha dimenticato qualcosa: indietro di 3
+Serenata vallenata per l'altro: dà 30
+I vicini aiutano: una casa gratis nella sua città più economica
+Quanto volete giocare?
+Breve · circa 25 min
+Media · circa 1 h
+Lunga · circa 2 h
+Tocca una città con il bordo verde per costruire
+Metti all'asta
+Offri {n}
+Ritirati
+Asta per {g}
+Tratta
+Accordo con {p}
+Dai
+Ricevi
+Soldi
+Invia proposta
+Accetta
+Rifiuta
+Vendi una casa: +{n}
+Ipoteca: +{n}
+Togli ipoteca: −{n}
+Ipotecata
+Usa la carta di uscita
+Offre {n}
+Vince l'asta di {g} per {n}
+Nessuno ha voluto {g}
+Propone un accordo
+Accetta l'accordo 🤝
+Rifiuta l'accordo
+Ipoteca {g}
+Toglie l'ipoteca da {g}
+Vende una casa a {g}
+Carta per uscire gratis di prigione 🎟️`,
     ro: `Pasur
 Jocul de cărți al serilor în familie din Iran: fă unsprezece. Victorie: +4 puncte.
 Joacă o carte și ia de pe masă cele care fac 11 cu ea (as = 1).¶Dama ia o damă, popa un popă, valetul ia tot în afară de popi și dame.¶Sur: golește masa fără valet, +5.¶La final: 7 sau mai multe trefle 7, fiecare as 1, fiecare valet 1, 2 de treflă 2, 10 de romb 3.
@@ -1293,7 +1696,7 @@ Scrie
 🇨🇴 Jocuri din Columbia
 Turul Columbiei
 Cumpărați orașe, construiți case și încasați chirie, de la Leticia la Bogotá. Victorie: +5 puncte.
-Fiecare începe cu 1000 🪙 și are 20 de ture. Aruncă două zaruri și înaintează; la dublă mai arunci o dată.¶Un oraș liber poate fi cumpărat. Dacă e al celuilalt, plătești chirie. Dacă e al tău, poți construi o casă 🏠 și apoi un hotel 🏨.¶Cu ambele orașe de aceeași culoare chiria se dublează. Când treci de start primești 200.¶Trei duble la rând sau poliția 🚓 te trimit la închisoare: ieși cu o dublă, plătind 50 sau după două încercări.¶Dacă nu ai destui bani, banca îți cumpără bunurile la jumătate de preț. Câștigă cine are mai mult la final sau cine nu dă faliment.
+Alegeți durata: câte 20, 50 sau 100 de ture. Timpii sunt aproximativi și puteți opri și continua în altă zi.¶Fiecare începe cu 1500 🪙. Aruncă două zaruri și înaintează; la dublă mai arunci o dată.¶Un oraș liber poate fi cumpărat. Dacă e al celuilalt, plătești chirie. Dacă e al tău, poți construi: până la patru case 🏠, apoi un hotel 🏨.¶Cu toate orașele de aceeași culoare chiria se dublează și poți construi în ele înainte să arunci. Cu cât ai mai multe mijloace de transport, cu atât aduce mai mult fiecare.¶Când treci de start primești 200.¶Trei duble la rând sau poliția 🚓 te trimit la închisoare: ieși cu o dublă, plătind 50 sau după două încercări.¶Dacă nu ai destui bani, banca îți cumpără bunurile la jumătate de preț. Câștigă cine are mai mult la final sau cine nu dă faliment.¶Dacă nu cumperi un oraș, se scoate la licitație între voi.¶Înainte să arunci, atinge orașele tale ca să construiești, să vinzi case sau să ipotechezi. Un oraș ipotecat nu aduce chirie.¶🤝 Negociază: schimbați orașe fără case și bani. Sunt două oferte pe tură.
 Aruncă zarurile
 Cumpără {g} cu {n}
 Construiește în {g} cu {n}
@@ -1344,7 +1747,47 @@ Indiciu
 Nu mai erau perechi: piesele au fost amestecate
 Puncte: tu {a} · {p} {b}
 🏁 Curse
-🃏 Cărți și memorie`,
+🃏 Cărți și memorie
+Câștigă concursul de salsa din Cali: +120
+Reparații: −25 pentru fiecare casă
+Înainte până la următorul transport
+Găsește un smarald la Muzo: +150
+Amendă pentru restricții de circulație: −80
+A uitat ceva: 3 căsuțe înapoi
+Serenadă vallenato pentru celălalt: dă 30
+Vecinii ajută: o casă gratis în cel mai ieftin oraș
+Cât vreți să jucați?
+Scurtă · cam 25 min
+Medie · cam 1 oră
+Lungă · cam 2 ore
+Atinge un oraș cu margine verde ca să construiești
+Licitație
+Oferă {n}
+Retrage-te
+Licitație pentru {g}
+Negociază
+Înțelegere cu {p}
+Dai
+Primești
+Bani
+Trimite oferta
+Acceptă
+Refuză
+Vinde o casă: +{n}
+Ipotechează: +{n}
+Scoate ipoteca: −{n}
+Ipotecat
+Folosește cartea de ieșire
+Oferă {n}
+Câștigă licitația pentru {g} cu {n}
+Nimeni nu a vrut {g}
+Propune o înțelegere
+Acceptă înțelegerea 🤝
+Refuză înțelegerea
+Ipotechează {g}
+Scoate ipoteca de pe {g}
+Vinde o casă din {g}
+Carte de ieșire gratuită din închisoare 🎟️`,
   };
   for (const [l, raw] of Object.entries(RAW)) {
     const lines = raw.split(/\r?\n/);
