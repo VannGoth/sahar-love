@@ -3,6 +3,60 @@
 // lo que usa $, t, state… se lee cuando ya existe.
 /* eslint-disable no-undef */
 
+/* =================== Fichas de mahjong (dibujadas en SVG) =================== */
+const MJ = (() => {
+  const R = '#c1272d', G = '#15803d', B = '#1e3a8a', K = '#1f2937';
+  const CJK = '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","SimSun","PMingLiU",serif';
+  const txt = (s, x, y, size, color) => `<text x="${x}" y="${y}" font-size="${size}" font-family='${CJK}' font-weight="700" text-anchor="middle" fill="${color}">${s}</text>`;
+  const idx = (s, color) => `<text x="1" y="12" font-size="13" font-family="Georgia,serif" font-weight="700" fill="${color}">${s}</text>`;
+  const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * 0.76}" fill="#fffdf4"/><circle cx="${x}" cy="${y}" r="${r * 0.6}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * 0.28}" fill="#fffdf4"/>`
+    + [0, 1, 2, 3, 4, 5].map((k) => { const a = k * Math.PI / 3; return `<circle cx="${(x + Math.cos(a) * r * 0.43).toFixed(1)}" cy="${(y + Math.sin(a) * r * 0.43).toFixed(1)}" r="${(r * 0.09).toFixed(1)}" fill="#fffdf4"/>`; }).join('');
+  const stick = (x, y, c, h = 30) => `<g transform="translate(${x} ${y})"><rect x="-4" y="${-h / 2}" width="8" height="${h}" rx="4" fill="${c}"/><path d="M-5 ${-h / 2 + 1}h10M-5 0h10M-5 ${h / 2 - 1}h10" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M-1 ${-h / 2 + 4}V${-4}M-1 4V${h / 2 - 4}" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const DOTS = {
+    1: [[30, 40, 23, R]], 2: [[30, 20, 14, G], [30, 60, 14, B]], 3: [[14, 16, 11, B], [30, 40, 11, R], [46, 64, 11, G]],
+    4: [[16, 20, 12, B], [44, 20, 12, G], [16, 60, 12, G], [44, 60, 12, B]], 5: [[14, 16, 11, B], [46, 16, 11, G], [30, 40, 11, R], [14, 64, 11, G], [46, 64, 11, B]],
+    6: [[17, 14, 11, G], [43, 14, 11, G], [17, 42, 11, R], [43, 42, 11, R], [17, 67, 11, R], [43, 67, 11, R]],
+    7: [[12, 10, 9, G], [30, 18, 9, G], [48, 26, 9, G], [18, 48, 10, R], [42, 48, 10, R], [18, 70, 10, R], [42, 70, 10, R]],
+    8: [10, 30, 50, 70].flatMap((y) => [[19, y, 9.5, B], [41, y, 9.5, B]]), 9: [[14, G], [40, R], [66, B]].flatMap(([y, c]) => [[11, y, 9.5, c], [30, y, 9.5, c], [49, y, 9.5, c]]),
+  };
+  const BAM = {
+    2: [[30, 21, G], [30, 59, B]], 3: [[30, 21, B], [17, 59, G], [43, 59, G]], 4: [[17, 21, B], [43, 21, G], [17, 59, G], [43, 59, B]],
+    5: [[13, 21, G], [47, 21, B], [30, 40, R], [13, 59, B], [47, 59, G]], 6: [[12, 21, G], [30, 21, G], [48, 21, G], [12, 59, B], [30, 59, B], [48, 59, B]],
+  };
+  const bird = `<path d="M30 14c9 0 13 7 12 14 7 8 8 22 1 31-4 5-12 6-17 2-8-6-9-20-3-30-2-9 0-17 7-17z" fill="${G}"/><path d="M41 34c7 10 6 22-1 28-5-8-5-20 1-28z" fill="${B}"/><path d="M27 60l-6 16m12-15l-1 17m8-18l5 14" stroke="${R}" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="20" r="8" fill="${R}"/><circle cx="28" cy="18" r="2.6" fill="#fff"/><circle cx="28" cy="18" r="1.3" fill="${K}"/><path d="M22 20l-9 3 9 3z" fill="#d97706"/><path d="M31 12l1-8m3 9l5-6" stroke="${G}" stroke-width="2.6" stroke-linecap="round"/><path d="M26 34q6 4 12 0M25 42q7 4 14 0M25 50q7 4 14 0" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none"/>`;
+  const NUM = '一二三四五六七八九';
+  const petal = (c) => `<g transform="translate(30 56)">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-10" rx="7" ry="10" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="5" fill="#fbbf24"/></g>`;
+  function face(x) {
+    if (x < 9) return txt(NUM[x], 30, 35, 33, B) + txt('萬', 30, 73, 35, R) + idx(x + 1, K);
+    if (x < 18) return DOTS[x - 8].map((d) => dot(...d)).join('');
+    if (x < 27) {
+      const n = x - 17;
+      if (n === 1) return bird;
+      if (BAM[n]) return BAM[n].map(([a, b, c]) => stick(a, b, c, 32)).join('');
+      if (n === 7) return stick(30, 13, R, 22) + [12, 30, 48].map((a) => stick(a, 41, G, 22) + stick(a, 68, a === 30 ? B : G, 22)).join('');
+      if (n === 8) return [9, 23, 37, 51].map((a) => stick(a, 21, G, 32) + stick(a, 59, B, 32)).join('');
+      return [12, 30, 48].map((a) => stick(a, 13, R, 22) + stick(a, 40, B, 22) + stick(a, 67, G, 22)).join('');
+    }
+    if (x < 31) return txt('東南西北'[x - 27], 30, 60, 54, K) + idx('ESWN'[x - 27], K);
+    if (x === 31) return txt('中', 30, 60, 56, R);
+    if (x === 32) return txt('發', 30, 60, 54, G);
+    if (x === 33) return `<rect x="8" y="8" width="44" height="64" rx="3" fill="none" stroke="${B}" stroke-width="4"/><rect x="14" y="14" width="32" height="52" rx="2" fill="none" stroke="${B}" stroke-width="2"/>`;
+    const k = x - 34; // flores y estaciones (solo en la torre)
+    return txt('春夏秋冬梅蘭菊竹'[k], 30, 30, 28, k < 4 ? R : B) + petal(['#f472b6', '#22c55e', '#f97316', '#60a5fa', '#fb7185', '#a78bfa', '#facc15', '#4ade80'][k]);
+  }
+  const cache = {};
+  const svg = (x) => cache[x] || (cache[x] = `<svg viewBox="0 0 60 80" aria-hidden="true">${face(x)}</svg>`);
+  const NAMES = (x) => (x < 27 ? `${x % 9 + 1} ${['萬', '●', '竹'][Math.floor(x / 9)]}` : '東南西北中發白春夏秋冬梅蘭菊竹'[x - 27]);
+  function tile(x, cls, tag) {
+    const e = document.createElement(tag || 'span');
+    e.className = 'mj' + (x == null ? ' back' : '') + (cls ? ' ' + cls : '');
+    if (tag === 'button') e.type = 'button';
+    if (x != null) { e.innerHTML = svg(x); e.setAttribute('aria-label', NAMES(x)); }
+    return e;
+  }
+  return { tile };
+})();
+
 /* =================== Cartas =================== */
 const SUITS = ['♣', '♦', '♥', '♠'];
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -33,7 +87,7 @@ function cardEl(c, cls, tag) {
 }
 
 /* =================== Partidas =================== */
-const MESA_KINDS = ['vuelta', 'parques', 'pasur', 'memo'];
+const MESA_KINDS = ['vuelta', 'parques', 'mjs', 'pasur', 'memo'];
 const mz = Object.fromEntries(MESA_KINDS.map((k) => [k, { sig: '', sel: null, busy: false, resign: false, seen: null }]));
 function mesaRedraw(kind) { mz[kind].sig = ''; if (state && state.play && state.play.mesa) renderMesa(kind, state.play.mesa[kind]); }
 async function mesaPost(kind, body) {
@@ -64,7 +118,7 @@ function renderMesa(kind, data) {
   body.append(st, sub);
   if (g) {
     const area = el('div', 'mz');
-    ({ vuelta: drawVuelta, parques: drawParques, pasur: drawPasur, memo: drawMemo })[kind](area, g, b, { my, live, fresh, sub, st });
+    ({ vuelta: drawVuelta, parques: drawParques, mjs: drawTower, pasur: drawPasur, memo: drawMemo })[kind](area, g, b, { my, live, fresh, sub, st });
     body.append(area);
   }
   if (fresh && (!live || (g.v.last && g.v.last.by === 'p'))) dropSound();
@@ -282,6 +336,53 @@ function drawPasur(area, g, b, { my, fresh, sub }) {
   }
 }
 
+/* ----- Torre de mahjong a dos ----- */
+const TW_POS = [];
+for (const [z, x0, y0, w, h] of [[0, 0, 0, 8, 6], [1, 1, 1, 6, 4], [2, 2, 2, 4, 2], [3, 3, 2.5, 2, 1]]) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) TW_POS.push({ x: x0 + x, y: y0 + y, z });
+function twFree(i, alive) {
+  const a = TW_POS[i]; let l = false, r = false;
+  for (let j = 0; j < TW_POS.length; j++) {
+    if (j === i || !alive[j]) continue;
+    const b = TW_POS[j], dx = b.x - a.x, dy = Math.abs(b.y - a.y);
+    if (b.z === a.z + 1 && Math.abs(dx) < 1 && dy < 1) return false;
+    if (b.z === a.z && dy < 1) { if (dx === -1) l = true; if (dx === 1) r = true; }
+  }
+  return !(l && r);
+}
+function drawTower(area, g, b, { my, live, fresh, sub }) {
+  const v = g.v, box = el('div', 'tw'), nodes = [];
+  // Medidas en % del ancho, para que sirva en cualquier pantalla
+  const W = 11.9, H = W * 4 / 3 * 0.97;
+  TW_POS.forEach((p, i) => {
+    const ghost = fresh && v.last && (v.last.a === i || v.last.b === i) && !v.alive[i] && !v.mixed;
+    if (!v.alive[i] && !ghost) return;
+    const e = MJ.tile(v.faces[i], ghost ? 'gone' : twFree(i, v.alive) ? '' : 'blocked', 'button');
+    nodes[i] = e;
+    e.style.cssText = `width:${W - 0.3}%;left:${2.6 + p.x * W - p.z * 1.2}%;top:calc(var(--w) * ${(2.6 + p.y * H - p.z * 1.7) / 100});z-index:${p.z * 100 + Math.round(p.y * 8) + p.x}`;
+    if (b.sel === i) e.classList.add('sel');
+    e.onclick = () => {
+      if (!my) { if (live) haptic([10, 30, 10]); return; }
+      const m = g.moves.find((x) => (x.a === b.sel && x.b === i) || (x.b === b.sel && x.a === i));
+      if (m) return mesaMove('mjs', g, m.k);
+      if (!twFree(i, v.alive)) { haptic([10, 30, 10]); return; }
+      b.sel = b.sel === i ? null : i; haptic(5); mesaRedraw('mjs');
+    };
+    box.append(e);
+  });
+  area.append(box);
+  const bits = [];
+  if (live && v.mixed) bits.push(t('mjsMixed'));
+  if (my) bits.push(t('mjsTurn', { n: num(v.left) }));
+  bits.push(t('mjsPts', { a: num(v.got[0]), b: num(v.got[1]), p: pName() }));
+  if (live) bits.push(t('mjsLeft', { n: num(v.alive.filter(Boolean).length) }));
+  sub.textContent = bits.join(' · ');
+  if (my && g.moves.length) {
+    const r = el('div', 'mj-claims'), h = el('button', 'mj-claim', `💡 ${t('mjsHint')}`); h.type = 'button';
+    h.onclick = () => { const m = g.moves[0]; [m.a, m.b].forEach((i) => nodes[i].classList.add('mjhint')); haptic(12); };
+    r.append(h); area.append(r);
+  }
+}
+
 /* ----- Memorama a dos ----- */
 function drawMemo(area, g, b, { my, live, fresh, sub }) {
   const v = g.v, grid = el('div', 'memo-grid');
@@ -319,11 +420,11 @@ function activities() {
   if (s.weekly) { const d = s.weekly.cookDone && s.weekly.outDone; add('weekly', 'week', '🗓️', 'weekTitle', 'us', 'weekCard', d, d); }
   const game = (id, em, key, card, live, mine) => { if (live) out.push({ group: 'games', id, em, name: t(key), tab: 'together', card, me: !mine, p: !!mine, wait: mine ? 'me' : 'p' }); };
   const gm = p.mesa || {};
-  for (const [k, em] of [['vuelta', '🇨🇴'], ['parques', '🎲'], ['pasur', '🃏'], ['memo', '🧠']]) { const g = gm[k] && gm[k].game; game(k, em, k + 'Title', k + 'Card', g && g.status === 'live', g && g.turn === 'me'); }
+  for (const [k, em] of [['vuelta', '🇨🇴'], ['parques', '🎲'], ['mjs', '🏯'], ['pasur', '🃏'], ['memo', '🧠']]) { const g = gm[k] && gm[k].game; game(k, em, k + 'Title', k + 'Card', g && g.status === 'live', g && g.turn === 'me'); }
   const rv = p.boards && p.boards.reversi && p.boards.reversi.game; game('reversi', '⚫', 'reversiTitle', 'reversiCard', rv && rv.status === 'live', rv && rv.turn === 'me');
   const c4 = p.c4 && p.c4.game; game('c4', '🔴', 'c4Title', 'c4Card', c4 && c4.status === 'live', c4 && c4.turn === 'me');
   game('dice', '🏎️', 'diceTitle', 'diceCard', s.dice && s.dice.status === 'live', s.dice && s.dice.myTurn);
-  game('story', '📖', 'storyTitle', 'storyCard', p.story && p.story.cur, p.story && p.story.myTurn);
+  if (p.story && p.story.cur) add('weekly', 'story', '📖', 'storyTitle', 'us', 'storyCard', !p.story.myTurn, p.story.myTurn); // escribir no es un juego: va en Armonía
   return out;
 }
 // Ir a una actividad: abre su pestaña, despliega la tarjeta y baja hasta ella
@@ -477,6 +578,6 @@ function ringCheck() {
 }
 // Actividades que no están en la lista en este momento (partida ya terminada, etc.)
 function RING_WHERE(id) {
-  const m = { vuelta: 'vuelta', parques: 'parques', pasur: 'pasur', memo: 'memo', reversi: 'reversi', c4: 'c4', dice: 'dice', story: 'story' }[id];
-  return m ? { name: t(m + 'Title'), tab: 'together', card: m + 'Card' } : null;
+  const m = { vuelta: 'vuelta', parques: 'parques', mjs: 'mjs', pasur: 'pasur', memo: 'memo', reversi: 'reversi', c4: 'c4', dice: 'dice', story: 'story' }[id];
+  return m ? { name: t(m + 'Title'), tab: m === 'story' ? 'us' : 'together', card: m + 'Card' } : null;
 }

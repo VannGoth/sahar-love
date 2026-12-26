@@ -1995,7 +1995,7 @@ function c4State(couple, user, partner) {
 
 // ---- Juegos de tablero por turnos: reversi --------------------------------
 // Las reglas están en public/boards.js (las mismas en el servidor y en la app).
-const BOARD_EMOJI = { reversi: '⚫', vuelta: '🇨🇴', parques: '🎲', pasur: '🃏', memo: '🧠' };
+const BOARD_EMOJI = { reversi: '⚫', vuelta: '🇨🇴', parques: '🎲', mjs: '🏯', pasur: '🃏', memo: '🧠' };
 const BOARD_KINDS = Object.keys(BOARDS.GAMES);
 function pushBoard(partner, kind, key, vars) {
   if (!partner || !canReceive(partner)) return;
@@ -2067,7 +2067,7 @@ function boardState(couple, user, partner, kind) {
   return { game, wins: { me: w[user.id] || 0, p: partner ? w[partner.id] || 0 : 0 } };
 }
 
-// ---- Juegos por turnos para dos: Colombia, pasur y memorama ----------------
+// ---- Juegos por turnos para dos: Colombia, torre, pasur y memorama ---------
 // Las reglas están en mesa.js. A la app solo llega lo que ese jugador puede ver.
 const MESA_KINDS = Object.keys(MESA.GAMES);
 function mesaWin(couple, g, seat, kind, n = MESA.GAMES[kind].points) {
@@ -2144,7 +2144,7 @@ function mesaState(couple, user, partner, kind) {
 // respuesta: «ya voy» o «en un rato».
 const RING_ACTS = {
   any: ['💗', null], touch: ['💗', 'actTouch'], q: ['💭', 'qTitle'], tot: ['🎲', 'totTitle'], wml: ['🤔', 'wmlTitle'], lmap: ['🗺️', 'lmapTitle'], chal: ['🔬', 'chalTitle'],
-  memo: ['🧠', 'memoTitle'], vuelta: ['🇨🇴', 'vueltaTitle'], parques: ['🎲', 'parquesTitle'], pasur: ['🃏', 'pasurTitle'],
+  memo: ['🧠', 'memoTitle'], vuelta: ['🇨🇴', 'vueltaTitle'], parques: ['🎲', 'parquesTitle'], mjs: ['🏯', 'mjsTitle'], pasur: ['🃏', 'pasurTitle'],
   reversi: ['⚫', 'reversiTitle'], c4: ['🔴', 'c4Title'], dice: ['🏎️', 'diceTitle'], story: ['📖', 'storyTitle'], ci: ['📈', 'checkinTitle'], miss: ['🌱', 'missTitle'], week: ['🗓️', 'weekTitle'],
 };
 const actName = (lang, act) => (RING_ACTS[act][1] ? I18N.t(lang, RING_ACTS[act][1]) : '');

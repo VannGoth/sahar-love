@@ -1254,6 +1254,11 @@
       <p class="intro" data-i18n="parquesIntro"></p>
       <div id="parquesBody"></div>
     </div>
+    <div class="card hcard mesa" id="mjsCard">
+      <h3>🏯 <span data-i18n="mjsTitle"></span></h3>
+      <p class="intro" data-i18n="mjsIntro"></p>
+      <div id="mjsBody"></div>
+    </div>
     <div class="card hcard mesa" id="pasurCard">
       <h3>🃏 <span data-i18n="pasurTitle"></span></h3>
       <p class="intro" data-i18n="pasurIntro"></p>
@@ -1412,7 +1417,7 @@
 <script src="/boards.js"></script>
 <script src="/mesa-ui.js"></script>
 <script>
-const APP_VERSION = '2026-12-26-1';
+const APP_VERSION = '2026-12-26-2';
 let currentTheme = 'aurora';
 try {
   // Estreno del color nuevo: pasar una vez a «Aurora»; después se respeta lo que elijan
@@ -1501,9 +1506,9 @@ const TAB_VIEW = { home: 'homeView', together: 'togetherView', ask: 'askView', u
 const LAYOUT = {
   togetherView: [
     ['secCol', ['vueltaCard', 'parquesCard']],
-    ['secFun', ['diceCard', 'memoCard', 'raceCard', 'storyCard', 'collCard']],
-    ['secClassic', ['c4Card', 'reversiCard']],
-    ['secPersian', ['pasurCard']],
+    ['secRace', ['diceCard', 'raceCard']],
+    ['secClassic', ['mjsCard', 'c4Card', 'reversiCard']],
+    ['secCards', ['pasurCard', 'memoCard', 'collCard']],
   ],
   // Todas las preguntas juntas, en un solo sitio
   askView: [
@@ -1511,7 +1516,7 @@ const LAYOUT = {
     ['secQuiz', ['totCard', 'wmlCard']],
   ],
   usView: [
-    ['secConnect', ['ciCard', 'stressCard', 'newsCard', 'turnCard', 'gratCard', 'cardsCard', 'giftCard']],
+    ['secConnect', ['ciCard', 'stressCard', 'newsCard', 'storyCard', 'turnCard', 'gratCard', 'cardsCard', 'giftCard']],
     ['secPlans', ['weekCard', 'missCard', 'dreamCard']],
     ['secConflict', ['pauseCard', 'repairCard', 'neutralCard', 'issCard', 'issTopCard', 'ratioCard', 'issLogH', 'issList']],
   ],
@@ -1616,7 +1621,7 @@ function liveDiff(a, b) {
   const ra = a.ring && a.ring.out, rb = b.ring && b.ring.out;
   if (ra && rb && ra.id === rb.id && !ra.reply && rb.reply) add(rb.reply === 'go' ? 'ringGoPush' : 'ringLaterPush', 'home', null, rb.reply === 'go');
   const la = pa.story && pa.story.cur, lb = pb.story && pb.story.cur;
-  if (lb && lb.lines.length && (!la || la.id !== lb.id || lb.lines.length > la.lines.length) && !lb.lines[lb.lines.length - 1].mine) add('liveStory', 'together', 'storyCard');
+  if (lb && lb.lines.length && (!la || la.id !== lb.id || lb.lines.length > la.lines.length) && !lb.lines[lb.lines.length - 1].mine) add('liveStory', 'us', 'storyCard');
   const sa = a.science || {}, sb = b.science || {};
   if (sa.news && sb.news) {
     const old = new Map(sa.news.map((n) => [n.id, n]));

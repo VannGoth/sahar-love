@@ -1,4 +1,4 @@
-// Sahar — reglas de Pasur, Memorama, Vuelta a Colombia y Parqués.
+// Sahar — reglas de Torre de mahjong, Pasur, Memorama, Vuelta a Colombia y Parqués.
 // Solo las usa el servidor: así nadie puede ver la mano del otro o la
 // baraja. A cada jugador se le manda únicamente su «vista» y sus jugadas legales.
 // Asientos: 0 y 1. Cada jugada tiene una clave de texto «k» (lo único que manda la app).
@@ -82,6 +82,87 @@ const pasur = {
       table: st.table, hand: st.hands[seat], oppN: st.hands[o].length, deck: st.deck.length, won: [st.won[seat].length, st.won[o].length], sur: [st.sur[seat], st.sur[o]],
       score: st.done ? [this.score(st, seat), this.score(st, o)] : null, last: st.last && { ...st.last, by: st.last.by === seat ? 'me' : 'p' },
     };
+  },
+};
+
+// ===========================================================================
+// TORRE DE MAHJONG a dos: un mismo tablero de 82 fichas, por turnos. En cada
+// turno se quitan 3 parejas libres. Flores y estaciones valen 3; vientos y
+// dragones, 2; las demás, 1. Gana quien sume más.
+// ===========================================================================
+const TW_POS = [];
+for (const [z, x0, y0, w, h] of [[0, 0, 0, 8, 6], [1, 1, 1, 6, 4], [2, 2, 2, 4, 2], [3, 3, 2.5, 2, 1]]) {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) TW_POS.push({ x: x0 + x, y: y0 + y, z });
+}
+function twFree(i, alive) {
+  const a = TW_POS[i];
+  let l = false, r = false;
+  for (let j = 0; j < TW_POS.length; j++) {
+    if (j === i || !alive[j]) continue;
+    const b = TW_POS[j], dx = b.x - a.x, dy = Math.abs(b.y - a.y);
+    if (b.z === a.z + 1 && Math.abs(dx) < 1 && dy < 1) return false;
+    if (b.z === a.z && dy < 1) { if (dx === -1) l = true; if (dx === 1) r = true; }
+  }
+  return !(l && r);
+}
+const twFreeList = (alive) => [...alive.keys()].filter((i) => alive[i] && twFree(i, alive));
+// Se coloca «al revés», pareja a pareja, para que siempre tenga solución
+function twDeal(alive0, pairs, rng) {
+  for (let tries = 0; tries < 200; tries++) {
+    const alive = alive0.slice(), faces = Array(TW_POS.length).fill(null);
+    const ok = shuffle(pairs.slice(), rng).every((f) => {
+      const free = twFreeList(alive);
+      if (free.length < 2) return false;
+      const a = free.splice(rng(free.length), 1)[0], b = free[rng(free.length)];
+      faces[a] = faces[b] = f; alive[a] = alive[b] = 0;
+      return true;
+    });
+    if (ok) return faces;
+  }
+  return null;
+}
+const TW_TURN = 3;
+const tower = {
+  points: 3,
+  init(rng = defaultRng) {
+    const types = shuffle(Array.from({ length: 42 }, (_, i) => i), rng);
+    const alive = Array(TW_POS.length).fill(1);
+    const pairs = [...types.slice(0, 20), ...types.slice(0, 20), types[20]];
+    return { alive, faces: twDeal(alive, pairs, rng), turn: 0, left: TW_TURN, got: [0, 0], mixed: false, last: null };
+  },
+  moves(st) {
+    const free = twFreeList(st.alive), out = [];
+    for (let a = 0; a < free.length; a++) for (let b = a + 1; b < free.length; b++) if (st.faces[free[a]] === st.faces[free[b]]) out.push({ k: free[a] + '-' + free[b], a: free[a], b: free[b] });
+    return out;
+  },
+  apply(s0, m, rng = defaultRng) {
+    const st = clone(s0), me = st.turn;
+    st.alive[m.a] = st.alive[m.b] = 0;
+    st.got[me] += st.faces[m.a] >= 34 ? 3 : st.faces[m.a] >= 27 ? 2 : 1; st.mixed = false;
+    st.last = { by: me, a: m.a, b: m.b, face: st.faces[m.a] };
+    if (--st.left === 0) { st.turn = opp(me); st.left = TW_TURN; }
+    const rest = [...st.alive.keys()].filter((i) => st.alive[i]);
+    if (rest.length && !this.moves(st).length) {
+      // Sin parejas libres: se mezcla lo que queda (y, si está muy apilado, baja a la mesa)
+      const n = {};
+      rest.forEach((i) => { n[st.faces[i]] = (n[st.faces[i]] || 0) + 1; });
+      const pairs = Object.entries(n).flatMap(([f, c]) => Array(c / 2).fill(Number(f)));
+      let faces = twDeal(st.alive, pairs, rng);
+      if (!faces) {
+        st.alive = st.alive.map((_, i) => (i < rest.length ? 1 : 0));
+        faces = twDeal(st.alive, pairs, rng);
+      }
+      st.faces = faces; st.mixed = true;
+    }
+    return st;
+  },
+  result(st) {
+    if (st.alive.some(Boolean)) return null;
+    const [a, b] = st.got;
+    return { winner: a === b ? 'draw' : a > b ? 0 : 1, reason: 'count' };
+  },
+  view(st, seat) {
+    return { alive: st.alive, faces: st.faces, left: st.left, got: [st.got[seat], st.got[opp(seat)]], mixed: st.mixed, last: st.last && { ...st.last, by: st.last.by === seat ? 'me' : 'p' } };
   },
 };
 
@@ -267,4 +348,4 @@ const parques = {
   view: (st, seat) => ({ phase: st.phase, pc: [st.pc[seat], st.pc[opp(seat)]], roll: st.roll, dice: st.dice, tries: st.tries, pairs: st.pairs, last: st.last && { ...st.last, by: st.last.by === seat ? 'me' : 'p' } }),
 };
 
-module.exports = { GAMES: { vuelta, parques, pasur, memo }, opp, _: { vtWorth, PQ_SAFE, PQ_HOME } };
+module.exports = { GAMES: { vuelta, parques, mjs: tower, pasur, memo }, opp, _: { vtWorth, PQ_SAFE, PQ_HOME } };

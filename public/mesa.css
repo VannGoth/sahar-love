@@ -68,6 +68,25 @@ html[dir="rtl"] .ring-box h2 { font-size:27px; }
 .mj-claim.hu { background:linear-gradient(135deg,#ffe08a,#f59e0b); color:#3a1206; font-size:19px; justify-content:center; padding:12px 22px; }
 .mj-claim.act { background:linear-gradient(135deg,var(--red),var(--red-2)); color:#fff; justify-content:center; padding:12px 22px; font-size:16.5px; }
 
+/* ---------- Fichas de mahjong: marfil delante, verde detrás ---------- */
+.mj { position:relative; display:block; width:100%; aspect-ratio:3/4; border:0; padding:0; border-radius:13% / 10%; background:linear-gradient(155deg,#fffdf4 0%,#f8f1dc 60%,#e9dcbb 100%);
+  box-shadow:inset 0 1px 1px #fff, inset 0 -1px 1px rgba(120,90,40,.35), 1px 2px 0 #e4d5ae, 2px 4px 0 #cbb988, 2px 5px 0 #1f7a4c, 3px 7px 0 #14593a, 4px 9px 8px rgba(0,0,0,.5); }
+.mj svg { position:absolute; inset:5%; width:90%; height:90%; display:block; pointer-events:none; }
+.mj.back { background:linear-gradient(155deg,#37a06b,#1f7a4c 55%,#145c3a); box-shadow:inset 0 1px 1px rgba(255,255,255,.4), inset 0 0 0 2px rgba(255,255,255,.06), 1px 2px 0 #14593a, 2px 4px 0 #cbb988, 3px 6px 6px rgba(0,0,0,.45); }
+.mj.flat { box-shadow:inset 0 1px 1px #fff, inset 0 -1px 1px rgba(120,90,40,.35), 0 1px 0 #cbb988, 1px 2px 0 #1f7a4c, 2px 3px 4px rgba(0,0,0,.4); }
+.mj.back.flat { box-shadow:inset 0 1px 1px rgba(255,255,255,.4), 0 1px 0 #14593a, 2px 3px 4px rgba(0,0,0,.4); }
+.mj.sel { transform:translateY(-14%); filter:drop-shadow(0 0 6px #ffe08a); outline:2px solid #ffd34d; outline-offset:-1px; }
+.mj.new::before { content:""; position:absolute; inset:-3px; border-radius:inherit; border:2px solid #4ade80; }
+.mj.hot { outline:3px solid #ff5577; animation:fade 1.4s infinite; }
+
+/* ---------- Torre de mahjong a dos ---------- */
+.tw { --w:calc(min(480px,100vw) - 66px); position:relative; width:100%; height:calc(var(--w) * .99); border-radius:18px; background:radial-gradient(120% 90% at 50% 40%,#1f7a55,#0f5339 60%,#083525); box-shadow:inset 0 0 0 5px #5a3517, inset 0 0 30px rgba(0,0,0,.55); }
+.tw .mj { position:absolute; }
+.tw .mj.blocked { filter:brightness(.78) saturate(.85); }
+.tw .mj.sel { transform:translateY(-4%); }
+.tw .mj.mjhint { outline:3px solid #7dd3fc; animation:fade 1s infinite; }
+.tw .mj.gone { animation:twGone .4s both; pointer-events:none; }
+@keyframes twGone { to { opacity:0; transform:scale(.4) rotate(12deg); visibility:hidden; } }
 /* ---------- Memorama a dos ---------- */
 #memoBody .memo-grid { margin:0 auto; }
 .mc.ok.me .f { box-shadow:inset 0 0 0 3px #ff4f8b; } .mc.ok.p .f { box-shadow:inset 0 0 0 3px #f5c84b; }

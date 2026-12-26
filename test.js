@@ -785,7 +785,7 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       const MS = require('./mesa.js');
       const mesa = async (u, body) => hdr('POST', '/api/mesa', u, body);
       const rolls = (...a) => () => a.shift() - 1; // dados fijados
-      for (const k of ['mahjong', 'mjs', 'takht', 'dooz']) assert.strictEqual((await mesa('p1', { game: k, act: 'new' })).status, 400, k + ' ya no está');
+      for (const k of ['mahjong', 'takht', 'dooz']) assert.strictEqual((await mesa('p1', { game: k, act: 'new' })).status, 400, k + ' ya no está');
       // Vuelta a Colombia
       const VC = MS.GAMES.vuelta;
       let vs = VC.apply(VC.init(), { k: 'roll' }, rolls(1, 2));
@@ -844,6 +844,10 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       console.log('✓ Vuelta a Colombia, parqués y pasur');
 
       // ---- Memorama: por turnos, entre los dos ----
+      let tw = MS.GAMES.mjs.init();
+      assert.ok(tw.alive.length === 82 && MS.GAMES.mjs.moves(tw).length > 0);
+      for (let n = 0; n < 3; n++) { assert.strictEqual(tw.turn, 0); tw = MS.GAMES.mjs.apply(tw, MS.GAMES.mjs.moves(tw)[0]); }
+      assert.ok(tw.turn === 1 && tw.got[0] >= 3 && tw.alive.filter(Boolean).length === 76, 'tres parejas y cambia el turno');
       let me2 = MS.GAMES.memo.init(undefined, { photos: ['a'] });
       me2.cards = Array.from({ length: 16 }, (_, i) => i >> 1);
       assert.ok(MS.GAMES.memo.view(me2, 1).cards.every((c) => c === null), 'no se ve lo que está boca abajo');
@@ -851,8 +855,8 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       assert.ok(me2.turn === 0 && me2.got[0] === 1, 'si acierta, sigue');
       me2 = MS.GAMES.memo.apply(MS.GAMES.memo.apply(me2, { k: 'f2', i: 2 }), { k: 'f5', i: 5 });
       assert.ok(me2.turn === 1 && MS.GAMES.memo.view(me2, 1).cards[5].f === 2, 'si falla, el otro las ve y le toca');
-      for (const k of ['memo']) assert.strictEqual((await mesa('p1', { game: k, act: 'new' })).json.play.mesa[k].game.turn, 'me');
-      for (const k of ['memo']) assert.strictEqual((await hdr('GET', '/api/state', 'p2')).json.play.mesa[k].game.turn, 'p');
+      for (const k of ['mjs', 'memo']) assert.strictEqual((await mesa('p1', { game: k, act: 'new' })).json.play.mesa[k].game.turn, 'me');
+      for (const k of ['mjs', 'memo']) assert.strictEqual((await hdr('GET', '/api/state', 'p2')).json.play.mesa[k].game.turn, 'p');
       // ---- Botón grande ----
       assert.strictEqual((await hdr('POST', '/api/ring', 'p1', { kind: 'x' })).status, 400);
       assert.strictEqual((await hdr('POST', '/api/ring', 'p1', { kind: 'wait', act: 'toString' })).status, 400);

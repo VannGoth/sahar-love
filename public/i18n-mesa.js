@@ -2,7 +2,7 @@
 // Una línea por texto, en el orden de KEYS, en los 11 idiomas. «¶» = salto de línea.
 (function (root) {
   const I = typeof module !== 'undefined' && module.exports ? require('./i18n.js') : root.SaharI18n;
-  const KEYS = `pasurTitle pasurIntro pasurHow secPersian secClassic howTo psTake psSur psWon psDeck psL.clubs psL.aces
+  const KEYS = `pasurTitle pasurIntro pasurHow secClassic howTo psTake psSur psWon psDeck psL.clubs psL.aces
     psL.jacks psL.two psL.ten psL.sur psL.total hubTitle hubWaiting hubNext hubAll hubAllSub hubBell hubDaily
     hubWeekly hubGames hubMore actTouch stMe stP stDone ringTitle ringBtnWait ringBtnDone ringAny ringWait
     ringWaitAny ringDone ringDoneAny ringSent ringSentNoPush ringGo ringLater ringGoPush ringLaterPush
@@ -11,12 +11,12 @@
     diceSq.jailStay diceSq.jailOut diceInJail secCol vueltaTitle vueltaIntro vueltaHow cgRoll vtBuy vtBuild
     vtSkip vtPay vtTry vtTurns vtWorth vtFree vtRent vtE.start vtE.rent vtE.tax vtE.jail vtE.out vtE.stay
     vtE.sold vtE.buy vtE.build vtE.fest vtC.0 vtC.1 vtC.2 vtC.3 vtC.4 vtC.5 vtC.6 vtC.7 rsn.rich rsn.broke
-    rsn.home parquesTitle parquesIntro parquesHow pqTries pqPick pqE.cap pqE.home pqE.out pqE.crown pqE.none`.split(/\s+/);
+    rsn.home parquesTitle parquesIntro parquesHow pqTries pqPick pqE.cap pqE.home pqE.out pqE.crown pqE.none
+    mjsTitle mjsLeft mjsIntro mjsHow mjsTurn mjsHint mjsMixed mjsPts secRace secCards`.split(/\s+/);
   const RAW = {
     es: `Pasur
 El juego de cartas de las tardes en familia en Irán: suma once. Ganar: +4 puntos.
 Juega una carta y llévate las de la mesa que sumen 11 con ella (As = 1).¶La reina se lleva una reina; el rey, un rey; la jota se lleva todo menos reyes y reinas.¶Sur: si dejas la mesa vacía sin usar jota, +5.¶Al final: 7 o más tréboles 7, cada As 1, cada jota 1, 2 de tréboles 2, 10 de diamantes 3.
-🌹 Juegos persas
 🔴 Clásicos
 Cómo se juega
 Elige qué cartas te llevas
@@ -124,11 +124,20 @@ Toca una ficha para moverla
 ¡Una ficha en el cielo! ✨
 ¡Pares! Salen de la cárcel 🔓
 ¡Tres pares seguidos! Una ficha corona 👑
-Sin jugadas posibles`,
+Sin jugadas posibles
+Torre de mahjong
+Quedan {n}
+Una torre para los dos: por turnos, quita 3 parejas de fichas libres. Gana quien sume más puntos: +3 puntos.
+Una ficha está libre si no tiene otra encima y tiene un lado despejado.¶En tu turno quitas tres parejas iguales; después le toca a tu pareja.¶Piensa qué destapas: se lo dejas al otro. Si no quedan parejas, se mezclan solas.¶Flores y estaciones 3 puntos, vientos y dragones 2, las demás 1.
+Parejas que te quedan este turno: {n}
+Pista
+Se mezclaron las fichas: no quedaban parejas
+Puntos: tú {a} · {p} {b}
+🏁 Carreras
+🃏 Cartas y memoria`,
     en: `Pasur
 The card game of Iranian family evenings: make eleven. Win: +4 points.
 Play a card and take table cards that add up to 11 with it (Ace = 1).¶A queen takes a queen, a king takes a king, a jack takes everything except kings and queens.¶Sur: clear the table without a jack, +5.¶At the end: 7+ clubs 7, each ace 1, each jack 1, 2 of clubs 2, 10 of diamonds 3.
-🌹 Persian games
 🔴 Classics
 How to play
 Choose which cards to take
@@ -236,11 +245,20 @@ The other piece goes to jail! 😈
 A piece is in heaven! ✨
 Doubles! Out of jail 🔓
 Three doubles in a row! A piece is crowned 👑
-No possible moves`,
+No possible moves
+Mahjong tower
+{n} left
+One tower for both: take turns removing 3 pairs of free tiles. Most points wins: +3 points.
+A tile is free if nothing is on top and one side is open.¶On your turn remove three matching pairs, then it is your partner’s turn.¶Mind what you uncover: it is there for the other. With no pairs left, the tiles shuffle themselves.¶Flowers and seasons 3 points, winds and dragons 2, the rest 1.
+Pairs left this turn: {n}
+Hint
+Tiles were shuffled: no pairs were left
+Points: you {a} · {p} {b}
+🏁 Races
+🃏 Cards and memory`,
     de: `Pasur
 Das Kartenspiel iranischer Familienabende: Bilde elf. Sieg: +4 Punkte.
 Spiel eine Karte und nimm Tischkarten, die mit ihr 11 ergeben (Ass = 1).¶Dame nimmt Dame, König nimmt König, der Bube nimmt alles außer Königen und Damen.¶Sur: den Tisch ohne Buben leeren, +5.¶Am Ende: ab 7 Kreuz 7, jedes Ass 1, jeder Bube 1, Kreuz 2 zählt 2, Karo 10 zählt 3.
-🌹 Persische Spiele
 🔴 Klassiker
 So wird gespielt
 Wähle, welche Karten du nimmst
@@ -348,11 +366,20 @@ Die andere Figur muss ins Gefängnis! 😈
 Eine Figur ist im Himmel! ✨
 Pasch! Raus aus dem Gefängnis 🔓
 Drei Pasche in Folge! Eine Figur wird gekrönt 👑
-Kein Zug möglich`,
+Kein Zug möglich
+Mahjong-Turm
+Noch {n}
+Ein Turm für beide: Nehmt abwechselnd 3 Paare freier Steine weg. Die meisten Punkte gewinnen: +3 Punkte.
+Ein Stein ist frei, wenn nichts darauf liegt und eine Seite offen ist.¶In deinem Zug nimmst du drei gleiche Paare, dann ist der andere dran.¶Achte darauf, was du freilegst. Gibt es keine Paare mehr, wird automatisch gemischt.¶Blumen und Jahreszeiten 3 Punkte, Winde und Drachen 2, der Rest 1.
+Noch Paare in diesem Zug: {n}
+Tipp
+Neu gemischt: Es gab keine Paare mehr
+Punkte: du {a} · {p} {b}
+🏁 Rennen
+🃏 Karten und Gedächtnis`,
     fa: `پاسور (چهار برگ)
 بازی ورق شب‌های خانوادگی: یازده بساز. برد: ۴+ امتیاز.
 یک ورق بازی کن و ورق‌هایی را که با آن یازده می‌شوند بردار (آس = ۱).¶بی‌بی با بی‌بی، شاه با شاه؛ سرباز همه را جز شاه و بی‌بی برمی‌دارد.¶سور: زمین را بدون سرباز خالی کن، ۵+.¶در پایان: ۷ خاج یا بیشتر ۷، هر آس ۱، هر سرباز ۱، دوی خاج ۲، ده خشت ۳.
-🌹 بازی‌های ایرانی
 🔴 کلاسیک
 روش بازی
 انتخاب کن کدام ورق‌ها را برمی‌داری
@@ -460,11 +487,20 @@ Kein Zug möglich`,
 یک مهره به بهشت رسید! ✨
 جفت! بیرون از زندان 🔓
 سه جفت پشت سر هم! یک مهره تاج گرفت 👑
-حرکتی ممکن نیست`,
+حرکتی ممکن نیست
+برج ماهجونگ
+{n} مانده
+یک برج برای هر دو: نوبتی ۳ جفت مهره‌ی آزاد بردارید. هر کس امتیاز بیشتری بگیرد می‌برد: ۳+ امتیاز.
+مهره‌ای آزاد است که چیزی رویش نباشد و یک طرفش باز باشد.¶در نوبتت سه جفت یکسان برمی‌داری، بعد نوبت عشقت است.¶حواست باشد چه چیزی را باز می‌کنی. اگر جفتی نماند، مهره‌ها خودشان بر می‌خورند.¶گل‌ها و فصل‌ها ۳ امتیاز، بادها و اژدهاها ۲، بقیه ۱.
+جفت‌های مانده در این نوبت: {n}
+راهنمایی
+جفتی نمانده بود: مهره‌ها بر خوردند
+امتیاز: تو {a} · {p} {b}
+🏁 مسابقه‌ها
+🃏 کارت و حافظه`,
     tr: `Pasur
 İran’da aile akşamlarının kâğıt oyunu: on bir yap. Kazanmak: +4 puan.
 Bir kart oyna ve onunla 11 eden kartları al (As = 1).¶Kız kızı, papaz papazı alır; vale, kız ve papaz dışında her şeyi alır.¶Sur: masayı valesiz boşaltmak, +5.¶Sonda: 7+ sinek 7, her as 1, her vale 1, sinek ikilisi 2, karo onlusu 3.
-🌹 İran oyunları
 🔴 Klasikler
 Nasıl oynanır
 Hangi kartları alacağını seç
@@ -572,11 +608,20 @@ Diğer taş hapse! 😈
 Bir taş cennette! ✨
 Çift! Hapisten çıkıyorlar 🔓
 Üst üste üç çift! Bir taş taç giydi 👑
-Mümkün hamle yok`,
+Mümkün hamle yok
+Mahjong kulesi
+{n} kaldı
+İkiniz için tek kule: sırayla 3 çift boş taş alın. En çok puan kazanır: +3 puan.
+Üstünde taş olmayan ve bir yanı açık olan taş boştur.¶Sıranda üç aynı çift alırsın, sonra sıra sevgilinde.¶Neyi açtığına dikkat et. Çift kalmazsa taşlar kendiliğinden karışır.¶Çiçekler ve mevsimler 3 puan, rüzgârlar ve ejderhalar 2, diğerleri 1.
+Bu turda kalan çift: {n}
+İpucu
+Çift kalmamıştı: taşlar karıştırıldı
+Puan: sen {a} · {p} {b}
+🏁 Yarışlar
+🃏 Kartlar ve hafıza`,
     ru: `Пасур
 Карточная игра иранских семейных вечеров: собери одиннадцать. Победа: +4 очка.
 Сыграй карту и забери со стола те, что дают с ней 11 (туз = 1).¶Дама берёт даму, король короля, валет берёт всё, кроме королей и дам.¶Сур: очистить стол без валета, +5.¶В конце: от 7 треф 7, туз 1, валет 1, двойка треф 2, десятка бубен 3.
-🌹 Персидские игры
 🔴 Классика
 Как играть
 Выбери, какие карты взять
@@ -684,11 +729,20 @@ Mümkün hamle yok`,
 Фишка на небесах! ✨
 Дубль! Выход из тюрьмы 🔓
 Три дубля подряд! Фишка коронована 👑
-Нет возможных ходов`,
+Нет возможных ходов
+Башня маджонг
+Осталось {n}
+Одна башня на двоих: по очереди снимайте 3 пары свободных костей. Больше очков — победа: +3 очка.
+Кость свободна, если сверху ничего нет и открыта одна сторона.¶В свой ход снимаешь три одинаковые пары, потом ход другого.¶Смотри, что открываешь. Если пар нет, кости перемешаются сами.¶Цветы и сезоны 3 очка, ветры и драконы 2, остальные 1.
+Осталось пар в этом ходу: {n}
+Подсказка
+Пар не осталось: кости перемешаны
+Очки: ты {a} · {p} {b}
+🏁 Гонки
+🃏 Карты и память`,
     uk: `Пасур
 Карткова гра іранських родинних вечорів: збери одинадцять. Перемога: +4 бали.
 Зіграй карту й забери зі столу ті, що дають із нею 11 (туз = 1).¶Дама бере даму, король короля, валет бере все, крім королів і дам.¶Сур: очистити стіл без валета, +5.¶Наприкінці: від 7 треф 7, туз 1, валет 1, двійка треф 2, десятка бубон 3.
-🌹 Перські ігри
 🔴 Класика
 Як грати
 Обери, які карти взяти
@@ -796,11 +850,20 @@ Mümkün hamle yok`,
 Фішка на небесах! ✨
 Дубль! Вихід із в'язниці 🔓
 Три дублі поспіль! Фішка коронована 👑
-Немає можливих ходів`,
+Немає можливих ходів
+Вежа маджонг
+Лишилося {n}
+Одна вежа на двох: по черзі знімайте 3 пари вільних кісток. Більше балів — перемога: +3 бали.
+Кістка вільна, якщо зверху нічого немає й відкритий один бік.¶У свій хід знімаєш три однакові пари, потім хід іншого.¶Дивись, що відкриваєш. Якщо пар немає, кістки перемішаються самі.¶Квіти й пори року 3 бали, вітри й дракони 2, решта 1.
+Лишилося пар у цьому ході: {n}
+Підказка
+Пар не лишилося: кістки перемішано
+Бали: ти {a} · {p} {b}
+🏁 Перегони
+🃏 Карти й пам’ять`,
     pl: `Pasur
 Karciana gra irańskich wieczorów rodzinnych: zbierz jedenaście. Wygrana: +4 punkty.
 Zagraj kartę i weź ze stołu te, które dają z nią 11 (as = 1).¶Dama bierze damę, król króla, walet bierze wszystko oprócz króli i dam.¶Sur: opróżnij stół bez waleta, +5.¶Na koniec: od 7 trefli 7, as 1, walet 1, dwójka trefl 2, dziesiątka karo 3.
-🌹 Gry perskie
 🔴 Klasyki
 Jak grać
 Wybierz, które karty bierzesz
@@ -908,11 +971,20 @@ Drugi pionek do więzienia! 😈
 Pionek w niebie! ✨
 Dublet! Wyjście z więzienia 🔓
 Trzy dublety z rzędu! Pionek w koronie 👑
-Brak możliwych ruchów`,
+Brak możliwych ruchów
+Wieża mahjong
+Zostało {n}
+Jedna wieża dla dwojga: na zmianę zdejmujcie 3 pary wolnych kamieni. Więcej punktów wygrywa: +3 punkty.
+Kamień jest wolny, gdy nic na nim nie leży i ma otwarty bok.¶W swojej turze zdejmujesz trzy pary, potem kolej drugiej osoby.¶Uważaj, co odsłaniasz. Gdy brak par, kamienie tasują się same.¶Kwiaty i pory roku 3 punkty, wiatry i smoki 2, reszta 1.
+Par do zdjęcia w tej turze: {n}
+Podpowiedź
+Nie było już par: kamienie przetasowano
+Punkty: ty {a} · {p} {b}
+🏁 Wyścigi
+🃏 Karty i pamięć`,
     ar: `باسور
 لعبة ورق الأمسيات العائلية في إيران: اجمع أحد عشر. الفوز: +4 نقاط.
 العب ورقة وخذ من الطاولة ما يكمل معها 11 (الآس = 1).¶البنت تأخذ بنتًا، والشايب شايبًا، والولد يأخذ كل شيء عدا الشايب والبنت.¶سور: إفراغ الطاولة بلا ولد، +5.¶في النهاية: 7 سباتي فأكثر 7، كل آس 1، كل ولد 1، اثنان السباتي 2، عشرة الديناري 3.
-🌹 ألعاب فارسية
 🔴 كلاسيكيات
 طريقة اللعب
 اختر الأوراق التي تأخذها
@@ -1020,11 +1092,20 @@ Brak możliwych ruchów`,
 قطعة في السماء! ✨
 تطابق! خروج من السجن 🔓
 ثلاثة تطابقات متتالية! قطعة تُتوَّج 👑
-لا حركة ممكنة`,
+لا حركة ممكنة
+برج الماهجونغ
+بقي {n}
+برج واحد لكما: بالتناوب أزيلا 3 أزواج من الأحجار الحرة. الأكثر نقاطًا يفوز: +3 نقاط.
+الحجر حر إذا لم يكن فوقه شيء وكان أحد جانبيه مفتوحًا.¶في دورك تزيل ثلاثة أزواج متشابهة، ثم يأتي دور حبيبك.¶انتبه لما تكشفه. إن لم تبقَ أزواج تُخلط الأحجار تلقائيًا.¶الزهور والفصول 3 نقاط، الرياح والتنانين 2، والباقي 1.
+الأزواج المتبقية في هذا الدور: {n}
+تلميح
+لم تبقَ أزواج: خُلطت الأحجار
+النقاط: أنت {a} · {p} {b}
+🏁 السباقات
+🃏 البطاقات والذاكرة`,
     it: `Pasur
 Il gioco di carte delle serate in famiglia in Iran: fai undici. Vittoria: +4 punti.
 Gioca una carta e prendi quelle che con lei fanno 11 (asso = 1).¶La donna prende una donna, il re un re, il fante prende tutto tranne re e donne.¶Sur: svuota il tavolo senza fante, +5.¶Alla fine: 7 o più fiori 7, ogni asso 1, ogni fante 1, 2 di fiori 2, 10 di quadri 3.
-🌹 Giochi persiani
 🔴 Classici
 Come si gioca
 Scegli quali carte prendere
@@ -1132,11 +1213,20 @@ L'altra pedina in prigione! 😈
 Una pedina in cielo! ✨
 Doppio! Escono di prigione 🔓
 Tre doppi di fila! Una pedina incoronata 👑
-Nessuna mossa possibile`,
+Nessuna mossa possibile
+Torre di mahjong
+Ne restano {n}
+Una torre per entrambi: a turno togliete 3 coppie di tessere libere. Vince chi fa più punti: +3 punti.
+Una tessera è libera se non ha nulla sopra e ha un lato aperto.¶Al tuo turno togli tre coppie uguali, poi tocca all’altra persona.¶Attenzione a cosa scopri. Senza coppie, le tessere si mescolano da sole.¶Fiori e stagioni 3 punti, venti e draghi 2, le altre 1.
+Coppie rimaste in questo turno: {n}
+Aiuto
+Non c’erano più coppie: tessere mescolate
+Punti: tu {a} · {p} {b}
+🏁 Corse
+🃏 Carte e memoria`,
     ro: `Pasur
 Jocul de cărți al serilor în familie din Iran: fă unsprezece. Victorie: +4 puncte.
 Joacă o carte și ia de pe masă cele care fac 11 cu ea (as = 1).¶Dama ia o damă, popa un popă, valetul ia tot în afară de popi și dame.¶Sur: golește masa fără valet, +5.¶La final: 7 sau mai multe trefle 7, fiecare as 1, fiecare valet 1, 2 de treflă 2, 10 de romb 3.
-🌹 Jocuri persane
 🔴 Clasice
 Cum se joacă
 Alege ce cărți iei
@@ -1244,7 +1334,17 @@ Celălalt pion la închisoare! 😈
 Un pion în cer! ✨
 Dublă! Ies din închisoare 🔓
 Trei duble la rând! Un pion încoronat 👑
-Nicio mutare posibilă`,
+Nicio mutare posibilă
+Turnul mahjong
+Mai sunt {n}
+Un turn pentru amândoi: pe rând, scoateți 3 perechi de piese libere. Cine are mai multe puncte câștigă: +3 puncte.
+O piesă e liberă dacă nu are nimic deasupra și o latură e deschisă.¶La rândul tău scoți trei perechi la fel, apoi e rândul celuilalt.¶Atenție ce descoperi. Dacă nu mai sunt perechi, piesele se amestecă singure.¶Flori și anotimpuri 3 puncte, vânturi și dragoni 2, restul 1.
+Perechi rămase în acest rând: {n}
+Indiciu
+Nu mai erau perechi: piesele au fost amestecate
+Puncte: tu {a} · {p} {b}
+🏁 Curse
+🃏 Cărți și memorie`,
   };
   for (const [l, raw] of Object.entries(RAW)) {
     const lines = raw.split(/\r?\n/);
