@@ -112,7 +112,7 @@ function renderMesa(kind, data) {
   const live = !!g && g.status === 'live', my = live && g.turn === 'me' && !b.busy;
   const st = el('div', 'mz-status' + (my ? ' mine' : '')), sub = el('div', 'mz-sub');
   if (g) {
-    st.textContent = live ? (g.turn === 'me' ? t('boardMyTurn') : t('boardTheir', { p: pName() })) : g.winner === 'me' ? t('boardWon') : g.winner === 'p' ? t('boardLost', { p: pName() }) : t('boardDraw');
+    st.textContent = live ? (g.turn === 'me' ? t('boardMyTurn') : t('boardTheir', { p: pName() })) : g.winner === 'me' ? t('boardWon') : g.winner === 'p' ? t('boardLost', { p: pName() }) : g.reason === 'bot' ? t('pqBotWon') : t('boardDraw');
     if (!live && g.reason) sub.textContent = t('rsn.' + g.reason);
   }
   body.append(st, sub);
@@ -134,12 +134,12 @@ function renderMesa(kind, data) {
     };
     acts.append(rb);
   } else {
-    // Vuelta a Colombia pregunta cuánto quieren jugar
-    const lens = kind === 'vuelta' ? VT.lens : [0];
-    if (lens.length > 1) { acts.classList.add('len'); acts.append(el('p', 'mz-status', t('vtLenQ'))); }
-    lens.forEach((n) => {
-      const nb = el('button', 'btn ' + (n === 20 || n === 50 ? 'ghost' : 'gold'), n ? t('vtLen.' + n) : g ? t('c4Revenge') : t('boardNew'));
-      nb.onclick = () => { acts.querySelectorAll('.btn').forEach((x) => { x.disabled = true; }); mesaPost(kind, { act: 'new', ...(n && { len: n }) }); };
+    // El parqués se juega solo los dos o con dos bots
+    const opts = kind === 'parques' ? [[t('pqBots'), { bots: true }], [t('pqSolo'), {}]] : [[g ? t('c4Revenge') : t('boardNew'), {}]];
+    if (opts.length > 1) { acts.classList.add('len'); acts.append(el('p', 'mz-status', t('pqWho'))); }
+    opts.forEach(([label, extra], i) => {
+      const nb = el('button', 'btn ' + (i ? 'ghost' : 'gold'), label);
+      nb.onclick = () => { acts.querySelectorAll('.btn').forEach((x) => { x.disabled = true; }); mesaPost(kind, { act: 'new', ...extra }); };
       acts.append(nb);
     });
   }
@@ -202,12 +202,12 @@ function drawVuelta(area, g, b, { my, live, fresh, sub }) {
   // La casilla elegida (o donde se cayó): precio, dueño y lo que cobra en cada nivel
   const show = v.auc ? v.auc.i : b.sel != null ? b.sel : v.phase === 'buy' || v.phase === 'build' ? v.pos[g.turn === 'me' ? 0 : 1] : null;
   if (show != null && VT.sq[show].p) {
-    const q = VT.sq[show], o = v.own[show], i = el('div', 'vt-info');
+    const q = VT.sq[show], o = v.own[show], i = el('div', 'vt-info'), due = (own) => Math.round(SB.vtRent(own, show) * (100 + v.rise) / 100);
     if (q.t === 'city') i.style.setProperty('--g', VT_COL[q.g]);
-    i.append(el('b', null, `${q.em} ${q.name} · ${num(q.p)} 🪙`), el('small', null, `${o ? (o.s ? pName() : t('you')) + ' ' + vtHouses(o.l) : t('vtFree')} · ${o && o.m ? t('vtMorted') : t('vtRent', { n: num(SB.vtRent(v.own, show)) })}`));
+    i.append(el('b', null, `${q.em} ${q.name} · ${num(q.p)} 🪙`), el('small', null, `${o ? (o.s ? pName() : t('you')) + ' ' + vtHouses(o.l) : t('vtFree')} · ${o && o.m ? t('vtMorted') : t('vtRent', { n: num(due(v.own)) })}`));
     if (q.t === 'city') {
       const lv = el('div', 'lv');
-      for (let l = 1; l <= VT.top; l++) { const x = el('span', o && o.l === l ? 'on' : ''); x.append(el('i', null, vtHouses(l)), num(SaharBoards.vtRent({ ...v.own, [show]: { s: o ? o.s : 0, l } }, show))); lv.append(x); }
+      for (let l = 1; l <= VT.top; l++) { const x = el('span', o && o.l === l ? 'on' : ''); x.append(el('i', null, vtHouses(l)), num(due({ ...v.own, [show]: { s: o ? o.s : 0, l } }))); lv.append(x); }
       i.append(lv);
     }
     mid.append(i);
@@ -252,7 +252,7 @@ function drawVuelta(area, g, b, { my, live, fresh, sub }) {
   if (build.size && b.sel == null) log.append(el('p', 'tip', '🏗️ ' + t('vtCan')));
   v.log.slice().reverse().forEach((x) => log.append(el('p', x.by === 'me' ? 'me' : 'p', `${x.by === 'me' ? t('you') : pName()}:${x.d ? ` 🎲 ${num(x.d[0] + x.d[1])}` : ''}${x.ev.length ? (x.d ? ' · ' : ' ') + x.ev.map(vtEvent).join(' · ') : ''}`)));
   mid.append(log); grid.append(mid); area.append(grid);
-  if (live) sub.textContent = t('vtTurns', { a: num(v.left[0]), b: num(v.left[1]), p: pName() });
+  if (live) sub.textContent = t('vtRound', { n: num(v.round), a: num(v.rise) });
   if (fresh && lastE && lastE.ev.some((x) => x.e === 'jail')) setTimeout(() => { const [x, y] = centerOf(grid); FX.burst(x, y, 24, { emoji: '🚓' }); }, 300);
 }
 
@@ -290,35 +290,41 @@ const PQ_PATH = (() => {
   return p;
 })();
 const PQ_SAFE = [0, 8, 13, 21, 26, 34, 39, 47];
-const PQ_JAIL = [[[10.6, 1.6], [10.6, 3.4], [12.4, 1.6], [12.4, 3.4]], [[1.6, 10.6], [1.6, 12.4], [3.4, 10.6], [3.4, 12.4]]];
-function pqXY(s, p, i) { // centro de la ficha, en unidades de casilla
-  if (p < 0) { const [r, c] = PQ_JAIL[s][i]; return [c + .5, r + .5]; }
-  if (p === 56) return [[6.75, 7.5, 8.25, 7.5][i], (s ? [6.35, 6.35, 6.35, 7] : [8.65, 8.65, 8.65, 8])[i]];
-  const [r, c] = p > 50 ? (s ? [p - 50, 7] : [64 - p, 7]) : PQ_PATH[(p + s * 26) % 52];
+// Cada jugador ocupa una esquina «q»: 0 yo (abajo), 1 izquierda, 2 mi pareja (arriba), 3 derecha
+const PQ_YARD = [[9, 0], [0, 0], [0, 9], [9, 9]];
+const PQ_BOT = { 2: { em: '🌺', c: '#2563eb' }, 3: { em: '🦜', c: '#16a34a' } };
+const PQ_END = [[[6.75, 8.65], [7.5, 8.65], [8.25, 8.65], [7.5, 8]], [[6.35, 6.75], [6.35, 7.5], [6.35, 8.25], [7, 7.5]], [[6.75, 6.35], [7.5, 6.35], [8.25, 6.35], [7.5, 7]], [[8.65, 6.75], [8.65, 7.5], [8.65, 8.25], [8, 7.5]]];
+const pqLane = (q, k) => [[14 - k, 7], [7, k], [k, 7], [7, 14 - k]][q]; // recta final, k = 1…5
+function pqXY(q, p, i) { // centro de la ficha, en unidades de casilla
+  if (p < 0) { const [r, c] = PQ_YARD[q]; return [c + (i % 2 ? 3.9 : 2.1), r + (i > 1 ? 3.9 : 2.1)]; }
+  if (p === 56) return PQ_END[q][i];
+  const [r, c] = p > 50 ? pqLane(q, p - 50) : PQ_PATH[(p + q * 13) % 52];
   return [c + .5, r + .5];
 }
 function drawParques(area, g, b, { my, fresh, sub }) {
-  const v = g.v, COL = ['#ff4f8b', '#f5c84b'], legal = my && v.phase === 'move' ? g.moves : [];
+  const v = g.v, bots = v.bots || [], who = [null, null, null, null];
+  who[0] = { pc: v.pc[0], c: '#ff4f8b' }; who[2] = { pc: v.pc[1], c: '#f5c84b' }; bots.forEach((x) => { who[x.q] = { pc: x.pc, ...PQ_BOT[x.id], id: x.id }; });
+  const COL = [who[0].c, who[1] ? who[1].c : '#1d4ed8', who[2].c, who[3] ? who[3].c : '#15803d'], legal = my && v.phase === 'move' ? g.moves : [];
   const sq = (r, c, cls, st) => `<rect x="${c + .04}" y="${r + .04}" width=".92" height=".92" rx=".18" class="${cls}"${st ? ` style="${st}"` : ''}/>`;
   let h = '<rect width="15" height="15" rx=".6" class="pq-bg"/>';
-  // Esquinas: las dos cárceles y dos adornos de Colombia
-  for (const [x, y, f] of [[0, 9, COL[0]], [9, 0, COL[1]], [0, 0, '#1d4ed8'], [9, 9, '#15803d']]) h += `<rect x="${x + .2}" y="${y + .2}" width="5.6" height="5.6" rx=".9" fill="${f}" opacity=".9"/><rect x="${x + 1}" y="${y + 1}" width="4" height="4" rx="2" class="pq-yard"/>`;
-  h += '<text x="3" y="3.05" class="pq-em">🌺</text><text x="12" y="12.05" class="pq-em">🦜</text>';
+  // Esquinas: las cárceles de quienes juegan (y adornos de Colombia si no hay bots)
+  PQ_YARD.forEach(([y, x], q) => { h += `<rect x="${x + .2}" y="${y + .2}" width="5.6" height="5.6" rx=".9" fill="${COL[q]}" opacity=".9"/><rect x="${x + 1}" y="${y + 1}" width="4" height="4" rx="2" class="pq-yard"/>`; if (q % 2) h += `<text x="${x + 3}" y="${y + 3.05}" class="pq-em${who[q] ? ' sm' : ''}">${who[q] ? who[q].em : q === 1 ? '🌺' : '🦜'}</text>`; });
   PQ_PATH.forEach(([r, c], i) => {
-    h += sq(r, c, 'pq-c', i === 0 ? `fill:${COL[0]}` : i === 26 ? `fill:${COL[1]}` : '');
+    const q = i % 13 ? -1 : i / 13;
+    h += sq(r, c, 'pq-c', q >= 0 && who[q] ? `fill:${COL[q]}` : '');
     if (PQ_SAFE.includes(i)) h += `<text x="${c + .5}" y="${r + .54}" class="pq-st">★</text>`;
   });
-  for (let k = 1; k <= 5; k++) { h += sq(14 - k, 7, 'pq-c', `fill:${COL[0]};opacity:.75`) + sq(k, 7, 'pq-c', `fill:${COL[1]};opacity:.75`); }
-  for (const c of [1, 2, 3, 4, 5]) h += sq(7, c, 'pq-c', 'fill:#1d4ed8;opacity:.55') + sq(7, 14 - c, 'pq-c', 'fill:#15803d;opacity:.55');
-  h += `<path d="M6 6h3L7.5 7.5z" fill="${COL[1]}"/><path d="M6 9h3L7.5 7.5z" fill="${COL[0]}"/><path d="M6 6v3L7.5 7.5z" fill="#1d4ed8"/><path d="M9 6v3L7.5 7.5z" fill="#15803d"/>`;
+  for (let q = 0; q < 4; q++) for (let k = 1; k <= 5; k++) h += sq(...pqLane(q, k), 'pq-c', `fill:${COL[q]};opacity:${who[q] ? .75 : .5}`);
+  h += `<path d="M6 6h3L7.5 7.5z" fill="${COL[2]}"/><path d="M6 9h3L7.5 7.5z" fill="${COL[0]}"/><path d="M6 6v3L7.5 7.5z" fill="${COL[1]}"/><path d="M9 6v3L7.5 7.5z" fill="${COL[3]}"/>`;
   // Fichas: varias iguales en una casilla se dibujan una vez, con su número
   const spots = new Map();
-  [1, 0].forEach((s) => v.pc[s].forEach((p, i) => { const k = p < 0 || p === 56 ? `${s}:${p}:${i}` : `${s}:${p}`; const x = spots.get(k); if (x) x.n++; else spots.set(k, { s, p, i, n: 1, xy: pqXY(s, p, i) }); }));
-  const all = [...spots.values()];
+  [1, 3, 2, 0].forEach((s) => who[s] && who[s].pc.forEach((p, i) => { const k = p < 0 || p === 56 ? `${s}:${p}:${i}` : `${s}:${p}`; const x = spots.get(k); if (x) x.n++; else spots.set(k, { s, p, i, n: 1, xy: pqXY(s, p, i) }); }));
+  const all = [...spots.values()], SHIFT = [[-.22, .22], [-.22, -.22], [.22, -.22], [.22, .22]];
   all.forEach((a) => {
     let [x, y] = a.xy;
-    if (all.some((o) => o !== a && o.s !== a.s && o.xy[0] === x && o.xy[1] === y)) { x += a.s ? .22 : -.22; y += a.s ? -.22 : .22; }
-    const can = a.s === 0 && legal.some((m) => m.from === a.p), mv = fresh && v.last && v.last.t === 'move' && (v.last.by === 'me') === (a.s === 0) && v.last.to === a.p;
+    if (all.some((o) => o !== a && o.s !== a.s && o.xy[0] === x && o.xy[1] === y)) { x += SHIFT[a.s][0]; y += SHIFT[a.s][1]; }
+    const can = a.s === 0 && legal.some((m) => m.from === a.p);
+    const mv = fresh && (a.s % 2 ? (v.blog || []).some((l) => l.id === who[a.s].id && l.to.includes(a.p)) : v.last && v.last.t === 'move' && (v.last.by === 'me') === (a.s === 0) && v.last.to === a.p);
     h += `<g class="pq-p${can ? ' can' : ''}${b.sel === a.p && a.s === 0 ? ' sel' : ''}${mv ? ' mv' : ''}" ${can ? `data-p="${a.p}"` : ''}><circle cx="${x}" cy="${y}" r="${a.p === 56 ? .3 : .4}" fill="${COL[a.s]}"/><circle cx="${x}" cy="${y}" r="${a.p === 56 ? .12 : .18}" fill="#fff" opacity=".55"/>${a.n > 1 ? `<text x="${x}" y="${y + .03}" class="pq-n">${a.n}</text>` : ''}${can ? `<circle cx="${x}" cy="${y}" r=".95" fill="transparent"/>` : ''}</g>`;
   });
   const uniq = (from) => [...new Map(legal.filter((m) => m.from === from).map((m) => [m.d, m])).values()];
@@ -347,6 +353,9 @@ function drawParques(area, g, b, { my, fresh, sub }) {
   if (my && v.phase === 'roll') acts.append(mzBtn('act', `🎲 ${t('cgRoll')}`, () => mesaMove('parques', g, 'roll')));
   targets.forEach((m) => { const x = mzBtn('', '', () => mesaMove('parques', g, m.k)); x.append(dieEl(m.d)); x.setAttribute('aria-label', num(m.d)); acts.append(x); });
   if (acts.childNodes.length) area.append(acts);
+  // Lo que hizo el bot que jugó en medio
+  const nameOf = (x) => (x === 'me' ? t('you') : x === 'p' ? pName() : PQ_BOT[x].em);
+  if (v.blog && v.blog.length) { const log = el('div', 'pq-log'); v.blog.forEach((l) => log.append(el('p', null, `${PQ_BOT[l.id].em} 🎲 ${num(l.roll[0])} + ${num(l.roll[1])}${l.ev.map((x) => ' · ' + (x === 'cap' ? '😈 → ' + [...new Set(l.hit)].map(nameOf).join(', ') : t('pqE.' + x))).join('')}`))); area.append(log); }
   if (fresh && v.last && v.last.ev.some((x) => x === 'home' || x === 'crown')) setTimeout(() => { const [x, y] = centerOf(wrap); FX.burst(x, y, 30, { emoji: '👑' }); }, 250);
 }
 

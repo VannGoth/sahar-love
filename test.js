@@ -273,7 +273,7 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       // Vale regalado para compensar
       assert.strictEqual((await c2('POST', '/api/gift', { userId: 'p1', card: 11 })).status, 400, '«gano una discusión» no se regala');
       let g = (await c2('POST', '/api/gift', { userId: 'p1', card: 12, note: 'Perdón, mi amor', issue: iid })).json;
-      const gc = g.cards.find((c) => c.card === 12);
+      const gc = g.cards.find((c) => c.card === 12 && c.fromMe);
       assert.ok(gc && !gc.mine && gc.fromMe && gc.note === 'Perdón, mi amor');
       assert.ok(g.harmony.issues[0].gift);
       g = (await c2('GET', '/api/state?userId=p2')).json;
@@ -812,13 +812,13 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       // Una partida del tablero pequeño (24 casillas) sigue en el grande
       const v1 = { turn: 0, phase: 'roll', pos: [23, 11], cash: [500, 400], own: { 23: { s: 0, l: 2 }, 11: { s: 1, l: 1 } }, jail: [0, 0], left: [9, 9], dbl: 0, again: false, broke: null, log: [{ by: 0, d: [1, 2], ev: [{ e: 'buy', i: 23 }] }] };
       const v2 = VC.view(v1, 0);
-      assert.ok(v2.pos[0] === 39 && v2.pos[1] === 19 && v2.own[39].l === 5 && v2.own[19].s === 1 && v2.log[0].ev[0].i === 39 && v2.left[0] === 9);
-      assert.ok(VC.apply(v1, VC.moves(v1)[0]).v === 2);
+      assert.ok(v2.pos[0] === 39 && v2.pos[1] === 19 && v2.own[39].l === 5 && v2.own[19].s === 1 && v2.log[0].ev[0].i === 39 && v2.round === 12);
+      assert.ok(VC.apply(v1, VC.moves(v1)[0]).v === 3);
       // Subasta: la gana quien puja más y el turno sigue su curso
       let au = VC.apply(VC.apply(VC.init(), { k: 'roll' }, rolls(1, 2)), { k: 'skip' });
       assert.ok(au.phase === 'auction' && au.turn === 1);
       for (const k of ['a50', 'a10', 'pass']) au = VC.apply(au, VC.moves(au).find((m) => m.k === k));
-      assert.ok(au.own[3].s === 0 && au.cash[0] === 1440 && au.turn === 1 && au.phase === 'roll' && au.left[0] === 19);
+      assert.ok(au.own[3].s === 0 && au.cash[0] === 1440 && au.turn === 1 && au.phase === 'roll' && au.n[0] === 1);
       let nb = VC.apply(VC.apply(VC.init(), { k: 'roll' }, rolls(1, 2)), { k: 'skip' }); nb = VC.apply(VC.apply(nb, { k: 'pass' }), { k: 'pass' });
       assert.ok(!nb.own[3] && nb.turn === 1, 'si nadie puja, queda libre');
       // Hipoteca, vender casas y carta de salida
@@ -835,10 +835,12 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       const no = VC.apply(td, { k: 'no' }); assert.ok(no.own[3].s === 0 && no.turn === 0 && no.cash[0] === 1500);
       td = VC.apply(td, { k: 'yes' }); assert.ok(td.own[3].s === 1 && td.own[9].s === 0 && td.cash[0] === 1400 && td.cash[1] === 1600 && td.turn === 0 && td.phase === 'roll');
       assert.strictEqual(VC.custom({ ...td, offers: 2 }, 't|9||0|10'), null, 'dos propuestas por turno');
-      const long = (await mesa('p1', { game: 'vuelta', act: 'new', len: 100 })).json.play.mesa.vuelta.game;
-      assert.ok(long.v.left[0] === 100 && long.v.cash[0] === 1500, 'partida larga');
-      await mesa('p1', { game: 'vuelta', act: 'resign' });
-      assert.deepStrictEqual(VC.init(undefined, { len: 9999 }).left, [20, 20], 'duración no válida');
+      // Sin límite de turnos: solo termina con la quiebra; una partida v2 (con límite) sigue
+      assert.strictEqual(VC.result({ ...VC.init(), n: [500, 500] }), null);
+      const v2g = { ...VC.init(), v: 2, len: 20, left: [0, 1], own: { 3: { s: 0, l: 0 } } }; delete v2g.n;
+      assert.ok(VC.result(v2g) === null && VC.view(v2g, 0).round === 20 && VC.view(v2g, 0).rise === 10);
+      const rise = VC.apply({ ...VC.init(), n: [30, 30], own: { 39: { s: 1, l: 5 } }, pos: [36, 0] }, { k: 'roll' }, rolls(1, 2));
+      assert.strictEqual(rise.cash[1], 1500 + Math.round(714 * 1.3), 'el alquiler sube 10 % cada 10 rondas');
       let vg = (await mesa('p1', { game: 'vuelta', act: 'new' })).json.play.mesa.vuelta.game;
       const vu = vg.turn === 'me' ? 'p1' : 'p2', vo = vu === 'p1' ? 'p2' : 'p1'; // empieza quien perdió la anterior
       assert.strictEqual((await mesa(vo, { game: 'vuelta', act: 'move', id: vg.id, n: 0, k: 'roll' })).status, 400, 'no es su turno');
@@ -861,7 +863,21 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       const p3 = PQ.apply({ ...PQ.init(), pc: [[40, 10, -1, -1], [-1, -1, -1, -1]], pairs: 2 }, { k: 'roll' }, rolls(2, 2));
       assert.ok(p3.pc[0][0] === 56 && p3.turn === 1, 'tres pares coronan');
       assert.ok(PQ.moves({ ...PQ.init(), pc: [[54, 56, 56, 56], [-1, -1, -1, -1]], phase: 'move', dice: [5, 2] }).every((m) => m.d === 2), 'número exacto');
-      assert.strictEqual((await mesa('p2', { game: 'parques', act: 'new' })).json.play.mesa.parques.game.turn, 'me');
+      // Con dos bots: juegan solos entre un turno y el otro, y nunca se quedan con el turno
+      let b4 = PQ.init(undefined, { bots: true }), sawBot = 0, wins = new Set();
+      assert.ok(b4.pc.length === 4 && PQ.view(b4, 0).bots.map((x) => x.id + ':' + x.q).join() === '2:1,3:3' && PQ.view(b4, 1).bots.map((x) => x.id + ':' + x.q).join() === '2:3,3:1');
+      assert.strictEqual(PQ.view(PQ.init(), 0).bots.length, 0);
+      const bc = PQ.apply({ ...PQ.init(undefined, { bots: true }), pc: [[17, -1, -1, -1], [-1, -1, -1, -1], [2, -1, -1, -1], [-1, -1, -1, -1]], tries: 1, turn: 0, phase: 'move', dice: [1] }, { k: 'm0-1', i: 0, d: 1, to: 18 }, rolls(3, 4, 1, 2, 1, 2));
+      assert.ok(bc.turn === 1 && bc.blog.length && bc.blog[0].id === 2, 'el bot juega en medio');
+      const cap4 = PQ.apply({ ...PQ.init(undefined, { bots: true }), pc: [[17, -1, -1, -1], [-1, -1, -1, -1], [2, -1, -1, -1], [-1, -1, -1, -1]], phase: 'move', dice: [1] }, { k: 'm0-1', i: 0, d: 1, to: 18 }, rolls(3, 1));
+      assert.ok(cap4.pc[0][0] === -1 && cap4.blog[0].hit.includes(0), 'el bot come la ficha');
+      for (let n = 0; n < 60; n++) { let x = PQ.init(undefined, { bots: true }), c = 0; while (!PQ.result(x)) { const ms = PQ.moves(x); assert.ok(x.turn < 2 && ms.length && ++c < 5000); x = PQ.apply(x, ms[Math.floor(Math.random() * ms.length)]); PQ.view(x, 0); PQ.view(x, 1); sawBot += x.blog.length; } wins.add(PQ.result(x).reason); }
+      assert.ok(sawBot > 100 && wins.has('bot') && wins.has('home'));
+      const wb = (await mesa('p2', { game: 'parques', act: 'new', bots: true })).json.play.mesa.parques;
+      assert.ok(wb.game.v.bots.length === 2); await mesa('p2', { game: 'parques', act: 'resign' });
+      assert.strictEqual((await mesa('p1', { game: 'parques', act: 'new' })).json.play.mesa.parques.game.v.bots.length, 0);
+      await mesa('p1', { game: 'parques', act: 'resign' });
+      assert.ok(['me', 'p'].includes((await mesa('p2', { game: 'parques', act: 'new' })).json.play.mesa.parques.game.turn));
       // Pasur: sumar 11, jota y sur
       const PS = MS.GAMES.pasur;
       const ps0 = { ...PS.init(), table: [2, 13 + 7, 12], turn: 0 }; // 3♣ 8♦ K♣
@@ -874,7 +890,7 @@ const { app, ready, streakInfo, recordDay, prevDay, runReminders, flush } = requ
       // Todas las partidas terminan jugando al azar
       for (const [k, G] of Object.entries(MS.GAMES)) for (let n = 0; n < 5; n++) {
         let sx = G.init(), c = 0;
-        while (!G.result(sx)) { const ms = G.moves(sx).slice(); assert.ok(ms.length && ++c < 20000, k + ' atascado'); sx = G.apply(sx, ms[Math.floor(Math.random() * ms.length)]); G.view(sx, 0); G.view(sx, 1); }
+        while (!G.result(sx)) { let ms = G.moves(sx); if (k === 'vuelta' && sx.phase === 'roll' && Math.random() < 0.8) ms = ms.slice(0, 1); assert.ok(ms.length && ++c < 20000, k + ' atascado'); sx = G.apply(sx, ms[Math.floor(Math.random() * ms.length)]); G.view(sx, 0); G.view(sx, 1); }
       }
       // Rendirse pronto no da puntos
       assert.strictEqual((await mesa('p1', { game: 'pasur', act: 'resign' })).json.play.mesa.pasur.wins.p, 0);

@@ -200,21 +200,27 @@ const memo = {
 
 // ===========================================================================
 // VUELTA A COLOMBIA: comprar ciudades y cobrar alquiler, para dos. El tablero
-// (40 casillas) y los alquileres están en public/boards.js. Se elige la duración:
-// 20, 50 o 100 turnos por persona. Gana quien tenga más (dinero + ciudades + casas), o quien no quiebre.
+// (40 casillas) y los alquileres están en public/boards.js. No hay límite de
+// turnos: se juega hasta que alguien se queda sin dinero. Gana el otro.
 // ===========================================================================
 const VT = BOARDS.VUELTA, VT_N = VT.sq.length;
 const vtWorth = (st, s) => st.cash[s] + Object.entries(st.own).reduce((n, [i, o]) => (o.s === s ? n + (o.m ? VT.sq[i].p - BOARDS.vtUnmort(+i) : VT.sq[i].p) + o.l * BOARDS.vtCost(+i) : n), 0);
-// Las partidas del primer tablero (24 casillas) siguen en el nuevo, cada cosa en su sitio
+// Partidas empezadas con versiones anteriores: v1 = tablero de 24 casillas, v2 = con
+// límite de turnos. Siguen con todo lo suyo y las reglas de ahora.
 const VT_OLD = [0, 1, 2, 9, 4, 5, 6, 10, 13, 8, 14, 19, 20, 24, 31, 25, 28, 29, 26, 33, 34, 36, 37, 39];
 function vtNow(st) {
-  if (st.v === 2) return st;
+  if (st.v === 3) return st;
   const n = clone(st);
-  n.v = 2; n.len = 20; n.free = [0, 0]; n.offers = 0; n.pos = n.pos.map((p) => VT_OLD[p]);
-  n.own = Object.fromEntries(Object.entries(n.own).map(([i, o]) => [VT_OLD[i], { s: o.s, l: o.l === 2 ? VT.top : o.l }]));
-  n.log = n.log.map((x) => ({ ...x, ev: x.ev.map((e) => (e.i != null ? { ...e, i: VT_OLD[e.i] } : e)) }));
+  if (st.v !== 2) {
+    n.len = 20; n.free = [0, 0]; n.offers = 0; n.pos = n.pos.map((p) => VT_OLD[p]);
+    n.own = Object.fromEntries(Object.entries(n.own).map(([i, o]) => [VT_OLD[i], { s: o.s, l: o.l === 2 ? VT.top : o.l }]));
+    n.log = n.log.map((x) => ({ ...x, ev: x.ev.map((e) => (e.i != null ? { ...e, i: VT_OLD[e.i] } : e)) }));
+  }
+  n.v = 3; n.n = n.left.map((x) => Math.max(0, n.len - x)); delete n.left; delete n.len;
   return n;
 }
+const vtRound = (st) => Math.min(...st.n);
+const vtDue = (st, i) => Math.round(BOARDS.vtRent(st.own, i) * (100 + BOARDS.vtRise(vtRound(st))) / 100);
 function vtEv(st, e, x) { st.log[st.log.length - 1].ev.push({ e, ...x }); }
 // Algo que hace «s» sin tirar los dados (construir, pujar, negociar…)
 function vtNote(st, s, e, x) {
@@ -243,7 +249,7 @@ function vtEnd(st) {
   if (st.broke != null) return;
   st.phase = 'roll'; st.offers = 0;
   if (st.again) { st.again = false; return; }
-  st.left[st.turn]--; st.dbl = 0; st.turn = opp(st.turn);
+  st.n[st.turn]++; st.dbl = 0; st.turn = opp(st.turn);
 }
 function vtJail(st) { st.pos[st.turn] = VT.jail; st.jail[st.turn] = 2; st.again = false; vtEv(st, 'jail'); vtEnd(st); }
 function vtGo(st, n, rng) {
@@ -253,7 +259,7 @@ function vtGo(st, n, rng) {
   const i = st.pos[me], q = VT.sq[i], o = st.own[i];
   if (q.p) {
     if (!o) { st.phase = 'buy'; return; }
-    if (o.s !== me && o.m) { /* hipotecada: no se paga */ } else if (o.s !== me) { const r = BOARDS.vtRent(st.own, i); vtEv(st, 'rent', { n: r, i }); vtPay(st, me, r, o.s); }
+    if (o.s !== me && o.m) { /* hipotecada: no se paga */ } else if (o.s !== me) { const r = vtDue(st, i); vtEv(st, 'rent', { n: r, i }); vtPay(st, me, r, o.s); }
     else if (q.t === 'city' && !o.m && o.l < VT.top && st.cash[me] >= BOARDS.vtCost(i)) { st.phase = 'build'; return; }
   } else if (q.t === 'tax') { vtEv(st, 'tax', { n: VT.tax }); vtPay(st, me, VT.tax); }
   else if (q.t === 'fest') { st.cash[me] += VT.fest; vtEv(st, 'fest', { n: VT.fest }); }
@@ -292,9 +298,8 @@ const vtDealOk = (st, o) => o.give.every((i) => vtTradable(st, i, o.from)) && o.
 const VT_BIDS = [10, 50, 100], VT_OFFERS = 2;
 const vuelta = {
   points: 5,
-  init(rng, ctx = {}) {
-    const n = VT.lens.includes(Number(ctx.len)) ? Number(ctx.len) : VT.lens[0];
-    return { v: 2, len: n, turn: 0, phase: 'roll', pos: [0, 0], cash: [VT.cash, VT.cash], own: {}, jail: [0, 0], free: [0, 0], left: [n, n], dbl: 0, again: false, broke: null, mover: 0, auc: null, offer: null, offers: 0, log: [] };
+  init() {
+    return { v: 3, turn: 0, phase: 'roll', pos: [0, 0], cash: [VT.cash, VT.cash], own: {}, jail: [0, 0], free: [0, 0], n: [0, 0], dbl: 0, again: false, broke: null, mover: 0, auc: null, offer: null, offers: 0, log: [] };
   },
   moves(st0) {
     const st = vtNow(st0), me = st.turn, at = st.pos[me], cash = st.cash[me], out = [];
@@ -362,17 +367,12 @@ const vuelta = {
     vtGo(st, d[0] + d[1], rng);
     return st;
   },
-  result(st) {
-    if (st.broke != null) return { winner: opp(st.broke), reason: 'broke' };
-    if (st.left[0] > 0 || st.left[1] > 0) return null;
-    const a = vtWorth(st, 0), b = vtWorth(st, 1);
-    return { winner: a === b ? 'draw' : a > b ? 0 : 1, reason: 'rich' };
-  },
+  result: (st) => (st.broke != null ? { winner: opp(st.broke), reason: 'broke' } : null),
   view(st0, seat) {
     const st = vtNow(st0), o = opp(seat), two = (a) => [a[seat], a[o]];
     return {
-      phase: st.phase, len: st.len, free: two(st.free), auc: st.auc && { i: st.auc.i, bid: st.auc.bid, by: st.auc.by == null ? null : st.auc.by === seat ? 'me' : 'p' }, offers: VT_OFFERS - st.offers,
-      offer: st.offer && { ...st.offer, from: st.offer.from === seat ? 'me' : 'p' }, pos: two(st.pos), cash: two(st.cash), jail: two(st.jail), left: two(st.left), worth: [vtWorth(st, seat), vtWorth(st, o)],
+      phase: st.phase, round: vtRound(st) + 1, rise: BOARDS.vtRise(vtRound(st)), free: two(st.free), auc: st.auc && { i: st.auc.i, bid: st.auc.bid, by: st.auc.by == null ? null : st.auc.by === seat ? 'me' : 'p' }, offers: VT_OFFERS - st.offers,
+      offer: st.offer && { ...st.offer, from: st.offer.from === seat ? 'me' : 'p' }, pos: two(st.pos), cash: two(st.cash), jail: two(st.jail), worth: [vtWorth(st, seat), vtWorth(st, o)],
       own: Object.fromEntries(Object.entries(st.own).map(([i, x]) => [i, { s: x.s === seat ? 0 : 1, l: x.l, ...(x.m && { m: 1 }) }])),
       log: st.log.map((x) => ({ ...x, by: x.by === seat ? 'me' : 'p' })), last: st.log.length ? { by: st.log[st.log.length - 1].by === seat ? 'me' : 'p' } : null,
     };
@@ -384,53 +384,85 @@ const vuelta = {
 // pares seguidos coronan una ficha y se llega con el número exacto.
 // Avance de cada ficha: -1 cárcel, 0-50 vuelta, 51-55 recta final, 56 el cielo.
 // ===========================================================================
-const PQ_SAFE = [0, 8, 13, 21, 26, 34, 39, 47], PQ_START = [0, 26], PQ_HOME = 56;
+// Pueden jugar también dos bots (asientos 2 y 3): mueven solos entre un turno y el
+// otro, así que el turno guardado siempre es de una persona.
+const PQ_SAFE = [0, 8, 13, 21, 26, 34, 39, 47], PQ_START = [0, 26, 13, 39], PQ_HOME = 56;
+const PQ_AFTER = [2, 3, 1, 0]; // con bots, se juega en orden alrededor del tablero
 const pqAbs = (s, p) => (PQ_START[s] + p) % 52;
 function pqCapture(st, s, p) {
-  let n = 0;
-  st.pc[opp(s)] = st.pc[opp(s)].map((x) => { if (x >= 0 && x <= 50 && pqAbs(opp(s), x) === pqAbs(s, p)) { n++; return -1; } return x; });
-  if (n) st.last.ev.push('cap');
+  const at = pqAbs(s, p), hit = [];
+  st.pc = st.pc.map((a, o) => (o === s ? a : a.map((x) => { if (x >= 0 && x <= 50 && pqAbs(o, x) === at) { hit.push(o); return -1; } return x; })));
+  if (hit.length) { st.last.ev.push('cap'); st.last.hit = hit; }
 }
 const pqLegal = (st) => st.pc[st.turn].flatMap((p, i) => (p < 0 ? [] : [...new Set(st.dice)].filter((d) => p + d <= PQ_HOME).map((d) => ({ k: `m${i}-${d}`, i, d, from: p, to: p + d }))));
 function pqNext(st) { // la misma persona repite si sacó pares; si no, pasa el turno
   st.phase = 'roll'; st.dice = [];
   if (st.pairs) return;
-  st.turn = opp(st.turn); st.tries = 3;
+  st.turn = st.pc.length > 2 ? PQ_AFTER[st.turn] : opp(st.turn); st.tries = 3;
+}
+const pqWon = (st) => st.pc.findIndex((a) => a.every((p) => p === PQ_HOME));
+function pqStep(st, m, rng) {
+  const me = st.turn, pc = st.pc[me];
+  if (m.k === 'roll') {
+    const a = rng(6) + 1, b = rng(6) + 1, on = pc.some((p) => p >= 0 && p < PQ_HOME);
+    st.roll = [a, b]; st.last = { by: me, t: 'roll', ev: [] };
+    st.pairs = a === b ? st.pairs + 1 : 0;
+    if (st.pairs === 3) {
+      const best = Math.max(...pc.filter((p) => p < PQ_HOME));
+      pc[pc.indexOf(best)] = PQ_HOME; st.last.ev.push('crown');
+      st.pairs = 0; pqNext(st); return;
+    }
+    if (st.pairs && pc.includes(-1)) {
+      let n = a === 1 || a === 6 ? 4 : 2;
+      for (let i = 0; i < 4; i++) if (pc[i] < 0 && n-- > 0) pc[i] = 0;
+      st.last.ev.push('out'); pqCapture(st, me, 0); st.phase = 'roll'; return;
+    }
+    if (!on) { if (--st.tries < 1) pqNext(st); return; }
+    st.dice = [a, b]; st.phase = 'move';
+    if (!pqLegal(st).length) { st.last.ev.push('none'); pqNext(st); }
+    return;
+  }
+  st.last = { by: me, t: 'move', to: m.to, i: m.i, ev: [] };
+  pc[m.i] = m.to; st.dice.splice(st.dice.indexOf(m.d), 1);
+  if (m.to <= 50 && !PQ_SAFE.includes(pqAbs(me, m.to))) pqCapture(st, me, m.to);
+  if (m.to === PQ_HOME) st.last.ev.push('home');
+  if (!pqLegal(st).length) pqNext(st);
+}
+// El bot prefiere comer, llegar, ponerse a salvo y no quedar justo delante de otro
+function pqBot(st, rng) {
+  const me = st.turn, ms = st.phase === 'roll' ? [{ k: 'roll' }] : pqLegal(st);
+  const safe = (p) => p > 50 || PQ_SAFE.includes(pqAbs(me, p));
+  const danger = (p) => (safe(p) ? 0 : st.pc.reduce((n, a, o) => n + (o === me ? 0 : a.filter((x) => { const d = x < 0 || x > 50 ? 0 : (pqAbs(me, p) - pqAbs(o, x) + 52) % 52; return d > 0 && d < 7; }).length), 0));
+  const eats = (p) => !safe(p) && st.pc.some((a, o) => o !== me && a.some((x) => x >= 0 && x <= 50 && pqAbs(o, x) === pqAbs(me, p)));
+  const score = (m) => (m.k === 'roll' ? 0 : (eats(m.to) ? 60 : 0) + (m.to === PQ_HOME ? 50 : 0) + (safe(m.to) ? 14 : 0) - (safe(m.from) ? 12 : 0) + 11 * (danger(m.from) - danger(m.to)) + m.from / 6 + rng(4));
+  return ms.map((m) => [score(m), m]).sort((x, y) => y[0] - x[0])[0][1];
 }
 const parques = {
   points: 5,
-  init: () => ({ turn: 0, phase: 'roll', pc: [[-1, -1, -1, -1], [-1, -1, -1, -1]], roll: null, dice: [], pairs: 0, tries: 3, last: null }),
+  init: (rng, ctx = {}) => ({ turn: 0, phase: 'roll', pc: Array.from({ length: ctx.bots === true ? 4 : 2 }, () => [-1, -1, -1, -1]), roll: null, dice: [], pairs: 0, tries: 3, last: null, blog: [] }),
   moves: (st) => (st.phase === 'roll' ? [{ k: 'roll' }] : pqLegal(st)),
   apply(s0, m, rng = defaultRng) {
-    const st = clone(s0), me = st.turn, pc = st.pc[me];
-    if (m.k === 'roll') {
-      const a = rng(6) + 1, b = rng(6) + 1, on = pc.some((p) => p >= 0 && p < PQ_HOME);
-      st.roll = [a, b]; st.last = { by: me, t: 'roll', ev: [] };
-      st.pairs = a === b ? st.pairs + 1 : 0;
-      if (st.pairs === 3) {
-        const best = Math.max(...pc.filter((p) => p < PQ_HOME));
-        pc[pc.indexOf(best)] = PQ_HOME; st.last.ev.push('crown');
-        st.pairs = 0; pqNext(st); return st;
-      }
-      if (st.pairs && pc.includes(-1)) {
-        let n = a === 1 || a === 6 ? 4 : 2;
-        for (let i = 0; i < 4; i++) if (pc[i] < 0 && n-- > 0) pc[i] = 0;
-        st.last.ev.push('out'); pqCapture(st, me, 0); st.phase = 'roll'; return st;
-      }
-      if (!on) { if (--st.tries < 1) pqNext(st); return st; }
-      st.dice = [a, b]; st.phase = 'move';
-      if (!pqLegal(st).length) { st.last.ev.push('none'); pqNext(st); }
-      return st;
+    const st = clone(s0);
+    pqStep(st, m, rng); st.blog = [];
+    const mine = st.last, roll = st.roll;
+    while (st.turn > 1 && pqWon(st) < 0) {
+      const id = st.turn, b = pqBot(st, rng);
+      pqStep(st, b, rng);
+      if (b.k === 'roll') st.blog.push({ id, roll: st.roll, ev: [], hit: [], to: [] });
+      const l = st.blog[st.blog.length - 1]; l.ev.push(...st.last.ev); l.hit.push(...(st.last.hit || [])); if (b.k !== 'roll') l.to.push(b.to);
     }
-    st.last = { by: me, t: 'move', to: m.to, i: m.i, ev: [] };
-    pc[m.i] = m.to; st.dice.splice(st.dice.indexOf(m.d), 1);
-    if (m.to <= 50 && !PQ_SAFE.includes(pqAbs(me, m.to))) pqCapture(st, me, m.to);
-    if (m.to === PQ_HOME) st.last.ev.push('home');
-    if (!pqLegal(st).length) pqNext(st);
+    st.last = mine; st.roll = roll; // en pantalla queda la jugada de la persona; la del bot va aparte
     return st;
   },
-  result(st) { const s = st.pc.findIndex((a) => a.every((p) => p === PQ_HOME)); return s < 0 ? null : { winner: s, reason: 'home' }; },
-  view: (st, seat) => ({ phase: st.phase, pc: [st.pc[seat], st.pc[opp(seat)]], roll: st.roll, dice: st.dice, tries: st.tries, pairs: st.pairs, last: st.last && { ...st.last, by: st.last.by === seat ? 'me' : 'p' } }),
+  result(st) { const s = pqWon(st); return s < 0 ? null : s > 1 ? { winner: 'draw', reason: 'bot', bot: s } : { winner: s, reason: 'home' }; },
+  view(st, seat) {
+    const q = (s) => ((PQ_START[s] - PQ_START[seat] + 52) % 52) / 13; // esquina del tablero, vista desde quien mira
+    return {
+      phase: st.phase, pc: [st.pc[seat], st.pc[opp(seat)]], bots: st.pc.slice(2).map((pc, i) => ({ id: i + 2, q: q(i + 2), pc })),
+      blog: (st.blog || []).map((x) => ({ ...x, hit: x.hit.map((h) => (h > 1 ? h : h === seat ? 'me' : 'p')) })),
+      roll: st.roll, dice: st.dice, tries: st.tries, pairs: st.pairs, last: st.last && { ...st.last, by: st.last.by === seat ? 'me' : 'p' },
+    };
+  },
 };
 
 module.exports = { GAMES: { vuelta, parques, mjs: tower, pasur, memo }, opp, _: { vtWorth, PQ_SAFE, PQ_HOME } };

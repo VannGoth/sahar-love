@@ -50,7 +50,7 @@ Un toque en el corazón y a tu pareja le llega una notificación con un mensaje 
 ### Versión «Fin de Año» 🎆
 - **Fondo de Fin de Año** con cuenta atrás hasta la medianoche: se pone solo del 26 de diciembre al 6 de enero.
 - **Carrera de la suerte** más larga (80 casillas) y más grande: cárcel, policía, llave, semáforo, gasolina, puente, hueco y broma.
-- **Juegos de Colombia** para dos: *Vuelta a Colombia* (40 casillas, 22 ciudades, subastas, tratos, hipotecas, casas y hoteles; partida corta, media o de unas 2 horas) y *Parqués*. Se quitaron mahjong, takhte nard y dooz; siguen la torre de mahjong y el pasur. Las reglas están en `mesa.js`, en el servidor.
+- **Juegos de Colombia** para dos: *Vuelta a Colombia* (40 casillas, 22 ciudades, subastas, tratos, hipotecas, casas y hoteles; sin límite de turnos: hasta que alguien quiebra) y *Parqués* (solo los dos o con dos bots). Se quitaron mahjong, takhte nard y dooz; siguen la torre de mahjong y el pasur. Las reglas están en `mesa.js`, en el servidor.
 - **Pestaña Juegos ordenada**: Colombia, carreras, clásicos, y cartas y memoria. «Nuestra historia» está en Armonía → Conectar.
 - **Barra fija arriba**: Juegos (avisa cuando te toca) y Escribir.
 - **Acabado premium** en toda la app: `public/lujo.css`.

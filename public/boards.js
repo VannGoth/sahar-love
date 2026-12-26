@@ -62,7 +62,6 @@
   const bus = (name, em) => ({ t: 'bus', name, em, p: 200 }), CARD = { t: 'card', em: '❓' }, TAX = { t: 'tax', em: '🧾' };
   const VUELTA = {
     cash: 1500, salary: 200, tax: 100, fest: 50, bail: 50, jail: 6, top: 5,
-    lens: [20, 50, 100], // turnos por persona: corta, media y larga (unas 2 horas)
     sq: [
       { t: 'start', em: '🏁' }, city('Leticia', 'LET', '🐬', 70, 0), CARD, city('Mitú', 'MVP', '🌿', 80, 0), TAX, bus('Chiva', '🚌'),
       { t: 'jail', em: '🔒' }, city('Quibdó', 'UIB', '🐋', 110, 1), CARD, city('Pasto', 'PSO', '🎭', 120, 1), city('Popayán', 'PPN', '⛪', 130, 1), city('Neiva', 'NVA', '🌵', 150, 2), CARD,
@@ -73,6 +72,8 @@
     ],
   };
   const vtCost = (i) => Math.round(VUELTA.sq[i].p / 20) * 10; // cada casa cuesta la mitad de la ciudad
+  // Se juega hasta que alguien quiebra: cada 10 rondas los alquileres suben 10 %, para que no sea eterno
+  const vtRise = (round) => 10 * Math.floor(round / 10);
   const vtMort = (i) => VUELTA.sq[i].p / 2, vtUnmort = (i) => Math.ceil(VUELTA.sq[i].p * 0.055) * 10; // hipoteca, y quitarla con 10 %
   // ¿Tiene todas las ciudades de ese color?
   const vtGroup = (own, i) => !!own[i] && VUELTA.sq.every((x, j) => x.t !== 'city' || x.g !== VUELTA.sq[i].g || (own[j] && own[j].s === own[i].s));
@@ -87,7 +88,7 @@
 
   const sameMove = (a, b) => a.to === b.to && (a.from ?? null) === (b.from ?? null) && (a.promo || null) === (b.promo || null);
 
-  const api = { GAMES, other, rvCount, sameMove, VUELTA, vtCost, vtRent, vtGroup, vtMort, vtUnmort };
+  const api = { GAMES, other, rvCount, sameMove, VUELTA, vtCost, vtRent, vtGroup, vtMort, vtUnmort, vtRise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SaharBoards = api;
 })(typeof self !== 'undefined' ? self : this);

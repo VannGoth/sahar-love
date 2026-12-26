@@ -2090,7 +2090,7 @@ app.post('/api/mesa', auth, (req, res) => {
     if (g && g.status === 'live') return fail(res, 400, 'invalid_message');
     // Empieza quien perdió la anterior (o quien la pide)
     const first = g && g.winner && g.winner !== 'draw' ? (g.winner === user.id ? partner.id : user.id) : user.id;
-    couple.mesa[kind] = { id: newId(), st: G.init(undefined, { len: req.body.len, photos: (couple.media || []).filter((m) => m.kind === 'photo').map((m) => m.id) }), seats: [first, first === user.id ? partner.id : user.id], status: 'live', moves: 0, winner: null, reason: null, at: Date.now() };
+    couple.mesa[kind] = { id: newId(), st: G.init(undefined, { bots: req.body.bots === true, photos: (couple.media || []).filter((m) => m.kind === 'photo').map((m) => m.id) }), seats: [first, first === user.id ? partner.id : user.id], status: 'live', moves: 0, winner: null, reason: null, at: Date.now() };
     save();
     res.json(stateFor(user));
     pushBoard(partner, kind, 'boardNewPush', { p: user.name });
@@ -2111,7 +2111,7 @@ app.post('/api/mesa', auth, (req, res) => {
     }
     save();
     res.json(stateFor(user));
-    if (g.status === 'done') pushBoard(partner, kind, g.winner === 'draw' ? 'boardDrawPush' : g.winner === user.id ? 'boardWinPush' : 'boardLosePush', { p: user.name });
+    if (g.status === 'done') pushBoard(partner, kind, g.reason === 'bot' ? 'pqBotPush' : g.winner === 'draw' ? 'boardDrawPush' : g.winner === user.id ? 'boardWinPush' : 'boardLosePush', { p: user.name });
     else if (g.st.turn !== seat) pushBoard(partner, kind, 'boardTurnPush', { p: user.name });
   } else if (act === 'resign') {
     if (!g || g.status !== 'live' || !g.seats.includes(user.id)) return fail(res, 400, 'invalid_message');
